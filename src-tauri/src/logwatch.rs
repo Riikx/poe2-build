@@ -281,12 +281,12 @@ where
                     Ok(_) => {
                         info.ok = true;
                         info.parado = ultima_mudanca.elapsed() > parado_apos && jogo_aberto();
-                        info.msg = if info.parado { "Este Client.txt não está sendo atualizado".into() } else { "Lendo o Client.txt".into() };
+                        info.msg = crate::i18n::tr(if info.parado { "logmsg.parado" } else { "logmsg.lendo" });
                     }
                     Err(e) => {
                         info.ok = false;
                         info.parado = false;
-                        info.msg = format!("Não consegui ler o Client.txt: {e}");
+                        info.msg = crate::i18n::trf("logmsg.erro", &[("e", &e)]);
                     }
                 }
                 if enviado.as_ref() != Some(&info) {

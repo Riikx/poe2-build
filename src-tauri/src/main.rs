@@ -2,6 +2,7 @@
 
 #[cfg(windows)]
 mod abas;
+mod i18n;
 mod clip;
 mod codigos;
 mod falas;
@@ -78,6 +79,7 @@ fn ler_json(p: &Path) -> Option<Value> {
 fn config_padrao() -> Value {
     json!({
         "client_txt": null,
+        "idioma": "misto",
         "opacidade": 0.88,
         "modo": "completo",
         "geo_completo": null,
@@ -128,7 +130,7 @@ impl Core {
                     self.avisos
                         .lock()
                         .unwrap()
-                        .push(format!("Build com JSON inválido: {}", p.display()));
+                        .push(i18n::trf("aviso.json_invalido", &[("arq", &p.display())]));
                     continue;
                 };
                 let id = v["id"]
@@ -155,7 +157,7 @@ impl Core {
                 return fs::read_to_string(b["arquivo"].as_str().unwrap()).map_err(|e| e.to_string());
             }
         }
-        Err(format!("Build '{id}' não encontrada"))
+        Err(i18n::trf("aviso.build_nao_achada", &[("id", &id)]))
     }
 
     fn pastas_icones(&self) -> Vec<PathBuf> {
@@ -790,9 +792,26 @@ fn salvar_progresso(core: C, valor: Value) {
     core.salvar_progresso(&valor);
 }
 
+/// Troca o idioma do app na hora (seta de itens, avisos e mensagens que vêm do Rust).
+#[tauri::command]
+fn definir_idioma(core: C, modo: String) -> Value {
+    i18n::definir(&modo);
+    core.set_cfg("idioma", json!(modo));
+    core.salvar_config();
+    // o último item avaliado (seta e tela de equipamento) passa a sair no idioma novo
+    let txt = core.itens.lock().unwrap().ultimo.as_ref().map(|u| u.0.clone());
+    if let Some(t) = txt {
+        core.avaliar_texto(&t);
+    }
+    core.itens_estado()
+}
+
 #[tauri::command]
 fn salvar_config(core: C, patch: Map<String, Value>) {
     for (k, v) in patch {
+        if k == "idioma" {
+            i18n::definir(v.as_str().unwrap_or("misto"));
+        }
         if k == "itens_ativo" {
             #[cfg(windows)]
             clip::ATIVO.store(v.as_bool().unwrap_or(true), std::sync::atomic::Ordering::Relaxed);
@@ -816,7 +835,7 @@ async fn escolher_log(app: AppHandle) -> Option<String> {
     let f = app
         .dialog()
         .file()
-        .set_title("Escolha o Client.txt (pasta logs do Path of Exile 2)")
+        .set_title(i18n::tr("aviso.escolha_log"))
         .add_filter("Client.txt", &["txt"])
         .blocking_pick_file()?;
     let p = f.into_path().ok()?.to_string_lossy().into_owned();
@@ -862,7 +881,7 @@ fn servidor(app: AppHandle, core: C, ligar: bool) -> Result<Option<String>, Stri
         return Ok(None);
     }
     if core.cfg("modo_jogo").as_bool().unwrap_or(false) {
-        return Err("Desligue o modo jogo para usar o servidor do celular.".into());
+        return Err(i18n::tr("aviso.celular_modo_jogo"));
     }
     let porta = core.cfg("porta_celular").as_u64().unwrap_or(8765) as u16;
     let h = server::iniciar(app.clone(), core.inner().clone(), porta).map_err(|e| e.to_string())?;
@@ -914,10 +933,10 @@ fn exportar_codigos(core: C) -> String {
         let mut ks: Vec<(&String, &Value)> = v["codigos"].as_object().into_iter().flatten().collect();
         ks.sort_by_key(|(k, _)| codigos::ordem_codigo(k));
         let linhas: Vec<String> = ks.iter().map(|(k, a)| format!("  {}: {}", Value::from(k.as_str()), a)).collect();
-        out.push_str(&format!("// {}: troque o \"codigos\" deste ato por:\n\"codigos\": {{\n{}\n}},\n\n", ato, linhas.join(",\n")));
+        out.push_str(&format!("// {}: {}\n\"codigos\": {{\n{}\n}},\n\n", ato, i18n::tr("codmsg.exp_troque"), linhas.join(",\n")));
     }
     if out.is_empty() {
-        out.push_str("// Nenhum código conhecido ainda.\n");
+        out.push_str(&format!("// {}\n", i18n::tr("codmsg.exp_nenhum")));
     }
     out
 }
@@ -951,7 +970,7 @@ fn itens_estado(core: C) -> Value {
 /// Avalia um texto de item colado na interface (teste sem o jogo).
 #[tauri::command]
 fn avaliar_item(core: C, texto: String) -> Result<Value, String> {
-    let (_, r) = core.avaliar_texto(&texto).ok_or("Não parece um item de equipamento do PoE 2.")?;
+    let (_, r) = core.avaliar_texto(&texto).ok_or_else(|| i18n::tr("seta.nao_item"))?;
     mostrar_seta(&core, &r);
     Ok(core.itens_estado())
 }
@@ -1103,7 +1122,7 @@ fn equipar(app: &AppHandle, core: &Core) {
         Some((esp, nome)) => itens::Resultado {
             simbolo: "✓".into(),
             cor: "verde".into(),
-            titulo: format!("Equipado em {}", itens::nome_espaco(&esp)),
+            titulo: i18n::trf("seta.equipado", &[("espaco", &itens::nome_espaco(&esp))]),
             linhas: vec![nome],
             pct: 0.0,
             espaco: esp,
@@ -1111,7 +1130,7 @@ fn equipar(app: &AppHandle, core: &Core) {
         None => itens::Resultado {
             simbolo: "?".into(),
             cor: "cinza".into(),
-            titulo: "Copie um item primeiro (Ctrl+C)".into(),
+            titulo: i18n::tr("seta.copie"),
             linhas: vec![],
             pct: 0.0,
             espaco: String::new(),
@@ -1124,7 +1143,7 @@ fn equipar(app: &AppHandle, core: &Core) {
 fn ler_tela(app: &AppHandle) {
     let core = app.state::<Arc<Core>>().inner().clone();
     if core.cfg("modo_jogo").as_bool().unwrap_or(false) {
-        let _ = app.emit("ocr", json!({"erro": "Modo jogo ligado: a leitura de tela está pausada."}));
+        let _ = app.emit("ocr", json!({"erro": i18n::tr("ocrmsg.modo_jogo")}));
         return;
     }
     #[cfg(windows)]
@@ -1134,7 +1153,7 @@ fn ler_tela(app: &AppHandle) {
         std::thread::spawn(move || {
             let _ = app.emit("ocr", json!({"lendo": true}));
             let res = (|| -> Result<Vec<String>, String> {
-                let jogo = ocr::janela_jogo().ok_or("Janela do Path of Exile 2 não encontrada.")?;
+                let jogo = ocr::janela_jogo().ok_or_else(|| i18n::tr("ocrmsg.sem_janela"))?;
                 // esconde o overlay por um instante para ele não sair no print
                 let visivel = winutil::visivel(nossa);
                 if visivel {
@@ -1182,9 +1201,9 @@ fn registrar_atalhos(app: &AppHandle) {
                     .avisos
                     .lock()
                     .unwrap()
-                    .push(format!("Atalho {txt} indisponível (outro programa usa?): {e}")),
+                    .push(i18n::trf("aviso.atalho_ocupado", &[("tecla", &txt), ("e", &e)])),
             },
-            Err(_) => core.avisos.lock().unwrap().push(format!("Atalho inválido: {txt}")),
+            Err(_) => core.avisos.lock().unwrap().push(i18n::trf("aviso.atalho_invalido", &[("tecla", &txt)])),
         }
     }
     *core.atalhos.lock().unwrap() = lista;
@@ -1259,6 +1278,7 @@ fn main() {
                     config[&k] = v;
                 }
             }
+            i18n::definir(config["idioma"].as_str().unwrap_or("misto"));
             let modo = config["modo"].as_str().unwrap_or("completo").to_string();
             let log = config["client_txt"].as_str().unwrap_or("").to_string();
             let core = Arc::new(Core {
@@ -1358,6 +1378,7 @@ fn main() {
             abrir_pasta_builds,
             servidor,
             definir_build,
+            definir_idioma,
             salvar_pesos,
             itens_estado,
             avaliar_item,

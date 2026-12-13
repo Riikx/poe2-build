@@ -263,7 +263,7 @@ impl Detector {
                     None => {
                         self.calib = Some((p.clone(), Some(fotos.clone())));
                         self.definir(&p, true);
-                        av.push(Aviso::Calibracao { painel: p, etapa: 1, ok: true, msg: "Painel aberto gravado. Agora aperte a tecla de novo para fechar.".into(), refe: None });
+                        av.push(Aviso::Calibracao { painel: p, etapa: 1, ok: true, msg: crate::i18n::tr("calmsg.aberto"), refe: None });
                     }
                     Some(aberto) => {
                         self.calib = None;
@@ -272,17 +272,18 @@ impl Detector {
                             Some(r) => {
                                 self.aj.refs.insert(p.clone(), r.clone());
                                 let lado = match r.ancora {
-                                    Ancora::Esquerda => "lado esquerdo",
-                                    Ancora::Centro => "centro",
-                                    Ancora::Direita => "lado direito",
+                                    Ancora::Esquerda => "calmsg.esquerda",
+                                    Ancora::Centro => "calmsg.centro",
+                                    Ancora::Direita => "calmsg.direita",
                                 };
-                                av.push(Aviso::Calibracao { painel: p, etapa: 2, ok: true, msg: format!("Calibrado (título no {lado})."), refe: Some(r) });
+                                let lado = crate::i18n::tr(lado);
+                                av.push(Aviso::Calibracao { painel: p, etapa: 2, ok: true, msg: crate::i18n::trf("calmsg.ok", &[("lado", &lado)]), refe: Some(r) });
                             }
                             None => av.push(Aviso::Calibracao {
                                 painel: p,
                                 etapa: 2,
                                 ok: false,
-                                msg: "Não vi diferença entre aberto e fechado. Tente de novo, com o painel fechado antes de começar e o overlay longe do topo da tela.".into(),
+                                msg: crate::i18n::tr("calmsg.sem_dif"),
                                 refe: None,
                             }),
                         }

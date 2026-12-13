@@ -4,21 +4,21 @@ use crate::itens::{self, Contexto, Item, Pesos};
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 
-/// (id, nome, ícone, espaço usado nos pesos)
-const LINHAS: [(&str, &str, &str, &str); 13] = [
-    ("arma", "Arma", "Dagger", "arma"),
-    ("mao2", "Mão secundária", "Shield", "mao2"),
-    ("elmo", "Capacete", "Helmet", "elmo"),
-    ("corpo", "Peitoral", "Body Armour", "corpo"),
-    ("luvas", "Luvas", "Gloves", "luvas"),
-    ("botas", "Botas", "Boots", "botas"),
-    ("anel1", "Anel 1", "Ring", "anel"),
-    ("anel2", "Anel 2", "Ring", "anel"),
-    ("amuleto", "Amuleto", "Amulet", "amuleto"),
-    ("cinto", "Cinto", "Belt", "cinto"),
-    ("set2", "Set II", "Talisman", ""),
-    ("charms", "Charms", "Ruby Charm", ""),
-    ("frascos", "Frascos", "Life Flask", ""),
+/// (id, ícone, espaço usado nos pesos); o nome vem de "espaco.<id>" no arquivo de idioma
+const LINHAS: [(&str, &str, &str); 13] = [
+    ("arma", "Dagger", "arma"),
+    ("mao2", "Shield", "mao2"),
+    ("elmo", "Helmet", "elmo"),
+    ("corpo", "Body Armour", "corpo"),
+    ("luvas", "Gloves", "luvas"),
+    ("botas", "Boots", "botas"),
+    ("anel1", "Ring", "anel"),
+    ("anel2", "Ring", "anel"),
+    ("amuleto", "Amulet", "amuleto"),
+    ("cinto", "Belt", "cinto"),
+    ("set2", "Talisman", ""),
+    ("charms", "Ruby Charm", ""),
+    ("frascos", "Life Flask", ""),
 ];
 
 fn total(eq: &HashMap<String, Item>, chave: &str, ctx: &Contexto) -> f64 {
@@ -46,14 +46,14 @@ pub fn procure(espaco: &str, p: &Pesos, eq: &HashMap<String, Item>, ctx: &Contex
             if espaco == "arma" || total(eq, &s.chave, ctx) >= t {
                 continue;
             }
-            res.push((w, s.rotulo.trim_start_matches("res. ").to_string()));
+            res.push((w, crate::i18n::tr_ou(&format!("elem.{}", s.chave), s.rotulo.trim_start_matches("res. "))));
             continue;
         }
-        cand.push((w, s.espacos.is_some(), i, s.rotulo.clone()));
+        cand.push((w, s.espacos.is_some(), i, itens::rotulo(s)));
     }
     if let Some(wmax) = res.iter().map(|r| r.0).reduce(f64::max) {
         let nomes: Vec<String> = res.iter().filter(|r| r.0 == wmax).map(|r| r.1.clone()).collect();
-        cand.push((wmax, false, usize::MAX / 2, format!("res. {}", nomes.join("/"))));
+        cand.push((wmax, false, usize::MAX / 2, crate::i18n::trf("stat.res_varias", &[("lista", &nomes.join("/"))])));
     }
     cand.sort_by(|a, b| b.0.total_cmp(&a.0).then(b.1.cmp(&a.1)).then(a.2.cmp(&b.2)));
     cand.into_iter().take(3).map(|c| c.3).collect()
@@ -78,7 +78,8 @@ fn dica(build: &Value, icones: &[&str]) -> Option<String> {
 pub fn inventario(build: &Value, p: &Pesos, eq: &HashMap<String, Item>, ctx: &Contexto) -> Value {
     let mut linhas = Vec::new();
     let mut notas: Vec<(String, f64)> = Vec::new();
-    for (id, nome, icone, espaco) in LINHAS {
+    for (id, icone, espaco) in LINHAS {
+        let nome = itens::nome_espaco(id);
         if espaco.is_empty() {
             let ics: &[&str] = match id {
                 "charms" => &["Ruby Charm", "Sapphire Charm", "Topaz Charm"],
@@ -111,7 +112,7 @@ pub fn inventario(build: &Value, p: &Pesos, eq: &HashMap<String, Item>, ctx: &Co
         .filter_map(|s| s.teto.map(|t| (s, t)))
         .map(|(s, t)| {
             let v = total(eq, &s.chave, ctx);
-            json!({"chave": s.chave, "rotulo": s.rotulo, "valor": v, "teto": t, "abaixo": v < t})
+            json!({"chave": s.chave, "rotulo": itens::rotulo(s), "valor": v, "teto": t, "abaixo": v < t})
         })
         .collect();
     // próximas melhorias: o mais fraco, depois espaços vazios (na ordem do boneco), depois as menores notas
@@ -123,15 +124,15 @@ pub fn inventario(build: &Value, p: &Pesos, eq: &HashMap<String, Item>, ctx: &Co
         }
     };
     if let Some(f) = comp.iter().find(|l| l["fraco"] == true) {
-        add(f, "mais fraco");
+        add(f, &crate::i18n::tr("inv.mais_fraco"));
     }
     for l in comp.iter().filter(|l| l["item"].is_null()) {
-        add(l, "sem item marcado");
+        add(l, &crate::i18n::tr("inv.sem_item"));
     }
     let mut cheios: Vec<&&Value> = comp.iter().filter(|l| !l["item"].is_null()).collect();
     cheios.sort_by(|a, b| a["nota"].as_f64().unwrap_or(0.0).total_cmp(&b["nota"].as_f64().unwrap_or(0.0)));
     for l in cheios {
-        add(l, "nota baixa");
+        add(l, &crate::i18n::tr("inv.nota_baixa"));
     }
     json!({"linhas": linhas, "fraco": fraco, "resistencias": res, "equipados": eq.len(), "melhorias": melhorias})
 }

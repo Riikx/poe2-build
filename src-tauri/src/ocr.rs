@@ -34,7 +34,7 @@ pub fn capturar(hwnd: isize) -> Result<(Vec<u8>, i32, i32), String> {
     unsafe {
         let h = hwnd as HWND;
         if IsIconic(h) != 0 {
-            return Err("O jogo está minimizado.".into());
+            return Err(crate::i18n::tr("ocrmsg.minimizado"));
         }
         let mut rc: RECT = std::mem::zeroed();
         GetClientRect(h, &mut rc);
@@ -42,7 +42,7 @@ pub fn capturar(hwnd: isize) -> Result<(Vec<u8>, i32, i32), String> {
         ClientToScreen(h, &mut pt);
         let (cw, ch) = (rc.right - rc.left, rc.bottom - rc.top);
         if cw < 200 || ch < 200 {
-            return Err("Janela do jogo pequena demais.".into());
+            return Err(crate::i18n::tr("ocrmsg.pequena"));
         }
         // rastreador de missões: lado direito, abaixo do minimapa
         let (x0, y0, lw, lh) = (pt.x + cw * 64 / 100, pt.y + ch * 12 / 100, cw * 36 / 100, ch * 58 / 100);
@@ -72,7 +72,7 @@ pub fn capturar_tela(x0: i32, y0: i32, lw: i32, lh: i32) -> Result<Vec<u8>, Stri
         DeleteDC(mem);
         ReleaseDC(std::ptr::null_mut(), tela);
         if ok == 0 {
-            return Err("Não consegui capturar a tela.".into());
+            return Err(crate::i18n::tr("ocrmsg.captura"));
         }
         for px in buf.chunks_exact_mut(4) {
             px[3] = 255;
@@ -105,7 +105,7 @@ pub fn ocr(buf: Vec<u8>, lw: i32, lh: i32) -> Result<Vec<String>, String> {
     let ib = CryptographicBuffer::CreateFromByteArray(&dados).map_err(e)?;
     let bmp = SoftwareBitmap::CreateCopyFromBuffer(&ib, BitmapPixelFormat::Bgra8, lw, lh).map_err(e)?;
     let motor = OcrEngine::TryCreateFromUserProfileLanguages()
-        .map_err(|_| "Nenhum idioma de OCR instalado no Windows (Configurações → Idioma → recursos opcionais).".to_string())?;
+        .map_err(|_| crate::i18n::tr("ocrmsg.sem_idioma"))?;
     let res = motor.RecognizeAsync(&bmp).map_err(e)?.join().map_err(e)?;
     let mut linhas = Vec::new();
     for l in res.Lines().map_err(e)? {

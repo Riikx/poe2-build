@@ -2,6 +2,48 @@
 
 O que mudou em cada versão do PoE2 Build. A mais nova fica em cima.
 
+## 1.6.0 — 13/12/2026
+
+### Idioma (⚙ → Idioma)
+- 4 modos, com troca na hora, sem reiniciar (vale também para o overlay e para a seta de itens):
+  - **Português**: interface e nomes do jogo em PT, como no cliente PT-BR ("Arredores de Vastiri", "Golpe da Víbora").
+  - **English**: interface e nomes do jogo em EN ("Vastiri Outskirts", "Viper Strike").
+  - **Misto** (padrão): interface em PT e nomes do jogo em EN ("Matar Rudja na Mawdun Mine").
+  - **Misto com tradução**: interface em PT e nome do jogo em PT com o EN entre parênteses
+    ("Mina Mawdun (Mawdun Mine)").
+- Todos os textos da interface ficam em `ui/i18n/pt-BR.json` e `ui/i18n/en.json`, inclusive os que vêm do Rust
+  (seta de itens, nomes dos espaços, mensagens do Client.txt, dos códigos de área, do OCR e da calibração).
+- Nomes do jogo (áreas, gemas, suportes, itens, chefes, nós de ascendência) agora ficam em `"nomes"` na build,
+  com PT e EN oficiais do poe2db (239 nomes). No texto, `{{Nome}}` mostra o nome no idioma escolhido.
+- O que o poe2db não tem em português aparece em inglês e está listado em "faltando" (44 nomes, como Azarian,
+  Queen of Filth, Yama the White, Silent Hall, Orok Campsite).
+- O texto do guia continua em português; mudam a interface e os nomes do jogo.
+- A **busca (Ctrl+F)** acha pelos dois idiomas em qualquer modo ("Golpe da Víbora" ou "Viper Strike").
+- O idioma do app é separado do idioma do jogo: Client.txt, Ctrl+C dos itens e OCR continuam entendendo PT e EN.
+- No inglês, números com ponto decimal (11.7); no português, com vírgula (11,7).
+
+### Correções
+- A CSP do app bloqueava a leitura de arquivos locais da interface (`connect-src` sem `'self'`); o teste novo
+  pegou isso.
+
+### Testes
+- Rust (56): as mesmas chaves nos dois arquivos de idioma, toda chave usada no Rust existe, troca de idioma,
+  seta em PT e EN nos 4 modos, e todo `{{Nome}}` da build com PT e EN em `"nomes"`.
+- `tests/idioma-e2e.mjs`: abre o app de verdade (dados e perfil do WebView2 de teste) e confere os 4 modos, a
+  troca sem reiniciar (também com o overlay aberto), a busca nos dois idiomas e a seta (45 verificações).
+
+### Consumo (release, medido 2 vezes cada, alternando as versões, 30 s parado)
+| | 1.5.0 | 1.6.0 |
+|---|---|---|
+| Janela completa, Agora | 73–75 MB | 74–78 MB |
+| Overlay | 61–64 MB | 62–67 MB |
+| Processo do app | 4,4 MB | 5,4 MB |
+| Renderer (página) | 24 MB / 17 MB | 24 MB / 17 MB |
+| CPU parado | ~0 | ~0 |
+
+O processo do app cresceu cerca de 1 MB (tabelas de idioma e a build com os nomes PT/EN). O resto é variação
+normal do WebView2 entre medições.
+
 ## 1.5.0 — 13/12/2026
 
 ### Interface nova

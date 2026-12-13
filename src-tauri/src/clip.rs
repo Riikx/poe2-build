@@ -256,7 +256,7 @@ unsafe fn desenhar(h: HWND) {
     let f3 = fonte(s(13), 400, "Segoe UI");
     SelectObject(dc, f3 as _);
     for (i, l) in c.linhas.iter().enumerate() {
-        let cor_l = if l.starts_with('+') { 0x004F_D18F } else if l.starts_with('−') || l.starts_with('-') { 0x0070_80F0 } else if l.starts_with("Falta") || l.starts_with("Não") { 0x0030_A0F0 } else { 0x00B8_CFD8 };
+        let cor_l = if l.starts_with('+') { 0x004F_D18F } else if l.starts_with('−') || l.starts_with('-') { 0x0070_80F0 } else if ["Falta", "Não", "Needs", "Not "].iter().any(|p| l.starts_with(p)) { 0x0030_A0F0 } else { 0x00B8_CFD8 };
         SetTextColor(dc, cor_l);
         let top = s(30 + 18 * i as i32);
         let mut rl = RECT { left: s(56), top, right: r.right - s(8), bottom: top + s(18) };

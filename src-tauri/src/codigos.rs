@@ -13,6 +13,7 @@
 //!   "ignorados": ["G4_9"] }
 //! ```
 
+use crate::i18n::trf;
 use serde_json::{json, Map, Value};
 
 pub fn norm(s: &str) -> String {
@@ -227,11 +228,11 @@ pub fn confirmacoes(build: &Value, apr: &Value) -> Value {
             let area = area.as_str().unwrap_or("");
             let visto = apr["vistos"][cod.as_str()].as_str();
             let (estado, texto) = match (visto, apr["codigos"][cod.as_str()]["area"].as_str()) {
-                (None, _) => ("pendente", format!("{} = {}: ainda não apareceu no log", cod, area)),
+                (None, _) => ("pendente", trf("codmsg.pendente", &[("cod", cod), ("area", &area)])),
                 (Some(nome), Some(outra)) if norm(outra) != norm(area) => {
-                    ("conflito", format!("{} apareceu como “{}”, não {} (vale o aprendido)", cod, nome, area))
+                    ("conflito", trf("codmsg.conflito", &[("cod", cod), ("nome", &nome), ("area", &area)]))
                 }
-                (Some(nome), _) => ("ok", format!("{} = {} (“{}” no log)", cod, area, nome)),
+                (Some(nome), _) => ("ok", trf("codmsg.ok", &[("cod", cod), ("area", &area), ("nome", &nome)])),
             };
             // só interessa o que é suposição ("codigos_supostos" do ato) ou deu errado
             let suposto = ato["codigos_supostos"].as_array().into_iter().flatten().any(|c| c == cod.as_str());
@@ -256,14 +257,14 @@ pub fn confirmacoes(build: &Value, apr: &Value) -> Value {
                 .or_else(|| procurar(build, nome.as_str().unwrap_or(""), None).map(|x| x.0));
             match ato_real {
                 Some(a) if a == n => ok = ok.or(Some(format!("{} = {}", cod, nome.as_str().unwrap_or("")))),
-                Some(a) => ruim = ruim.or(Some(format!("{} (“{}”) é do Ato {}", cod, nome.as_str().unwrap_or(""), a))),
+                Some(a) => ruim = ruim.or(Some(trf("codmsg.outro_ato", &[("cod", cod), ("nome", &nome.as_str().unwrap_or("")), ("a", &a)]))),
                 None => {}
             }
         }
         let (estado, texto) = match (ruim, ok) {
-            (Some(r), _) => ("conflito", format!("Prefixo {}: {}", pref, r)),
-            (None, Some(o)) => ("ok", format!("Prefixo {} confirmado ({})", pref, o)),
-            (None, None) => ("pendente", format!("Prefixo {}: nenhuma área do Ato {} reconhecida ainda", pref, n)),
+            (Some(r), _) => ("conflito", trf("codmsg.pref_conflito", &[("pref", &pref), ("r", &r)])),
+            (None, Some(o)) => ("ok", trf("codmsg.pref_ok", &[("pref", &pref), ("o", &o)])),
+            (None, None) => ("pendente", trf("codmsg.pref_pendente", &[("pref", &pref), ("n", &n)])),
         };
         lista.push(json!({"tipo": "prefixo", "ato": n, "codigo": pref, "estado": estado, "texto": texto}));
     }

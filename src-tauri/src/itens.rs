@@ -1,6 +1,7 @@
 //! Leitura do texto de item do PoE 2 (Ctrl+C no jogo, inglês ou português) e nota pela build.
 //! Código puro (sem Windows), coberto por testes no fim do arquivo.
 
+use crate::i18n::trf;
 use serde::Serialize;
 use serde_json::Value;
 use std::collections::{BTreeMap, HashMap};
@@ -397,20 +398,13 @@ pub struct Resultado {
 
 pub const ESPACOS: [&str; 10] = ["arma", "mao2", "elmo", "corpo", "luvas", "botas", "cinto", "amuleto", "anel1", "anel2"];
 
-pub fn nome_espaco(e: &str) -> &'static str {
-    match e {
-        "arma" => "Arma",
-        "mao2" => "Mão secundária",
-        "elmo" => "Elmo",
-        "corpo" => "Peitoral",
-        "luvas" => "Luvas",
-        "botas" => "Botas",
-        "cinto" => "Cinto",
-        "amuleto" => "Amuleto",
-        "anel1" => "Anel 1",
-        "anel2" => "Anel 2",
-        _ => "?",
-    }
+pub fn nome_espaco(e: &str) -> String {
+    crate::i18n::tr_ou(&format!("espaco.{e}"), "?")
+}
+
+/// Rótulo do stat no idioma do app (o da build é a reserva).
+pub fn rotulo(s: &StatPeso) -> String {
+    crate::i18n::tr_ou(&format!("stat.{}", s.chave), &s.rotulo)
 }
 
 fn vale(s: &StatPeso, espaco: &str) -> bool {
@@ -454,7 +448,7 @@ pub fn nota(it: &Item, eq: &HashMap<String, Item>, sem: &str, p: &Pesos, ctx: &C
 
 fn num(v: f64) -> String {
     let a = v.abs();
-    let s = if (a - a.round()).abs() < 0.05 { format!("{}", a.round() as i64) } else { format!("{:.1}", a).replace('.', ",") };
+    let s = if (a - a.round()).abs() < 0.05 { format!("{}", a.round() as i64) } else if crate::i18n::en() { format!("{:.1}", a) } else { format!("{:.1}", a).replace('.', ",") };
     format!("{}{}", if v < 0.0 { "−" } else { "+" }, s)
 }
 
@@ -485,17 +479,18 @@ pub fn avaliar(novo: &Item, eq: &HashMap<String, Item>, p: &Pesos, ctx: &Context
     let mut faltas = Vec::new();
     if let Some(tipo) = &novo.arma {
         if !p.armas.is_empty() && !p.armas.iter().any(|a| a == tipo) {
-            faltas.push(format!("Não serve: a build usa {}", p.armas.join("/")));
+            let armas: Vec<String> = p.armas.iter().map(|a| crate::i18n::tr_ou(&format!("arma.{a}"), a)).collect();
+            faltas.push(trf("seta.nao_serve", &[("armas", &armas.join("/"))]));
         }
     }
     if ctx.nivel > 0 && novo.nivel_req > ctx.nivel {
         let f = novo.nivel_req - ctx.nivel;
-        faltas.push(format!("Falta{} {} níve{} (requer {})", if f > 1 { "m" } else { "" }, f, if f > 1 { "is" } else { "l" }, novo.nivel_req));
+        faltas.push(trf(if f > 1 { "seta.faltam_niveis" } else { "seta.falta_nivel" }, &[("n", &f), ("req", &novo.nivel_req)]));
     }
     if let Some(a) = ctx.atributos {
-        for (i, nome) in ["For", "Des", "Int"].iter().enumerate() {
+        for (i, nome) in ["attr.for", "attr.des", "attr.int"].iter().enumerate() {
             if novo.req[i] > a[i] {
-                faltas.push(format!("Faltam {} {} (requer {})", novo.req[i] - a[i], nome, novo.req[i]));
+                faltas.push(trf("seta.falta_attr", &[("n", &(novo.req[i] - a[i])), ("attr", &crate::i18n::tr(nome)), ("req", &novo.req[i])]));
             }
         }
     }
@@ -510,10 +505,10 @@ pub fn avaliar(novo: &Item, eq: &HashMap<String, Item>, p: &Pesos, ctx: &Context
             continue;
         }
         let pct_txt = if s.chave.starts_with("res_") || s.chave == "vel_mov" || s.chave == "raridade" { "%" } else { "" };
-        let mut t = format!("{}{} {}", num(d), pct_txt, s.rotulo);
+        let mut t = format!("{}{} {}", num(d), pct_txt, rotulo(s));
         if s.teto.is_some() {
             let total = outros(eq, &alvo, &s.chave, ctx) + vn;
-            t.push_str(&format!(" (fica {}%)", total.round() as i64));
+            t.push_str(&trf("seta.fica", &[("v", &(total.round() as i64))]));
         }
         mudancas.push(((wn - wv).abs() + d.abs() * 1e-6, t));
     }
@@ -534,9 +529,9 @@ pub fn avaliar(novo: &Item, eq: &HashMap<String, Item>, p: &Pesos, ctx: &Context
         ("=", "cinza")
     };
     let titulo = match velho {
-        None => format!("{}: nada equipado", nome_alvo),
-        Some(_) if pct.abs() < 0.5 => format!("igual a {}", nome_alvo),
-        Some(_) => format!("{}{}% vs {}", if pct > 0.0 { "+" } else { "−" }, pct.abs().round() as i64, nome_alvo),
+        None => trf("seta.vazio", &[("espaco", &nome_alvo)]),
+        Some(_) if pct.abs() < 0.5 => trf("seta.igual", &[("espaco", &nome_alvo)]),
+        Some(_) => trf("seta.vs", &[("d", &format!("{}{}", if pct > 0.0 { "+" } else { "−" }, pct.abs().round() as i64)), ("espaco", &nome_alvo)]),
     };
     Resultado { simbolo: simbolo.into(), cor: cor.into(), titulo, linhas, pct, espaco: alvo }
 }
@@ -771,6 +766,32 @@ Nível do Item: 3
             assert_eq!(r.simbolo, "✕");
             assert!(r.linhas[0].contains("Não serve"), "{:?}", r.linhas);
         }
+    }
+
+    /// A seta sai no idioma do app; a leitura do item continua aceitando PT e EN.
+    #[test]
+    fn seta_em_portugues_e_ingles() {
+        let p = pesos();
+        let mut eq = HashMap::new();
+        eq.insert("botas".to_string(), ler(BOTAS_EN).unwrap());
+        for modo in ["pt", "misto", "misto_trad", "en"] {
+            crate::i18n::definir(modo);
+            let r = avaliar(&ler(BOTAS_PT).unwrap(), &eq, &p, &ctx(30));
+            let c = avaliar(&ler(CAJADO_EN).unwrap(), &HashMap::new(), &p, &ctx(20));
+            let v = avaliar(&ler(ANEL_EN).unwrap(), &HashMap::new(), &p, &ctx(30));
+            if modo == "en" {
+                assert!(r.titulo.ends_with("% vs Boots"), "{}", r.titulo);
+                assert!(r.linhas.iter().any(|l| l.contains("fire res. (total 0%)")), "{:?}", r.linhas);
+                assert!(c.linhas[0].starts_with("Not usable: the build uses dagger"), "{:?}", c.linhas);
+                assert_eq!(v.titulo, "Ring 1: nothing equipped");
+            } else {
+                assert!(r.titulo.ends_with("% vs Botas"), "{}", r.titulo);
+                assert!(r.linhas.iter().any(|l| l.contains("res. fogo (fica 0%)")), "{:?}", r.linhas);
+                assert!(c.linhas[0].starts_with("Não serve: a build usa adaga"), "{:?}", c.linhas);
+                assert_eq!(v.titulo, "Anel 1: nada equipado");
+            }
+        }
+        crate::i18n::definir("misto");
     }
 
     #[test]

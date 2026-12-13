@@ -7,8 +7,8 @@ O que mudou em cada versão: [CHANGELOG.md](CHANGELOG.md). Instaladores: aba **R
 
 ## Instalar
 
-1. Rode `instalador\PoE2 Build_1.5.0_x64-setup.exe` (instala só para o seu usuário, sem pedir administrador).
-   Se preferir, use o `instalador\PoE2 Build_1.5.0_x64_pt-BR.msi`.
+1. Rode `instalador\PoE2 Build_1.6.0_x64-setup.exe` (instala só para o seu usuário, sem pedir administrador).
+   Se preferir, use o `instalador\PoE2 Build_1.6.0_x64_pt-BR.msi`.
 2. Abra o **PoE2 Build** pelo menu Iniciar.
 3. Clique em **⚙** e escolha o `Client.txt` do jogo. O app sugere o caminho se encontrar
    (ex.: `D:\SteamLibrary\steamapps\common\Path of Exile 2\logs\Client.txt`).
@@ -39,6 +39,23 @@ Para trocar, edite as chaves `atalho_*` em `%APPDATA%\com.poe2build.app\config.j
 - Tudo vem da build ou da detecção. O que falta no guia aparece como "não informado no guia".
 - Fontes Cinzel e Inter embutidas (`ui/fonts/`, licença OFL). Para uma arte de fundo no topo da tela Agora,
   ponha `ui/img/banner.webp` (menos de 150 KB) e troque `TEM_BANNER` para `true` em `ui/app.js`.
+
+## Idioma
+
+Em **⚙ → Idioma**, com 4 modos (a troca vale na hora, inclusive no overlay e na seta de itens):
+
+| Modo | Interface | Nomes do jogo | Exemplo |
+|---|---|---|---|
+| Português | PT | PT (como no cliente PT-BR) | Matar Rudja na Mina Mawdun |
+| English | EN | EN | Vastiri Outskirts, Viper Strike |
+| **Misto** (padrão) | PT | EN | Matar Rudja na Mawdun Mine |
+| Misto com tradução | PT | PT (EN) | Mina Mawdun (Mawdun Mine) |
+
+- Os textos da interface ficam em `ui/i18n/pt-BR.json` e `ui/i18n/en.json` (as mesmas chaves nos dois).
+- Os nomes do jogo vêm de `"nomes"` na build, com os nomes oficiais do poe2db. O que não tem nome em português
+  aparece em inglês e está listado em "faltando". O texto do guia em si continua em português.
+- A busca (Ctrl+F) acha pelos dois idiomas em qualquer modo.
+- O idioma do app não muda a leitura do jogo: Client.txt, Ctrl+C dos itens e OCR entendem PT e EN sempre.
 
 ## O que o app acompanha pelo Client.txt
 
@@ -170,7 +187,8 @@ Formato resumido:
 ```jsonc
 {
   "id": "ranger-arco", "nome": "Ranger · Deadeye — Arco", "classe_ascendencia": "Deadeye",
-  "resumo": "Texto com **negrito** e [[Lightning Arrow]] (ícone + nome) ou [[Ruby Charm|Rubi]] (ícone + rótulo).",
+  "resumo": "Texto com **negrito**, [[Lightning Arrow]] (ícone + nome), [[Ruby Charm|Rubi]] (ícone + rótulo) e {{Clearfell}} (nome do jogo).",
+  "nomes": { "Lightning Arrow": { "pt": "Flecha de Raio", "en": "Lightning Arrow" } },   // nome PT/EN de cada nome do jogo
   "icones": { "Lightning Arrow": { "tipo": "gema" }, "Ruby Charm": { "tipo": "charm" } },
   "atos": [
     { "id": "ato1", "nome": "Ato 1",
@@ -207,6 +225,8 @@ Formato resumido:
 }
 ```
 
+- `{{Nome}}` e `[[Nome]]` usam a chave em inglês de `"nomes"` e aparecem no idioma escolhido em ⚙ → Idioma.
+  Nome sem entrada em `"nomes"` aparece como está escrito.
 - `areas` num item faz ele ser destacado (📍) quando você entra nessa área; `areas` no ato faz o app trocar
   sozinho para o ato certo. Se o nome não bater, o app ainda usa o código da área do log (`G2_…` = Ato 2).
 - `tipo` em `icones`: `gema`, `suporte`, `espirito` (64 px), `no`, `keystone`, `charm`, `frasco`, `item` (48 px).
@@ -236,6 +256,15 @@ npm run build    :: gera os instaladores em <target>\release\bundle\
 ```
 
 A pasta de compilação fica fora do OneDrive (`src-tauri\.cargo\config.toml`).
+
+### Testes
+
+```bat
+cd src-tauri && cargo test
+:: idioma no app de verdade (4 modos, troca sem reiniciar, busca PT/EN, overlay e seta).
+:: Use pastas de teste: o script nunca usa os dados de quem usa o app.
+node tests\idioma-e2e.mjs <poe2-build.exe> <pasta-de-dados-de-teste> <pasta-webview2-de-teste> [pasta-dos-prints]
+```
 
 ## Regras de uso
 
