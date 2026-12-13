@@ -1,0 +1,264 @@
+//! Conteúdo das abas automáticas do overlay (Inventário e Gemas). Código puro, testado no fim.
+
+use crate::itens::{self, Contexto, Item, Pesos};
+use serde_json::{json, Value};
+use std::collections::{HashMap, HashSet};
+
+/// (id, nome, ícone, espaço usado nos pesos)
+const LINHAS: [(&str, &str, &str, &str); 12] = [
+    ("arma", "Arma", "Dagger", "arma"),
+    ("mao2", "Mão secundária", "Shield", "mao2"),
+    ("elmo", "Capacete", "Helmet", "elmo"),
+    ("corpo", "Peitoral", "Body Armour", "corpo"),
+    ("luvas", "Luvas", "Gloves", "luvas"),
+    ("botas", "Botas", "Boots", "botas"),
+    ("anel1", "Anel 1", "Ring", "anel"),
+    ("anel2", "Anel 2", "Ring", "anel"),
+    ("amuleto", "Amuleto", "Amulet", "amuleto"),
+    ("cinto", "Cinto", "Belt", "cinto"),
+    ("charms", "Charms", "Ruby Charm", ""),
+    ("frascos", "Frascos", "Life Flask", ""),
+];
+
+fn total(eq: &HashMap<String, Item>, chave: &str, ctx: &Contexto) -> f64 {
+    eq.values().map(|i| i.stats.get(chave).copied().unwrap_or(0.0)).sum::<f64>() + ctx.extra.get(chave).copied().unwrap_or(0.0)
+}
+
+/// Os 2–3 atributos mais importantes para o espaço, pelos pesos da build.
+/// Resistências só entram se ainda estiverem abaixo do teto, e vêm juntas ("res. fogo/frio").
+pub fn procure(espaco: &str, p: &Pesos, eq: &HashMap<String, Item>, ctx: &Contexto) -> Vec<String> {
+    let mut cand: Vec<(f64, bool, usize, String)> = Vec::new();
+    let mut res: Vec<(f64, String)> = Vec::new();
+    for (i, s) in p.stats.iter().enumerate() {
+        if !s.espacos.as_ref().map_or(true, |e| e.iter().any(|x| x == espaco)) {
+            continue;
+        }
+        // na arma só vale o que a build lista para ela (defesas e resistências não aparecem em armas)
+        if espaco == "arma" && s.espacos.is_none() {
+            continue;
+        }
+        let w = p.peso_de(s, ctx.nivel);
+        if w <= 0.0 {
+            continue;
+        }
+        if let Some(t) = s.teto {
+            if espaco == "arma" || total(eq, &s.chave, ctx) >= t {
+                continue;
+            }
+            res.push((w, s.rotulo.trim_start_matches("res. ").to_string()));
+            continue;
+        }
+        cand.push((w, s.espacos.is_some(), i, s.rotulo.clone()));
+    }
+    if let Some(wmax) = res.iter().map(|r| r.0).reduce(f64::max) {
+        let nomes: Vec<String> = res.iter().filter(|r| r.0 == wmax).map(|r| r.1.clone()).collect();
+        cand.push((wmax, false, usize::MAX / 2, format!("res. {}", nomes.join("/"))));
+    }
+    cand.sort_by(|a, b| b.0.total_cmp(&a.0).then(b.1.cmp(&a.1)).then(a.2.cmp(&b.2)));
+    cand.into_iter().take(3).map(|c| c.3).collect()
+}
+
+/// Dica da build para espaços que o Ctrl+C não compara (charms e frascos).
+fn dica(build: &Value, icones: &[&str]) -> Option<String> {
+    build["equipamento"]["grupos"].as_array()?.iter().flat_map(|g| g["itens"].as_array().into_iter().flatten()).find_map(|it| {
+        let ic = it["icones"].as_array()?;
+        ic.iter().any(|x| icones.contains(&x.as_str().unwrap_or(""))).then(|| it["texto"].as_str().map(String::from)).flatten()
+    })
+}
+
+pub fn inventario(build: &Value, p: &Pesos, eq: &HashMap<String, Item>, ctx: &Contexto) -> Value {
+    let mut linhas = Vec::new();
+    let mut notas: Vec<(String, f64)> = Vec::new();
+    for (id, nome, icone, espaco) in LINHAS {
+        if espaco.is_empty() {
+            let ics: &[&str] = if id == "charms" { &["Ruby Charm", "Sapphire Charm", "Topaz Charm"] } else { &["Life Flask", "Mana Flask"] };
+            linhas.push(json!({"id": id, "nome": nome, "icone": icone, "item": null, "nota": null, "procure": [], "dica": dica(build, ics), "comparavel": false}));
+            continue;
+        }
+        let it = eq.get(id);
+        let nota = it.map(|i| (itens::nota(i, eq, id, p, ctx) * 10.0).round() / 10.0);
+        if let Some(n) = nota {
+            notas.push((id.to_string(), n));
+        }
+        linhas.push(json!({
+            "id": id, "nome": nome, "icone": icone,
+            "item": it.map(|i| json!({"nome": i.nome, "base": i.base, "raridade": i.raridade})),
+            "nota": nota, "procure": procure(espaco, p, eq, ctx), "comparavel": true,
+        }));
+    }
+    // espaço mais fraco: a menor nota entre os equipados (só quando há o que comparar)
+    let fraco = (notas.len() >= 2).then(|| notas.iter().min_by(|a, b| a.1.total_cmp(&b.1)).map(|n| n.0.clone())).flatten();
+    for l in &mut linhas {
+        l["fraco"] = json!(fraco.as_deref() == l["id"].as_str());
+    }
+    let res: Vec<Value> = p
+        .stats
+        .iter()
+        .filter_map(|s| s.teto.map(|t| (s, t)))
+        .map(|(s, t)| {
+            let v = total(eq, &s.chave, ctx);
+            json!({"chave": s.chave, "rotulo": s.rotulo, "valor": v, "teto": t, "abaixo": v < t})
+        })
+        .collect();
+    json!({"linhas": linhas, "fraco": fraco, "resistencias": res, "equipados": eq.len()})
+}
+
+// ------------------------------------------------------------------ gemas
+
+fn nivel_de(build: &Value, nome: &str) -> u64 {
+    build["gemas"]["niveis"][nome].as_u64().unwrap_or(1)
+}
+
+fn vazio(s: &str) -> bool {
+    s.trim().is_empty() || s.trim_start().starts_with('(')
+}
+
+/// Ordem de montar as habilidades: `gemas.ordem_leveling`, e depois o resto por nível.
+pub fn ordem(build: &Value) -> Vec<String> {
+    let hab: Vec<String> = build["gemas"]["habilidades"].as_array().into_iter().flatten().filter_map(|h| h["nome"].as_str().map(String::from)).collect();
+    let mut v: Vec<String> = build["gemas"]["ordem_leveling"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|x| x.as_str().map(String::from))
+        .filter(|n| hab.contains(n))
+        .collect();
+    let mut resto: Vec<(u64, usize, String)> = hab.iter().enumerate().filter(|(_, n)| !v.contains(n)).map(|(i, n)| (nivel_de(build, n), i, n.clone())).collect();
+    resto.sort();
+    v.extend(resto.into_iter().map(|r| r.2));
+    v
+}
+
+pub fn plano_gemas(build: &Value, nivel: u64, pegas: &HashSet<String>) -> Value {
+    let g = &build["gemas"];
+    let hab: HashMap<String, &Value> = g["habilidades"].as_array().into_iter().flatten().filter_map(|h| Some((h["nome"].as_str()?.to_string(), h))).collect();
+    let ordem = ordem(build);
+
+    // próximo nível que libera alguma gema (habilidade ou suporte)
+    let mut todos: Vec<String> = ordem.clone();
+    for n in &ordem {
+        for s in hab[n]["suportes"].as_array().into_iter().flatten().filter_map(|x| x.as_str()) {
+            if !vazio(s) && !todos.iter().any(|t| t == s) {
+                todos.push(s.to_string());
+            }
+        }
+    }
+    let prox_nivel = todos.iter().map(|n| nivel_de(build, n)).filter(|l| *l > nivel).min();
+    let prox_nomes: Vec<String> = todos.iter().filter(|n| Some(nivel_de(build, n)) == prox_nivel).cloned().collect();
+
+    let mut grupos: HashMap<&str, Vec<Value>> = HashMap::from([("ja", vec![]), ("proxima", vec![]), ("depois", vec![])]);
+    for n in &ordem {
+        let h = hab[n];
+        let nv = nivel_de(build, n);
+        let sup: Vec<Value> = h["suportes"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|x| x.as_str())
+            .map(|s| if vazio(s) { json!({"nome": s, "vazio": true}) } else { json!({"nome": s, "nivel": nivel_de(build, s), "liberada": nivel_de(build, s) <= nivel, "pega": pegas.contains(s)}) })
+            .collect();
+        let e = json!({"nome": n, "set": h["set"], "nivel": nv, "liberada": nv <= nivel, "pega": pegas.contains(n), "suportes": sup});
+        let k = if nv <= nivel { "ja" } else if Some(nv) == prox_nivel { "proxima" } else { "depois" };
+        grupos.get_mut(k).unwrap().push(e);
+    }
+
+    // próxima Uncut: a primeira na ordem que ainda não foi pega (de preferência já liberada)
+    let escolher = |lista: &[String]| -> Option<Value> {
+        let livres: Vec<&String> = lista.iter().filter(|n| !pegas.contains(*n)).collect();
+        let n = livres.iter().find(|n| nivel_de(build, n) <= nivel).or(livres.first())?;
+        Some(json!({"nome": n, "nivel": nivel_de(build, n), "liberada": nivel_de(build, n) <= nivel}))
+    };
+    let suportes: Vec<String> = todos.iter().filter(|n| !hab.contains_key(*n)).cloned().collect();
+    let espirito: Vec<String> = g["espirito"].as_array().into_iter().flatten().filter_map(|e| e["nome"].as_str().map(String::from)).collect();
+    json!({
+        "nivel": nivel,
+        "grupos": grupos,
+        "proxima": prox_nivel.map(|l| json!({"nivel": l, "nomes": prox_nomes})),
+        "uncut": {"skill": escolher(&ordem), "suporte": escolher(&suportes), "espirito": escolher(&espirito)},
+    })
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    fn build() -> Value {
+        serde_json::from_str(include_str!("../../builds/shadow-adagas.json")).unwrap()
+    }
+
+    fn item(espaco: &str, stats: &[(&str, f64)]) -> Item {
+        Item { espaco: espaco.into(), nome: format!("item {espaco}"), stats: stats.iter().map(|(k, v)| (k.to_string(), *v)).collect(), ..Default::default() }
+    }
+
+    #[test]
+    fn procure_usa_os_pesos_e_resistencias_que_faltam() {
+        let b = build();
+        let p = Pesos::de_json(&b["pesosItens"]);
+        let ctx = Contexto { nivel: 14, ..Default::default() };
+        let mut eq = HashMap::new();
+        // botas: velocidade de movimento primeiro (específica do espaço), depois resistências
+        let v = procure("botas", &p, &eq, &ctx);
+        assert_eq!(v[0], "velocidade de movimento", "{v:?}");
+        assert!(v[1].starts_with("res. "), "{v:?}");
+        // anel: dano físico plano (muito alto) antes de tudo
+        assert_eq!(procure("anel", &p, &eq, &ctx)[0], "dano físico plano");
+        // arma: DPS físico, nunca resistência
+        let a = procure("arma", &p, &eq, &ctx);
+        assert_eq!(a[0], "DPS físico");
+        assert!(a.iter().all(|x| !x.starts_with("res.") && x != "armadura"), "{a:?}");
+        // fogo no teto: some da lista de resistências
+        eq.insert("corpo".into(), item("corpo", &[("res_fogo", 75.0)]));
+        let v = procure("botas", &p, &eq, &ctx);
+        let r = v.iter().find(|x| x.starts_with("res.")).unwrap();
+        assert!(!r.contains("fogo"), "{r}");
+        assert!(v.len() <= 3);
+    }
+
+    #[test]
+    fn inventario_marca_o_mais_fraco_e_resistencias_baixas() {
+        let b = build();
+        let p = Pesos::de_json(&b["pesosItens"]);
+        let ctx = Contexto { nivel: 14, ..Default::default() };
+        let mut eq = HashMap::new();
+        eq.insert("anel1".to_string(), item("anel", &[("fis_plano", 10.0), ("res_fogo", 30.0)]));
+        eq.insert("botas".to_string(), item("botas", &[("vida", 20.0)]));
+        let v = inventario(&b, &p, &eq, &ctx);
+        assert_eq!(v["fraco"], "botas");
+        let linhas = v["linhas"].as_array().unwrap();
+        assert_eq!(linhas.len(), 12);
+        let botas = linhas.iter().find(|l| l["id"] == "botas").unwrap();
+        assert_eq!(botas["fraco"], true);
+        assert!(botas["item"].is_object());
+        let elmo = linhas.iter().find(|l| l["id"] == "elmo").unwrap();
+        assert!(elmo["item"].is_null(), "sem item marcado");
+        let charms = linhas.iter().find(|l| l["id"] == "charms").unwrap();
+        assert!(charms["dica"].as_str().unwrap().contains("Charms"));
+        let fogo = v["resistencias"].as_array().unwrap().iter().find(|r| r["chave"] == "res_fogo").unwrap();
+        assert_eq!(fogo["valor"], 30.0);
+        assert_eq!(fogo["abaixo"], true);
+    }
+
+    #[test]
+    fn plano_de_gemas_por_nivel_e_proxima_uncut() {
+        let b = build();
+        let nada = HashSet::new();
+        let v = plano_gemas(&b, 2, &nada);
+        let nomes = |k: &str| -> Vec<String> { v["grupos"][k].as_array().unwrap().iter().map(|e| e["nome"].as_str().unwrap().to_string()).collect() };
+        // ordem do leveling da build: Shroud, depois Viper Strike…
+        assert_eq!(&nomes("ja")[..2], ["Shroud", "Viper Strike"]);
+        assert!(nomes("proxima").contains(&"Blade of Night".to_string()), "nível 3 é o próximo: {:?}", nomes("proxima"));
+        assert_eq!(v["proxima"]["nivel"], 3);
+        assert!(nomes("depois").contains(&"Eclipse".to_string()));
+        assert_eq!(v["uncut"]["skill"]["nome"], "Shroud");
+        // pegou Shroud: a próxima é Viper Strike
+        let pegas: HashSet<String> = ["Shroud".to_string()].into();
+        let v = plano_gemas(&b, 2, &pegas);
+        assert_eq!(v["uncut"]["skill"]["nome"], "Viper Strike");
+        // suporte: na ordem dos suportes das habilidades montadas primeiro
+        assert!(v["uncut"]["suporte"]["nome"].is_string());
+        assert_eq!(v["uncut"]["espirito"]["nome"], "Wind Dancer");
+        // espaço livre aparece como vazio
+        let shroud = v["grupos"]["ja"].as_array().unwrap().iter().find(|e| e["nome"] == "Shroud").unwrap();
+        assert!(shroud["suportes"].as_array().unwrap().iter().any(|s| s["vazio"] == true));
+    }
+}

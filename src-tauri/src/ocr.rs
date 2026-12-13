@@ -46,6 +46,13 @@ pub fn capturar(hwnd: isize) -> Result<(Vec<u8>, i32, i32), String> {
         }
         // rastreador de missões: lado direito, abaixo do minimapa
         let (x0, y0, lw, lh) = (pt.x + cw * 64 / 100, pt.y + ch * 12 / 100, cw * 36 / 100, ch * 58 / 100);
+        Ok((capturar_tela(x0, y0, lw, lh)?, lw, lh))
+    }
+}
+
+/// Copia um retângulo da tela (coordenadas de tela) em BGRA, de cima para baixo.
+pub fn capturar_tela(x0: i32, y0: i32, lw: i32, lh: i32) -> Result<Vec<u8>, String> {
+    unsafe {
         let tela = GetDC(std::ptr::null_mut());
         let mem = CreateCompatibleDC(tela);
         let bmp = CreateCompatibleBitmap(tela, lw, lh);
@@ -70,7 +77,7 @@ pub fn capturar(hwnd: isize) -> Result<(Vec<u8>, i32, i32), String> {
         for px in buf.chunks_exact_mut(4) {
             px[3] = 255;
         }
-        Ok((buf, lw, lh))
+        Ok(buf)
     }
 }
 

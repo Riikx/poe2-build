@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 #[cfg(windows)]
+mod abas;
 mod clip;
 mod codigos;
 mod falas;
@@ -8,6 +9,7 @@ mod itens;
 mod logwatch;
 #[cfg(windows)]
 mod ocr;
+mod paineis;
 mod server;
 mod winutil;
 
@@ -97,7 +99,9 @@ fn config_padrao() -> Value {
         "res_extra": {"res_fogo": 0, "res_frio": 0, "res_raio": 0, "res_caos": 0},
         "personagem": "",
         "modo_jogo": false,
-        "pesos_usuario": {}
+        "pesos_usuario": {},
+        // abas automáticas do overlay (teclas: código virtual do Windows; refs: calibração)
+        "paineis": {"ligado": true, "pausar_modo_jogo": false, "teclas": {}, "refs": {}}
     })
 }
 
@@ -961,7 +965,80 @@ fn definir_modo_jogo(app: AppHandle, core: C, ligado: bool) {
     if ligado {
         *core.servidor.lock().unwrap() = None; // pausa o servidor do celular
     }
+    aplicar_paineis(&core);
     let _ = app.emit("modo-jogo", ligado);
+}
+
+// ---------------------------------------------------------------- abas automáticas
+
+/// Liga/desliga a escuta das teclas dos painéis conforme o ⚙ e o Modo jogo.
+fn aplicar_paineis(core: &Core) {
+    let p = core.cfg("paineis");
+    let pausado = core.cfg("modo_jogo").as_bool().unwrap_or(false) && p["pausar_modo_jogo"].as_bool().unwrap_or(false);
+    let ligado = p["ligado"].as_bool().unwrap_or(true) && !pausado;
+    #[cfg(windows)]
+    paineis::configurar(ligado, paineis::Ajustes::de_json(&p));
+    let _ = ligado;
+}
+
+/// Muda ligado / pausar_modo_jogo / teclas (as chaves que vierem).
+#[tauri::command]
+fn paineis_ajustar(core: C, patch: Map<String, Value>) -> Value {
+    let mut p = core.cfg("paineis");
+    if !p.is_object() {
+        p = json!({});
+    }
+    for (k, v) in patch {
+        if k == "teclas" {
+            for (pn, vk) in v.as_object().into_iter().flatten() {
+                p["teclas"][pn] = vk.clone();
+            }
+        } else if k != "refs" {
+            p[&k] = v;
+        }
+    }
+    core.set_cfg("paineis", p.clone());
+    core.salvar_config();
+    aplicar_paineis(&core);
+    p
+}
+
+#[tauri::command]
+fn calibrar_painel(painel: String) {
+    #[cfg(windows)]
+    paineis::calibrar(&painel);
+    let _ = painel;
+}
+
+#[tauri::command]
+fn cancelar_calibracao() {
+    #[cfg(windows)]
+    paineis::cancelar_calibracao();
+}
+
+#[tauri::command]
+fn apagar_calibracao(core: C, painel: String) -> Value {
+    let mut p = core.cfg("paineis");
+    if let Some(r) = p["refs"].as_object_mut() {
+        r.remove(&painel);
+    }
+    core.set_cfg("paineis", p.clone());
+    core.salvar_config();
+    aplicar_paineis(&core);
+    p
+}
+
+#[tauri::command]
+fn inventario_resumo(core: C) -> Value {
+    let b = core.build_json.lock().unwrap().clone();
+    let pesos = core.itens.lock().unwrap().pesos.clone();
+    abas::inventario(&b, &pesos, &core.equipados(), &core.contexto())
+}
+
+#[tauri::command]
+fn gemas_plano(core: C, pegas: Vec<String>) -> Value {
+    let b = core.build_json.lock().unwrap().clone();
+    abas::plano_gemas(&b, core.contexto().nivel as u64, &pegas.into_iter().collect())
 }
 
 #[tauri::command]
@@ -1193,6 +1270,28 @@ fn main() {
                     }
                 });
             }
+            #[cfg(windows)]
+            {
+                let (a, c) = (h.clone(), core.clone());
+                paineis::iniciar(move |av| match av {
+                    paineis::Aviso::Painel(p) => {
+                        let _ = a.emit("painel", json!({ "painel": p }));
+                    }
+                    paineis::Aviso::Calibracao { painel, etapa, ok, msg, refe } => {
+                        if let Some(r) = refe {
+                            let mut p = c.cfg("paineis");
+                            if !p["refs"].is_object() {
+                                p["refs"] = json!({});
+                            }
+                            p["refs"][&painel] = json!(r);
+                            c.set_cfg("paineis", p);
+                            c.salvar_config();
+                        }
+                        let _ = a.emit("calibracao", json!({ "painel": painel, "etapa": etapa, "ok": ok, "msg": msg, "paineis": c.cfg("paineis") }));
+                    }
+                });
+            }
+            aplicar_paineis(&core);
             app.manage(core);
             registrar_atalhos(&h);
             aplicar_modo(&h, &modo, false);
@@ -1241,6 +1340,12 @@ fn main() {
             remover_equipado,
             ler_tela_agora,
             definir_modo_jogo,
+            paineis_ajustar,
+            calibrar_painel,
+            cancelar_calibracao,
+            apagar_calibracao,
+            inventario_resumo,
+            gemas_plano,
             reiniciar_sessao
         ])
         .run(tauri::generate_context!())

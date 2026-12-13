@@ -2,6 +2,53 @@
 
 O que mudou em cada versão do PoE2 Build. A mais nova fica em cima.
 
+## 1.4.0 — 13/12/2026
+
+### Novo: abas automáticas no overlay
+- O overlay ganhou as abas **Agora · Inventário · Gemas · Árvore**.
+- Quando você abre o Inventário, as Gemas/Habilidades ou a Árvore passiva no jogo, o overlay vai para a aba
+  correspondente. Quando o painel fecha, ele volta para a aba anterior.
+- Teclas padrão do PoE 2: **I**, **G** e **P**. Em ⚙ → Abas automáticas dá para gravar a sua tecla com o botão
+  "apertar a tecla".
+- O app só escuta essas teclas, e só com o PoE 2 em foco. Ele não bloqueia nem reenvia nada, e ignora tecla
+  segurada e combinações com Ctrl/Alt.
+- **Calibração** (opcional, em ⚙):
+  - com o painel fechado, clique em calibrar e aperte a tecla do painel duas vezes no jogo (abre e fecha);
+  - o app guarda as duas imagens da faixa do título e descobre sozinho de que lado o painel fica;
+  - depois disso, a cada tecla dos painéis, Esc, espaço ou clique fora do painel, o app tira **um** print
+    pequeno só dessa faixa e confere se o painel abriu ou fechou. Nunca em loop.
+- **Sem calibração**, a tecla alterna a aba e Esc volta para Agora.
+- O gancho de mouse só existe enquanto um painel calibrado está aberto.
+- Pode ser desligado no ⚙. No Modo jogo há a opção "Pausar também as abas automáticas".
+
+### Aba Inventário
+- Uma linha por espaço (arma, mão secundária, capacete, peitoral, luvas, botas, anéis, amuleto, cinto, charms e
+  frascos), com ícone, item equipado (Ctrl+Shift+E), nota atual e "procure: …" com os 2–3 atributos mais
+  importantes para aquele espaço segundo os pesos da build.
+- O espaço mais fraco fica em vermelho, e as resistências abaixo de 75% também.
+- Espaço sem item: "marque com Ctrl+C e depois Ctrl+Shift+E".
+
+### Aba Gemas
+- Gema principal → suportes, na ordem de montar, com ícone, nome e set de armas.
+- As gemas ficam separadas em "Já pode usar no seu nível", "Próxima a liberar (nível X)" e "Mais tarde".
+- **Próxima Uncut Gem**: diz em qual gema usar a próxima Uncut Skill, Support e Spirit Gem, seguindo a ordem do
+  leveling (`gemas.ordem_leveling` na build). O botão "✓ peguei" passa para a próxima.
+- Tem a mesma seta ▸ de detalhes.
+
+### Aba Árvore
+- Mostra os nós e notáveis da build em ordem. O guia ainda não lista notáveis, então aparece "não informado no
+  guia", junto com as dicas gerais.
+
+### Outros
+- Na build, "nível de hab. corpo a corpo" passou a valer só em luvas, arma e amuleto (como diz o guia), o que
+  também deixa a seta do Ctrl+C mais certa.
+- Testes novos:
+  - uma janela falsa no lugar do jogo, que desenha ou não o título do painel, com teclas simuladas passando
+    pelo mesmo filtro do gancho;
+  - a calibração;
+  - o "procure", o espaço mais fraco e o plano de gemas;
+  - a instalação dos ganchos.
+
 ## 1.3.0 — 12/12/2026
 
 ### Corrigido: nível e área errados no jogo de verdade

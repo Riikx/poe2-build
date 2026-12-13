@@ -1900,6 +1900,8 @@
       "Ghost Dance": 4,
       "Grim Bargain": 8
     },
+    "ordem_leveling": ["Shroud", "Viper Strike", "Contagion", "Ethereal Knives", "Blade of Night", "Pounce", "Dagger Stab", "Jagged Edge", "Whirling Blades", "Blade Vortex", "Eclipse"],
+    "nota_ordem": "Ordem de montar as habilidades no leveling (seção Leveling de gemas do Ato 1, depois por nível). A aba Gemas do overlay usa esta ordem para dizer onde usar a próxima Uncut Gem.",
     "nota_niveis": "Nível da gema não lapidada (Uncut Gem) necessária, segundo o poe2db. O aviso aparece quando você chega nesse nível."
   },
   "ascendencia": {
@@ -2167,7 +2169,8 @@
       "nivel_melee": {
         "rotulo": "nível de hab. corpo a corpo",
         "peso": "muito_alto",
-        "unidade": 1
+        "unidade": 1,
+        "espacos": ["luvas", "arma", "amuleto"]
       },
       "vel_mov": {
         "rotulo": "velocidade de movimento",

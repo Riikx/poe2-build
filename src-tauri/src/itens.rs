@@ -364,6 +364,10 @@ impl Pesos {
         p
     }
 
+    pub fn peso_de(&self, s: &StatPeso, nivel: u32) -> f64 {
+        self.peso(s, nivel)
+    }
+
     fn peso(&self, s: &StatPeso, nivel: u32) -> f64 {
         let nome = match &s.apos_nivel {
             Some((n, p)) if nivel >= *n => p,

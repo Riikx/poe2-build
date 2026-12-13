@@ -7,8 +7,8 @@ O que mudou em cada versão: [CHANGELOG.md](CHANGELOG.md). Instaladores: aba **R
 
 ## Instalar
 
-1. Rode `instalador\PoE2 Build_1.3.0_x64-setup.exe` (instala só para o seu usuário, sem pedir administrador).
-   Se preferir, use o `instalador\PoE2 Build_1.3.0_x64_pt-BR.msi`.
+1. Rode `instalador\PoE2 Build_1.4.0_x64-setup.exe` (instala só para o seu usuário, sem pedir administrador).
+   Se preferir, use o `instalador\PoE2 Build_1.4.0_x64_pt-BR.msi`.
 2. Abra o **PoE2 Build** pelo menu Iniciar.
 3. Clique em **⚙** e escolha o `Client.txt` do jogo. O app sugere o caminho se encontrar
    (ex.: `D:\SteamLibrary\steamapps\common\Path of Exile 2\logs\Client.txt`).
@@ -73,6 +73,29 @@ de um objetivo que cita o nome dele (ou na cidade do ato), o objetivo é marcado
 **desfazer** desmarca e impede que ele seja marcado de novo sozinho. Chat de jogadores é ignorado.
 Na build: `npcs` (nomes PT/EN e, se precisar, `atos`), `cidade` em cada ato e `"auto": false` num item
 que não deve ser marcado assim.
+
+## Abas automáticas do overlay
+
+O overlay tem as abas **Agora · Inventário · Gemas · Árvore**. Quando você abre um painel no jogo (padrão: **I**
+inventário, **G** habilidades/gemas, **P** árvore), o overlay vai para a aba dele; quando fecha, volta para a anterior.
+
+- **Inventário**: cada espaço com o item marcado (Ctrl+Shift+E), a nota e "procure: …" pelos pesos da build. O
+  espaço mais fraco e as resistências abaixo de 75% ficam em vermelho.
+- **Gemas**: ordem de montar (gema → suportes, com o set) e os grupos "já pode usar", "próxima a liberar" e
+  "mais tarde". Também mostra em qual gema usar a próxima Uncut Gem (`gemas.ordem_leveling`, com "✓ peguei").
+- **Árvore**: nós e notáveis da build em ordem (este guia ainda não tem notáveis) e as dicas.
+
+Em **⚙ → Abas automáticas**:
+- liga e desliga a função;
+- grava a sua tecla com o botão "apertar a tecla";
+- **calibra** cada painel: com ele fechado, clique em calibrar e aperte a tecla duas vezes no jogo.
+
+Como funciona:
+- o app só escuta essas teclas com o PoE 2 em foco, sem bloquear nem reenviar;
+- com calibração, a cada tecla dos painéis, Esc, espaço ou clique fora do painel, ele tira **um** print pequeno
+  da faixa do título e confere se o painel abriu (nunca em loop);
+- sem calibração, a tecla alterna a aba e Esc volta para Agora;
+- no Modo jogo, as abas automáticas podem ser pausadas.
 
 ## Itens: Ctrl+C no jogo
 
@@ -201,7 +224,8 @@ A pasta de compilação fica fora do OneDrive (`src-tauri\.cargo\config.toml`).
 ## Regras de uso
 
 O app só usa: o `Client.txt` (lido pelo fim, a cada 1,5 s), o clipboard (uma leitura por Ctrl+C seu, só com o
-PoE 2 em foco) e um print da janela do jogo quando você aperta Ctrl+Shift+S. Não lê memória do jogo, não injeta
+PoE 2 em foco) um print da janela do jogo quando você aperta Ctrl+Shift+S e, nas abas automáticas, a escuta das
+teclas dos painéis (sem bloquear nem reenviar) com um print pequeno da faixa do título por tecla apertada. Não lê memória do jogo, não injeta
 DLL, não captura rede e não envia teclas nem cliques para o jogo. Isso segue a política da GGG para ferramentas
 de terceiros ("ler a tela ou o clipboard só uma vez por tecla apertada manualmente"). O servidor para celular vem
 desligado e só funciona na rede local.

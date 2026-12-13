@@ -25,7 +25,7 @@ const invoke = (cmd, args) => (DESK ? T.core.invoke(cmd, args) : Promise.resolve
 const S = {
   est: null, b: null, bid: null, aba: 'agora', area: null, ato: null,
   icones: new Set(), modo: 'completo', indice: [], busca: '', alvo: null, logMsg: null,
-  sessao: null, itens: null, avisosNivel: [], ocr: null, codigos: null, exportCod: null, exportMsg: null,
+  sessao: null, itens: null, avisosNivel: [], ocr: null, codigos: null, exportCod: null, exportMsg: null, ovAba: 'agora', ovAnterior: 'agora', ovAuto: false, inv: null, gplano: null, gravando: null, calib: null,
 };
 const prog = () => (S.est.progresso[S.bid] ||= { checks: {}, ato: null });
 const marcado = (k) => !!prog().checks[k];
@@ -470,10 +470,11 @@ R.ajustes = () => {
   h += `<p class="mut">Atalhos globais: <code>${esc(c.atalho_mostrar)}</code> mostra/esconde · <code>${esc(c.atalho_modo)}</code> alterna overlay/janela completa (lista completa em Itens e Leitura de tela). `
     + 'Para trocar, edite <code>config.json</code> na pasta de dados. Use o jogo em “Tela cheia em janela” para o overlay aparecer por cima.</p></div>';
 
-  const chk = (id, v) => `<input type="checkbox" id="${id}"${v ? ' checked' : ''}>`;
   const numc = (k, v, extra = '') => `<input type="number" class="num" data-cfg="${k}" value="${v ?? ''}" ${extra}>`;
+  h += abasAutoHtml();
   h += '<h2>Modo jogo</h2><div class="card">';
-  h += `<label class="ck">${chk('cfg-modo-jogo', c.modo_jogo)}<span>Ligado: pausa o servidor do celular e a leitura de tela. Continuam só o Client.txt e o Ctrl+C.</span></label></div>`;
+  h += `<label class="ck">${chk('cfg-modo-jogo', c.modo_jogo)}<span>Ligado: pausa o servidor do celular e a leitura de tela. Continuam o Client.txt, o Ctrl+C e as abas automáticas.</span></label>`;
+  h += `<label class="ck">${chk('cfg-paineis-pausa', c.paineis?.pausar_modo_jogo)}<span>Pausar também as abas automáticas no Modo jogo</span></label></div>`;
   h += '<h2>Itens (Ctrl+C no jogo)</h2><div class="card">';
   h += `<label class="ck">${chk('cfg-itens', c.itens_ativo)}<span>Mostrar a seta de comparação quando eu copiar um item no jogo. O app só lê o clipboard se a janela em foco for o PoE 2.</span></label>`;
   h += `<div class="campo">Limite para ↑/↓ ${numc('limite_pct', c.limite_pct, 'min="1" max="100"')} % · Duração da seta ${numc('seta_seg', c.seta_seg, 'min="1" max="30"')} s</div>`;
@@ -557,6 +558,8 @@ function renderOverlay() {
   const nv = nivelPersonagem();
   $('#ov-area').textContent += `${nv ? ' · nv ' + nv + (nivelSuspeito() ? ' ⚠' : '') : ''}${mortes ? ' · ☠ ' + mortes : ''}`;
   if (nivelSuspeito()) $('#ov-area').title = AVISO_NIVEL;
+  $('#ov-abas').innerHTML = OV_ABAS.map(([id, nome]) => `<button role="tab" data-acao="ov-aba" data-v="${id}" aria-selected="${S.ovAba === id}"${S.ovAuto && S.ovAba === id ? ' class="auto" title="Aberta pelo painel do jogo"' : ''}>${nome}</button>`).join('');
+  if (S.ovAba !== 'agora') { $('#ov-corpo').innerHTML = avisosNivelHtml() + abaPainelHtml(S.ovAba); return; }
   let h = avisosNivelHtml();
   const o = S.ocr;
   if (o) h += `<div class="mut">${o.lendo ? 'Lendo a tela…' : o.erro ? '⚠ ' + esc(o.erro) : `Tela: ${o.marcados.length} objetivo(s) marcado(s)`}</div>`;
@@ -567,6 +570,127 @@ function renderOverlay() {
   h += `<h3>Gemas atuais</h3>${gemasCompactas()}`;
   $('#ov-corpo').innerHTML = h;
 }
+// ---------------------------------------------------------------- abas automáticas do overlay
+const chk = (id, v) => `<input type="checkbox" id="${id}"${v ? ' checked' : ''}>`;
+const OV_ABAS = [['agora', 'Agora'], ['inventario', 'Inventário'], ['gemas', 'Gemas'], ['arvore', 'Árvore']];
+const NOME_PAINEL = { inventario: 'Inventário', gemas: 'Gemas/Habilidades', arvore: 'Árvore passiva' };
+const TECLA_PADRAO = { inventario: 73, gemas: 71, arvore: 80 };
+function nomeTecla(vk) {
+  if ((vk >= 65 && vk <= 90) || (vk >= 48 && vk <= 57)) return String.fromCharCode(vk);
+  if (vk >= 112 && vk <= 123) return 'F' + (vk - 111);
+  return { 32: 'Espaço', 27: 'Esc', 9: 'Tab', 13: 'Enter', 192: "'", 220: ']', 186: 'Ç' }[vk] || `tecla ${vk}`;
+}
+const teclaDe = (p) => (S.est.config.paineis?.teclas || {})[p] || TECLA_PADRAO[p];
+function trocarAbaOverlay(aba, auto) {
+  if (auto) {
+    if (aba) { if (!S.ovAuto) S.ovAnterior = S.ovAba; S.ovAba = aba; S.ovAuto = true; }
+    else { S.ovAba = S.ovAnterior || 'agora'; S.ovAuto = false; }
+  } else { S.ovAba = aba; S.ovAnterior = aba; S.ovAuto = false; }
+  $('#ov-corpo').scrollTop = 0;
+  carregarAba();
+}
+// busca os dados da aba (só quando ela está à vista) e redesenha
+async function carregarAba() {
+  if (S.modo !== 'overlay') return;
+  try {
+    if (S.ovAba === 'inventario') S.inv = await invoke('inventario_resumo');
+    if (S.ovAba === 'gemas') S.gplano = await invoke('gemas_plano', { pegas: prog().gemas_pegas || [] });
+  } catch (_) { /* sem build carregada */ }
+  renderOverlay();
+}
+function abaPainelHtml(aba) {
+  if (aba === 'inventario') return inventarioHtml(S.inv);
+  if (aba === 'gemas') return gemasPlanoHtml(S.gplano);
+  return arvoreHtml();
+}
+function inventarioHtml(v) {
+  if (!v) return '<div class="mut">Carregando…</div>';
+  let h = '<h3>Resistências</h3><div class="inv-res">' + v.resistencias.map((r) => `<span class="${r.abaixo ? 'baixo' : ''}">${esc(r.rotulo.replace(/^res\. /, ''))} ${Math.round(r.valor)}%</span>`).join('') + '</div>';
+  if (v.resistencias.some((r) => r.abaixo)) h += `<div class="mut">Em vermelho: abaixo de ${v.resistencias[0]?.teto ?? 75}% (itens marcados + ajustes do ⚙).</div>`;
+  h += '<h3>Equipamento</h3>';
+  for (const l of v.linhas) {
+    const it = l.item;
+    h += `<div class="inv-l${l.fraco ? ' fraco' : ''}">${ico(l.icone, 'm')}<div class="inv-t"><div><b>${esc(l.nome)}</b>`;
+    if (it) h += ` <span class="inv-item">${esc(it.nome || it.base)}</span> <span class="badge${l.fraco ? ' verm' : ''}">nota ${String(l.nota).replace('.', ',')}</span>${l.fraco ? ' <span class="fraco-t">mais fraco</span>' : ''}`;
+    h += '</div>';
+    if (!l.comparavel) h += `<div class="mut">${l.dica ? fmt(l.dica) + ' · ' : ''}o Ctrl+C não compara este espaço</div>`;
+    else if (!it) h += '<div class="mut">marque com Ctrl+C e depois Ctrl+Shift+E</div>';
+    if (l.procure.length) h += `<div class="inv-p">procure: ${l.procure.map(esc).join(', ')}</div>`;
+    h += '</div></div>';
+  }
+  return h;
+}
+function gemasPlanoHtml(v) {
+  if (!v) return '<div class="mut">Carregando…</div>';
+  const pegas = prog().gemas_pegas || [];
+  const hab = (n) => (S.b.gemas?.habilidades || []).find((x) => x.nome === n) || { nome: n, suportes: [] };
+  const abertas = gemasAbertas();
+  let h = '';
+  if (!v.nivel) h += '<div class="mut">Nível do personagem desconhecido: tudo aparece como "mais tarde". O nível vem do Client.txt.</div>';
+  h += '<h3>Próxima Uncut Gem</h3><div class="card">';
+  for (const [k, rot] of [['skill', 'Uncut Skill Gem'], ['suporte', 'Uncut Support Gem'], ['espirito', 'Uncut Spirit Gem']]) {
+    const u = v.uncut[k];
+    h += `<div class="gp-u">${ico(rot, 'xs')}<span>${esc(rot)} →</span>`;
+    h += u ? `${ico(u.nome, 'xs')}<b>${esc(u.nome)}</b>${u.liberada ? '' : ` <span class="mut">(libera no nível ${u.nivel})</span>`}<button class="mini" data-acao="gema-pega" data-g="${esc(u.nome)}" title="Marcar que já peguei esta gema">✓ peguei</button>`
+      : '<span class="mut">todas já pegas</span>';
+    h += '</div>';
+  }
+  h += '</div>';
+  const linha = (e) => {
+    const ab = abertas.includes(e.nome);
+    let r = `<div class="ov-gema gp${ab ? ' aberta' : ''}">${ico(e.nome, 'm')}<span class="nm">${esc(e.nome)}</span>${e.set ? `<span class="badge">${esc(e.set)}</span>` : ''}${pegas.includes(e.nome) ? '<span class="ok" title="já peguei">✓</span>' : ''}`
+      + `<button class="seta-g" data-acao="gema-det" data-g="${esc(e.nome)}" aria-expanded="${ab}" title="${ab ? 'Fechar' : 'Ver'} detalhes">${ab ? '▾' : '▸'}</button></div>`;
+    r += '<div class="gp-s">' + (e.suportes.length ? e.suportes.map((s) => s.vazio ? '<span class="mut">— vazio</span>'
+      : `<span class="${s.liberada ? '' : 'bloq'}">→ ${ico(s.nome, 'xs')}${esc(s.nome)}${s.liberada ? '' : ` <small>nv ${s.nivel}</small>`}</span>`).join('') : '<span class="mut">suportes não informados no guia</span>') + '</div>';
+    return r + (ab ? gemaDetalhe(hab(e.nome)) : '');
+  };
+  const g = v.grupos;
+  h += `<h3>Já pode usar no seu nível${v.nivel ? ` (${v.nivel})` : ''}</h3>` + (g.ja.length ? g.ja.map(linha).join('') : '<div class="mut">nenhuma ainda</div>');
+  if (v.proxima) {
+    h += `<h3>Próxima a liberar (nível ${v.proxima.nivel})</h3>` + g.proxima.map(linha).join('');
+    const sups = v.proxima.nomes.filter((n) => !g.proxima.some((e) => e.nome === n));
+    if (sups.length) h += `<div class="mut">Suportes: ${sups.map((n) => ico(n, 'xs') + esc(n)).join(', ')}</div>`;
+  }
+  else if (v.nivel) h += '<div class="mut">Todas as gemas da build já liberam no seu nível.</div>';
+  if (g.depois.length) h += '<h3>Mais tarde</h3>' + g.depois.map(linha).join('');
+  return h;
+}
+function arvoreHtml() {
+  const a = S.b.arvore || {};
+  let h = '<h3>Nós e notáveis, em ordem</h3>';
+  h += (a.notaveis || []).length ? `<ol>${a.notaveis.map((n) => `<li>${fmt(typeof n === 'string' ? n : n.nome || '')}</li>`).join('')}</ol>` : '<div class="card mut">não informado no guia</div>';
+  if (a.pontos) h += `<div class="mut">${fmt(a.pontos)}</div>`;
+  if ((a.dicas || []).length) h += '<h3>Dicas gerais</h3>' + lista(a.dicas, 'arv-ov');
+  return h;
+}
+function alternarGemaPega(nome) {
+  const p = prog();
+  const l = p.gemas_pegas || [];
+  p.gemas_pegas = l.includes(nome) ? l.filter((x) => x !== nome) : [...l, nome];
+  salvarProg();
+  carregarAba();
+}
+function abasAutoHtml() {
+  const c = S.est.config.paineis || {};
+  const refs = c.refs || {};
+  let h = '<h2>Abas automáticas do overlay</h2><div class="card">';
+  h += `<label class="ck">${chk('cfg-paineis', c.ligado !== false)}<span>Trocar a aba do overlay quando eu abrir Inventário, Gemas ou Árvore no jogo. O app só escuta (não bloqueia nem reenvia) estas teclas, e só com o PoE 2 em foco.</span></label>`;
+  h += '<table class="tab-p"><tr><th>Painel</th><th>Tecla no jogo</th><th>Calibração</th></tr>';
+  for (const p of ['inventario', 'gemas', 'arvore']) {
+    const grav = S.gravando === p;
+    h += `<tr><td>${NOME_PAINEL[p]}</td><td><kbd>${grav ? '…' : esc(nomeTecla(teclaDe(p)))}</kbd> <button class="mini" data-acao="gravar-tecla" data-p="${p}">${grav ? 'aperte a tecla agora (Esc cancela)' : 'apertar a tecla'}</button></td><td>`;
+    h += refs[p] ? `✓ calibrado <button class="mini" data-acao="calibrar" data-p="${p}">refazer</button> <button class="mini" data-acao="apagar-calib" data-p="${p}">apagar</button>`
+      : `<span class="mut">não</span> <button class="mini" data-acao="calibrar" data-p="${p}">calibrar</button>`;
+    h += '</td></tr>';
+  }
+  h += '</table>';
+  if (S.calib) h += `<div class="${S.calib.ok === false ? 'alerta' : 'aviso-cal'}">${esc(S.calib.msg)}${S.calib.etapa === 2 ? '' : ' <button class="mini" data-acao="cancelar-calib">cancelar</button>'}</div>`;
+  h += '<p class="mut">Padrões do PoE 2: Inventário <kbd>I</kbd>, Habilidades (gemas) <kbd>G</kbd>, Árvore passiva <kbd>P</kbd>. Se você trocou no jogo, grave a sua tecla aqui (teclas do mouse não são aceitas).</p>';
+  h += '<p class="mut"><b>Sem calibração</b>, a tecla alterna a aba e Esc volta para Agora. <b>Com calibração</b>, a cada tecla dos painéis, Esc, espaço ou clique fora do painel o app tira <b>um</b> print pequeno só da faixa do título e confere se o painel abriu ou fechou. Nunca em loop.</p>';
+  h += '<p class="mut">Para calibrar: feche o painel no jogo, clique em <b>calibrar</b>, volte ao jogo e aperte a tecla do painel duas vezes (abre e fecha), esperando o painel aparecer. Deixe o overlay longe do topo da tela.</p>';
+  return h + '</div>';
+}
+
 function atualizarStatus() {
   const st = $('#st-area');
   const nv = nivelPersonagem();
@@ -594,7 +718,7 @@ function aplicarModo(m) {
   document.body.classList.toggle('overlay', m === 'overlay');
   $('#ov').hidden = m !== 'overlay';
   $('#ov-op').value = Math.round((S.est.config.opacidade || 0.88) * 100);
-  if (m === 'overlay') renderOverlay(); else render();
+  if (m === 'overlay') carregarAba(); else render();
 }
 
 // ---------------------------------------------------------------- eventos de dados
@@ -732,6 +856,7 @@ async function recarregarEstado() {
   S.itens = S.est.itens || null;
   S.codigos = S.est.codigos || null;
   S.personagens = S.est.personagens || null;
+  if (S.est.config.ov_aba_teste) S.ovAba = S.est.config.ov_aba_teste; // só para testes
   if (S.est.log_info) S.logMsg = S.est.log_info;
   preencherBuilds();
 }
@@ -764,6 +889,9 @@ document.addEventListener('change', (e) => {
   else if (t.id === 'sel-ato') { S.ato = t.value; prog().ato = S.ato; salvarProg(); render(); }
   else if (t.id === 'cfg-modo-jogo') { S.est.config.modo_jogo = t.checked; if (t.checked) S.est.servidor = null; invoke('definir_modo_jogo', { ligado: t.checked }).then(render); }
   else if (t.id === 'cfg-itens') cfg({ itens_ativo: t.checked });
+  else if (t.id === 'cfg-paineis' || t.id === 'cfg-paineis-pausa') {
+    invoke('paineis_ajustar', { patch: { [t.id === 'cfg-paineis' ? 'ligado' : 'pausar_modo_jogo']: t.checked } }).then((v) => { S.est.config.paineis = v; });
+  }
   else if (t.matches('input[data-pers]')) {
     invoke('escolher_personagem', { nome: t.dataset.pers || null }).then((v) => { S.personagens = v; S.est.config.personagem = t.dataset.pers; render(); });
   }
@@ -799,6 +927,13 @@ $('#busca').addEventListener('input', (e) => {
   tBusca = setTimeout(() => { S.busca = e.target.value.trim(); render(); $('#conteudo').scrollTop = 0; }, 150);
 });
 document.addEventListener('keydown', (e) => {
+  if (S.gravando) {
+    e.preventDefault(); e.stopPropagation();
+    const p = S.gravando; S.gravando = null;
+    if (e.key === 'Escape' || ['Control', 'Shift', 'Alt'].includes(e.key)) { render(); return; }
+    invoke('paineis_ajustar', { patch: { teclas: { [p]: e.keyCode } } }).then((v) => { S.est.config.paineis = v; render(); });
+    return;
+  }
   if (e.ctrlKey && e.key.toLowerCase() === 'f' && S.modo !== 'overlay') { e.preventDefault(); $('#busca').focus(); $('#busca').select(); }
   if (e.key === 'Escape' && S.busca) { S.busca = ''; $('#busca').value = ''; render(); }
 });
@@ -824,6 +959,15 @@ document.addEventListener('click', async (e) => {
       await invoke('definir_log', { caminho: '' });
       S.est.config.client_txt = null; S.area = null; S.logMsg = null; render(); break;
     case 'overlay': invoke('definir_modo', { modo: 'overlay' }); break;
+    case 'ov-aba': trocarAbaOverlay(b.dataset.v, false); break;
+    case 'gema-pega': alternarGemaPega(b.dataset.g); break;
+    case 'gravar-tecla': S.gravando = S.gravando === b.dataset.p ? null : b.dataset.p; render(); break;
+    case 'calibrar':
+      await invoke('calibrar_painel', { painel: b.dataset.p });
+      S.calib = { painel: b.dataset.p, etapa: 0, msg: `${NOME_PAINEL[b.dataset.p]}: com o painel FECHADO, volte ao jogo e aperte ${nomeTecla(teclaDe(b.dataset.p))} para abrir; espere aparecer e aperte de novo para fechar.` };
+      render(); break;
+    case 'cancelar-calib': await invoke('cancelar_calibracao'); S.calib = null; render(); break;
+    case 'apagar-calib': S.est.config.paineis = await invoke('apagar_calibracao', { painel: b.dataset.p }); render(); break;
     case 'gema-det': alternarGema(b.dataset.g); if (S.modo === 'overlay') renderOverlay(); else render(); break;
     case 'desfazer-auto': e.preventDefault(); desfazerAuto(b.dataset.k); salvarProg(); if (S.modo === 'overlay') renderOverlay(); else render(); break;
     case 'ok-nivel': S.avisosNivel.splice(+b.dataset.i, 1); if (S.modo === 'overlay') renderOverlay(); else render(); break;
@@ -896,13 +1040,20 @@ $('#ov-grip').addEventListener('mousedown', (e) => {
       S.logMsg = e.payload;
       if (S.aba === 'ajustes' && S.modo !== 'overlay') render(); else atualizarStatus();
     });
-    T.event.listen('nivel', (e) => onNivel(e.payload));
+    T.event.listen('nivel', (e) => { onNivel(e.payload); if (S.ovAba === 'gemas' || S.ovAba === 'inventario') carregarAba(); });
     T.event.listen('personagens', (e) => { S.personagens = e.payload; if (S.aba === 'ajustes' && S.modo !== 'overlay') render(); });
     T.event.listen('sessao', (e) => {
       S.sessao = e.payload;
       if (S.modo === 'overlay') renderOverlay(); else if (S.aba === 'agora') render(); else atualizarStatus();
     });
-    T.event.listen('itens', (e) => onItens(e.payload));
+    T.event.listen('itens', (e) => { onItens(e.payload); if (S.ovAba === 'inventario') carregarAba(); });
+    T.event.listen('painel', (e) => trocarAbaOverlay(e.payload.painel, true));
+    T.event.listen('calibracao', (e) => {
+      const c = e.payload;
+      S.calib = c;
+      if (c.paineis) S.est.config.paineis = c.paineis;
+      if (S.modo !== 'overlay' && S.aba === 'ajustes') render();
+    });
     T.event.listen('codigos', (e) => { S.codigos = e.payload; if (S.aba === 'ajustes' && S.modo !== 'overlay') render(); });
     T.event.listen('ocr', (e) => {
       const o = e.payload || {};
