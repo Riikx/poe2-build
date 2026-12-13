@@ -5,6 +5,7 @@ mod abas;
 mod i18n;
 mod clip;
 mod codigos;
+mod etapas;
 mod falas;
 mod itens;
 mod logwatch;
@@ -57,6 +58,8 @@ struct Itens {
     build: String,
     pesos: itens::Pesos,
     pesos_json: Value,
+    pesos_base: Value,     // da build ou do usuário, sem o que a etapa acrescenta
+    etapa: Option<usize>,  // etapa do guia usada nos pesos
     equipados: HashMap<String, (String, itens::Item)>, // espaço -> (texto copiado, item)
     ultimo: Option<(String, itens::Item, itens::Resultado)>,
 }
@@ -154,7 +157,15 @@ impl Core {
     pub fn carregar_build(&self, id: &str) -> Result<String, String> {
         for b in self.listar_builds() {
             if b["id"] == id {
-                return fs::read_to_string(b["arquivo"].as_str().unwrap()).map_err(|e| e.to_string());
+                let txt = fs::read_to_string(b["arquivo"].as_str().unwrap()).map_err(|e| e.to_string())?;
+                // etapas: afixos sugeridos ganham o texto em português
+                if txt.contains("\"etapas\"") {
+                    if let Ok(mut v) = serde_json::from_str::<Value>(&txt) {
+                        etapas::enriquecer(&mut v);
+                        return Ok(v.to_string());
+                    }
+                }
+                return Ok(txt);
             }
         }
         Err(i18n::trf("aviso.build_nao_achada", &[("id", &id)]))
@@ -238,11 +249,46 @@ impl Core {
         let b: Value = self.carregar_build(id).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null);
         let usuario = self.cfg("pesos_usuario")[id].clone();
         let pj = if usuario.is_object() { usuario } else { b["pesosItens"].clone() };
+        {
+            let mut it = self.itens.lock().unwrap();
+            it.build = id.to_string();
+            it.pesos = itens::Pesos::de_json(&pj);
+            it.pesos_json = pj.clone();
+            it.pesos_base = pj;
+            it.etapa = None;
+        }
+        *self.build_json.lock().unwrap() = b;
+        self.aplicar_etapa();
+    }
+
+    /// Etapa do guia pelo ato do Client.txt (ou nível): os afixos sugeridos entram nos pesos da seta.
+    /// Devolve true se a etapa mudou.
+    fn aplicar_etapa(&self) -> bool {
+        let nivel = self.contexto_nivel();
+        let b = self.build_json.lock().unwrap();
+        // ato da área do Client.txt; sem ela, o ato marcado no progresso (mesma regra da interface)
+        let ato = self.area.lock().unwrap()["ato"].as_u64().unwrap_or_else(|| {
+            let id = b["id"].as_str().unwrap_or("");
+            self.progresso()[id]["ato"].as_str().map(|a| a.trim_start_matches(|c: char| !c.is_ascii_digit()).parse().unwrap_or(0)).unwrap_or(0)
+        }) as u32;
+        let idx = etapas::indice(&b, ato, nivel);
         let mut it = self.itens.lock().unwrap();
-        it.build = id.to_string();
+        if idx == it.etapa {
+            return false;
+        }
+        let pj = match idx {
+            Some(i) => etapas::pesos(&it.pesos_base, &b["etapas"][i]),
+            None => it.pesos_base.clone(),
+        };
         it.pesos = itens::Pesos::de_json(&pj);
         it.pesos_json = pj;
-        *self.build_json.lock().unwrap() = b;
+        it.etapa = idx;
+        true
+    }
+
+    fn contexto_nivel(&self) -> u32 {
+        let manual = self.config.lock().unwrap()["nivel_manual"].as_u64();
+        manual.or_else(|| self.sessao.lock().unwrap()["nivel"].as_u64()).unwrap_or(0) as u32
     }
 
     // ------------------------------------------------------------ códigos de área
@@ -445,6 +491,7 @@ impl Core {
             "equipados": eq,
             "ultimo": it.ultimo.as_ref().map(|u| json!({"item": u.1, "resultado": u.2})),
             "pesos": it.pesos_json,
+            "etapa": it.etapa,
             "espacos": itens::ESPACOS.iter().map(|e| json!({"id": e, "nome": itens::nome_espaco(e)})).collect::<Vec<_>>(),
         })
     }
@@ -694,10 +741,16 @@ fn iniciar_log(app: &AppHandle, caminho: &str) {
                     v["inicial"] = json!(inicial);
                     *c1.area.lock().unwrap() = v.clone();
                     let _ = a1.emit("area", v);
+                    if c1.aplicar_etapa() {
+                        let _ = a1.emit("itens", c1.itens_estado());
+                    }
                 }
                 logwatch::Evento::Nivel { nome, classe, nivel } => {
                     if let Some(ev) = c1.subiu_nivel(nome, classe, nivel, inicial) {
                         let _ = a1.emit("nivel", ev);
+                        if c1.aplicar_etapa() {
+                            let _ = a1.emit("itens", c1.itens_estado());
+                        }
                     }
                     let _ = a1.emit("personagens", c1.personagens_estado());
                 }
@@ -788,8 +841,11 @@ fn carregar_build(core: C, id: String) -> Result<String, String> {
 }
 
 #[tauri::command]
-fn salvar_progresso(core: C, valor: Value) {
+fn salvar_progresso(app: AppHandle, core: C, valor: Value) {
     core.salvar_progresso(&valor);
+    if core.aplicar_etapa() {
+        let _ = app.emit("itens", core.itens_estado()); // ato marcado à mão mudou a etapa
+    }
 }
 
 /// Troca o idioma do app na hora (seta de itens, avisos e mensagens que vêm do Rust).
@@ -821,6 +877,7 @@ fn salvar_config(core: C, patch: Map<String, Value>) {
         }
     }
     core.salvar_config();
+    core.aplicar_etapa(); // o nível manual pode trocar a etapa de um .build
 }
 
 #[tauri::command]
@@ -844,6 +901,48 @@ async fn escolher_log(app: AppHandle) -> Option<String> {
     core.salvar_config();
     iniciar_log(&app, &p);
     Some(p)
+}
+
+/// ⚙ → Builds → "Importar .build": escolhe um ou mais arquivos exportados da Mobalytics.
+#[tauri::command]
+async fn importar_build(app: AppHandle) -> Result<Value, String> {
+    let Some(arqs) = app
+        .dialog()
+        .file()
+        .set_title(i18n::tr("aviso.escolha_build"))
+        .add_filter("Mobalytics .build", &["build"])
+        .blocking_pick_files()
+    else {
+        return Ok(Value::Null);
+    };
+    let caminhos: Vec<String> = arqs.into_iter().filter_map(|f| f.into_path().ok()).map(|p| p.to_string_lossy().into_owned()).collect();
+    let core = app.state::<Arc<Core>>();
+    core.importar(&caminhos)
+}
+
+/// Mesmo que importar_build, com os caminhos já escolhidos (usado pelos testes).
+#[tauri::command]
+fn importar_arquivos(core: C, caminhos: Vec<String>) -> Result<Value, String> {
+    core.importar(&caminhos)
+}
+
+impl Core {
+    fn importar(&self, caminhos: &[String]) -> Result<Value, String> {
+        let mut arqs = Vec::new();
+        for c in caminhos {
+            let txt = fs::read_to_string(c).map_err(|e| format!("{c}: {e}"))?;
+            arqs.push((Path::new(c).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), txt));
+        }
+        let existentes: Vec<Value> = self.listar_builds().iter().filter_map(|b| ler_json(Path::new(b["arquivo"].as_str()?))).collect();
+        let (builds, resumo) = etapas::importar(&arqs, &existentes, &etapas::tabela())?;
+        let pasta = self.dados.join("builds");
+        let _ = fs::create_dir_all(&pasta);
+        for b in &builds {
+            let id = b["id"].as_str().unwrap_or("importada");
+            escrever_atomico(&pasta.join(format!("{id}.json")), serde_json::to_string_pretty(b).unwrap().as_bytes());
+        }
+        Ok(resumo)
+    }
 }
 
 #[tauri::command]
@@ -944,6 +1043,8 @@ fn exportar_codigos(core: C) -> String {
 /// Pesos editados na interface (null = voltar aos da build).
 #[tauri::command]
 fn salvar_pesos(core: C, id: String, pesos: Value) -> Value {
+    let mut pesos = pesos;
+    etapas::limpar_etapa(&mut pesos);
     {
         let mut c = core.config.lock().unwrap();
         if !c["pesos_usuario"].is_object() {
@@ -1372,6 +1473,8 @@ fn main() {
             salvar_config,
             definir_log,
             escolher_log,
+            importar_build,
+            importar_arquivos,
             definir_modo,
             definir_opacidade,
             esconder,

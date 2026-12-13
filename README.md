@@ -37,6 +37,53 @@ Para trocar, edite as chaves `atalho_*` em `%APPDATA%\com.poe2build.app\config.j
 - **Gemas** (por etapa), **Ascendência**, **Árvore**, **Equipamento** (boneco no layout do inventário) e
   **Rotação**.
 - Tudo vem da build ou da detecção. O que falta no guia aparece como "não informado no guia".
+
+## Etapas do guia
+
+A build Shadow · Adagas tem as 4 etapas do guia da Mobalytics: Atos 1-2, 2-3, 3-4 e 4-5+. A etapa atual vem do
+ato do Client.txt: é a última cujo primeiro ato já chegou (no Ato 4 vale "Atos 4-5+"). Sem Client.txt, vale o
+ato marcado em **Atos**.
+
+- **Gemas**: um cartão por gema, com os suportes, o set de armas e os atributos que os suportes pedem. Embaixo,
+  "O que mudou" em relação à etapa anterior: gemas que entram ou saem (Herald of Ash entra nos Atos 3-4),
+  suportes novos e trocas de nível (Brutality I → Brutality II). O que é novo fica marcado.
+- **Aviso de etapa**: ao trocar de etapa, o overlay e a tela Agora mostram "Nova etapa do guia". Um aviso por
+  nível ("Nível 35: entra Gold Amulet") tem prioridade e aparece antes.
+- **Equipamento**: boneco com o item sugerido de cada espaço (nome e tipo de base) e o número da prioridade do
+  guia. Passe o mouse para ver os afixos desejados, em português quando a tradução foi conferida no poe2db.
+  Embaixo ficam o set 2 de armas, os frascos e os patuás.
+- **Seta de itens por etapa**: os afixos de cada espaço passam a contar naquele espaço, com peso "alto". Exemplo:
+  nos Atos 4-5+, Espírito e +nível de projétil contam no amuleto. A tela de Equipamento lista o que a etapa
+  acrescentou. Os pesos que você edita não guardam esses acréscimos.
+- **Árvore**: notáveis na ordem do planner, com os novos da etapa marcados. **Ascendência**: a ordem do
+  arquivo do guia.
+
+## Importar .build da Mobalytics
+
+**⚙ → Builds → Importar .build** lê os arquivos que o planner da Mobalytics exporta. Dá para escolher vários de
+uma vez, por exemplo as 4 etapas de um guia. Funciona sem internet: os nomes vêm de `assets/ids-poe2db.json`,
+uma tabela de 789 gemas e 1337 passivas (id interno do jogo → nome em inglês e português). A tabela foi montada
+a partir do poe2db por `scripts/tabela-ids-poe2db.py`.
+
+Do arquivo o app lê:
+- autor, nome e link;
+- ascendência: só "Shadow2" tem nome conferido (Infiltrator), as outras aparecem com o id;
+- gemas e suportes, com o nível de entrada (`level_interval`);
+- passivas: notáveis e keystones pelo nome, ascendência à parte, passivas pequenas só contadas;
+- itens: o nome na 1ª linha, os afixos numerados e o resto como notas.
+
+O nível de entrada vira aviso no overlay: "Nível 22: entra Whirling Blades". As etapas seguem o ato do nome
+("Acts 1-2"). Quando todas as etapas têm faixa de nível ("Act 1 (1-15)"), seguem o nível.
+
+- O `.build` não traz o set de armas de cada gema, a prioridade de equipamento nem a ordem dos notáveis.
+- **Mesma build do app**: se a etapa existe numa build do app com o mesmo nome de arquivo (`"arquivo_build"`),
+  os dois são juntados. O JSON mantém o set, a prioridade e a ordem; o `.build` acrescenta os níveis de entrada
+  e as notas. A build juntada é salva em `%APPDATA%\com.poe2build.app\builds\` e passa a valer no lugar da do
+  app. Apague esse arquivo para voltar à do app.
+- **Build nova**: sem build parecida, vira uma build nova, só com o que o `.build` tem. Ela não tem o roteiro
+  dos atos, e o resto não é inventado.
+- **Faltando**: ids sem nome aparecem como o id e são listados em "Dados que faltam", assim como as passivas
+  pequenas e os afixos sem tradução.
 - Fontes Cinzel e Inter embutidas (`ui/fonts/`, licença OFL). Para uma arte de fundo no topo da tela Agora,
   ponha `ui/img/banner.webp` (menos de 150 KB) e troque `TEM_BANNER` para `true` em `ui/app.js`.
 
@@ -244,6 +291,16 @@ Formato resumido:
   Opcional: `"pagina"` (nome da página no poe2db), `"busca"` (nome exato do nó) ou `"url"` (link direto da imagem).
 - Ícone que não existir vira um quadrado com a inicial; nada quebra.
 
+## Atualizar a tabela de ids do poe2db
+
+```bat
+python scripts\tabela-ids-poe2db.py <pasta-de-cache> assets\ids-poe2db.json builds
+```
+
+Baixa as listas de gemas e de notáveis do poe2db (us e pt), com 4 pedidos por vez, e a página de cada uma para
+achar o id interno. Os notáveis do início de classe (ex.: Nimble Hands) não estão na lista do poe2db; o script
+procura os que as builds citam. As páginas ficam na pasta de cache, então dá para retomar.
+
 ## Atualizar ou baixar ícones
 
 Precisa de Python 3.9+ (o script instala o Pillow se faltar). Os ícones vêm do poe2db.tw e são baixados uma vez só.
@@ -275,6 +332,8 @@ cd src-tauri && cargo test
 :: idioma no app de verdade (4 modos, troca sem reiniciar, busca PT/EN, overlay e seta).
 :: Use pastas de teste: o script nunca usa os dados de quem usa o app.
 node tests\idioma-e2e.mjs <poe2-build.exe> <pasta-de-dados-de-teste> <pasta-webview2-de-teste> [pasta-dos-prints]
+:: etapas do guia e leitor de .build: escreve área e nível num Client.txt falso dentro da pasta de teste
+node tests\etapas-e2e.mjs <poe2-build.exe> <pasta-de-dados-de-teste> <pasta-webview2-de-teste> <pasta-com-.build> [pasta-dos-prints]
 ```
 
 ## Regras de uso

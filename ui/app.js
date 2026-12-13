@@ -120,8 +120,8 @@ function njHtml(nome) {
   if (modoIdioma() === 'misto_trad' && n && n.pt !== n.en) return `<span class="nm2">${esc(n.pt)}<small class="nm-en">${esc(n.en)}</small></span>`;
   return esc(nj(nome));
 }
-// gancho só para o teste de ponta a ponta (tests/idioma-e2e.mjs dispara o evento "poe2-teste")
-document.addEventListener('poe2-teste', () => { window.__POE2_TESTE__ = { fmt: (x) => fmt(x), nj: (n, p) => nj(n, p), S }; }, { once: true });
+// gancho só para os testes de ponta a ponta (tests/*-e2e.mjs disparam o evento "poe2-teste")
+document.addEventListener('poe2-teste', () => { window.__POE2_TESTE__ = { fmt: (x) => fmt(x), nj: (n, p) => nj(n, p), S, carregar: (id) => recarregarEstado().then(() => carregarBuild(id)), render: () => render() }; }, { once: true });
 
 // os dois nomes (para a busca)
 const njAmbos = (nome, plural) => { const n = partesNome(nome, plural); return n ? (n.pt !== n.en ? `${n.pt} ${n.en}` : n.en) : nome; };
@@ -199,7 +199,7 @@ function pendentes(ato) {
 }
 function contar(ato) {
   let tot = 0, ok = 0;
-  for (const sec of ato.secoes || []) if (sec.tipo === 'checklist') sec.itens.forEach((it) => { tot++; if (marcado(`${ato.id}/${sec.id}/${it.id}`)) ok++; });
+  for (const sec of ato?.secoes || []) if (sec.tipo === 'checklist') sec.itens.forEach((it) => { tot++; if (marcado(`${ato.id}/${sec.id}/${it.id}`)) ok++; });
   return [ok, tot];
 }
 function proximos() {
@@ -255,9 +255,11 @@ function gemaDetalhe(x) {
 }
 function gemasCompactas() {
   const g = S.b.gemas || {};
-  const nomes = g.overlay || (g.habilidades || []).map((x) => x.nome);
+  const eAt = ETs()[etapaGuiaIdx()];
+  const nomes = eAt ? eAt.gemas.map((x) => x.nome) : g.overlay || (g.habilidades || []).map((x) => x.nome);
   const abertas = gemasAbertas();
-  return nomes.map((n) => (g.habilidades || []).find((x) => x.nome === n) || { nome: n, suportes: [] })
+  const daEtapa = (n) => { const x = eAt?.gemas.find((y) => y.nome === n); const h = (g.habilidades || []).find((y) => y.nome === n); return x ? { ...(h || {}), ...x, set: x.set ? t('set_n', { n: x.set }) : null } : h; };
+  return nomes.map((n) => daEtapa(n) || { nome: n, suportes: [] })
     .map((x) => {
       const ab = abertas.includes(x.nome);
       return `<div class="ov-gema${ab ? ' aberta' : ''}">${ico(x.nome, 'm')}${(x.suportes || []).filter((s) => !/^\(/.test(s)).map((s) => ico(s, 'xs')).join('')}`
@@ -280,7 +282,7 @@ function abas() {
     ['arvore', t('aba.arvore'), `<span class="gl">${ico('Chaos Inoculation', 'm')}</span>`],
     ['equip', t('aba.equip'), `<span class="gl">${ico('Dagger', 'm')}</span>`],
     ['rot', t('aba.rot'), `<span class="gl">${ico('Blade Vortex', 'm')}</span>`],
-  ];
+  ].filter(([id]) => id !== 'atos' || n); // build importada de .build não tem o roteiro dos atos
 }
 function renderAbas() {
   const sel = (id) => (id === 'atos' ? ehAto(S.aba) : S.aba === id);
@@ -437,16 +439,18 @@ R.agora = () => {
 
   // gemas atuais + equipamento + alertas
   const g = S.b.gemas || {};
-  const atuais = (g.overlay || (g.habilidades || []).map((x) => x.nome)).map((n) => (g.habilidades || []).find((x) => x.nome === n) || { nome: n, suportes: [] });
+  const eAt = ETs()[etapaGuiaIdx()];
+  const atuais = eAt ? (eAt.gemas || []).map((x) => ({ ...((g.habilidades || []).find((y) => y.nome === x.nome) || {}), ...x }))
+    : (g.overlay || (g.habilidades || []).map((x) => x.nome)).map((n) => (g.habilidades || []).find((x) => x.nome === n) || { nome: n, suportes: [] });
   const gem = atuais.map((x) => {
     const sups = (x.suportes || []).filter((s) => !/^\(/.test(s));
     return `<div class="ga">${ico(x.nome, 'm')}<span class="nm">${njHtml(x.nome)}</span>`
       + `<span class="sp">${sups.length ? sups.map((s) => `<span class="inl">${ico(s, 'xs')}${njHtml(s)}</span>`).join(' ') : NAO()}</span>`
-      + `<span class="fn">${x.funcao ? fmt(x.funcao) : NAO()}</span></div>`;
+      + `<span class="fn">${x.funcao ? fmt(x.funcao) : eAt ? (x.set ? t('set_n', { n: x.set }) : '') : NAO()}</span></div>`;
   }).join('');
   const al = alertas();
   h += `<div class="grade g-agora2">`
-    + `<div class="painel"><div class="tit">${t('agora.gemas')}<button class="mini dir" data-aba="gemas">${t('ver_todas', { n: (g.habilidades || []).length })}</button></div>${gem}</div>`
+    + `<div class="painel"><div class="tit">${t('agora.gemas')}<button class="mini dir" data-aba="gemas">${eAt ? esc(eAt.nome) : t('ver_todas', { n: (g.habilidades || []).length })}</button></div>${gem}</div>`
     + `<div class="painel"><div class="tit">${t('agora.equip')}<button class="mini dir" data-aba="equip">${t('abrir')}</button></div>${S.inv ? `<div class="eq-mini">${bonecoHtml(true)}<div>${melhoriasHtml()}</div></div>` : SO_PC()}</div>`
     + `<div class="painel alertas${al.length ? '' : ' ok'}"><div class="tit">${al.length ? '⚠ ' + t('atencao') : t('alertas')}</div>`
     + (al.length ? al.map((a) => `<div class="al ${a.c}"><span class="ic-a">${a.c === 'rd' ? '!' : '⚠'}</span><span class="tx">${a.h}</span></div>`).join('') : `<div class="mut">${t('nada_avisar')}</div>`)
@@ -500,12 +504,16 @@ function nivelPersonagem() {
   return S.est?.config?.nivel_manual || S.sessao?.nivel || null;
 }
 function avisosNivelHtml() {
+  const nomesInl = (l) => l.map((n) => `<span class="inl">${ico(n, 'xs')}<b>${esc(nj(n))}</b></span>`).join(', ');
+  // "Nível X: entra …" (do .build) vem primeiro e tem prioridade sobre o aviso de etapa
   return S.avisosNivel.map((a, i) => `<div class="card aviso-nivel" data-acao="ok-nivel" data-i="${i}" title="${t('clique_dispensar')}">`
     + `⬆ <b>${t('nivel_n', { n: a.nivel })}</b>: `
-    + (a.nomes.length ? `${t('nivel.liberou')} ${a.nomes.map((n) => `<span class="inl">${ico(n, 'xs')}<b>${esc(nj(n))}</b></span>`).join(', ')}`
-      + ` <span class="mut">(${t('nivel.uncut', { n: a.niveis.join('/') })})</span>` : '')
-    + (a.meta ? `${a.nomes.length ? '<br>' : ''}<span class="meta${a.abaixo ? ' abaixo' : ''}">${esc(a.meta())}</span>` : '')
-    + '</div>').join('');
+    + [
+      (a.entra || []).length ? t('nivel.entra', { itens: nomesInl(a.entra) }) : '',
+      a.nomes.length ? `${t('nivel.liberou')} ${nomesInl(a.nomes)} <span class="mut">(${t('nivel.uncut', { n: a.niveis.join('/') })})</span>` : '',
+      a.meta ? `<span class="meta${a.abaixo ? ' abaixo' : ''}">${esc(a.meta())}</span>` : '',
+    ].filter(Boolean).join('<br>')
+    + '</div>').join('') + avisoEtapaHtml();
 }
 // "metas_de_nivel" da build: nível sugerido para o chefe final do ato em que você está
 function metaDoAto(nivel, anterior) {
@@ -529,9 +537,11 @@ function onNivel(ev) {
     const de = ant == null ? ev.nivel : ant + 1;
     const nomes = Object.keys(tab).filter((n) => tab[n] >= de && tab[n] <= ev.nivel);
     const meta = metaDoAto(ev.nivel, ant);
-    if (nomes.length || meta) S.avisosNivel.unshift({ nivel: ev.nivel, nomes, niveis: [...new Set(nomes.map((n) => tab[n]))], ...(meta || {}) });
+    const entra = entraNoNivel(de, ev.nivel);
+    if (nomes.length || meta || entra.length) S.avisosNivel.unshift({ nivel: ev.nivel, nomes, entra, niveis: [...new Set(nomes.map((n) => tab[n]))], ...(meta || {}) });
     S.avisosNivel = S.avisosNivel.slice(0, 3);
   }
+  if (S.b) verificarEtapa(ev.inicial);
   if (S.modo === 'overlay') renderOverlay(); else if (S.aba === 'agora') render(); else atualizarStatus();
 }
 function dur(ms) {
@@ -651,6 +661,204 @@ async function salvarPesos(novos) {
   render();
 }
 
+// ---------------------------------------------------------------- etapas do guia (Atos 1-2, 2-3…) e .build
+const ETs = () => S.b?.etapas || [];
+const faixaE = (v) => (Array.isArray(v) && v.length ? [v[0], v[1] ?? v[0]] : null);
+// mesma regra do Rust (etapas.rs): pelo nível quando todas as etapas têm faixa de nível;
+// senão pelo ato: a última etapa cujo primeiro ato já chegou (Ato 4 → "Atos 4-5+")
+function etapaGuiaIdx() {
+  const et = ETs();
+  if (!et.length) return -1;
+  const porNivel = et.every((e) => faixaE(e.niveis));
+  const agora = porNivel ? (nivelPersonagem() || 0) : (S.area?.ato || numAto(S.ato) || 0);
+  let i0 = 0;
+  et.forEach((e, i) => { const f = faixaE(porNivel ? e.niveis : e.atos); if (f && agora > 0 && f[0] <= agora) i0 = i; });
+  return i0;
+}
+function etapaSel() {
+  const et = ETs(), atual = etapaGuiaIdx();
+  const i = et.findIndex((e) => e.id === S.etapa);
+  return { et, atual, i: i >= 0 ? i : Math.max(0, atual) };
+}
+const abasEtapas = (et, atual, i) => `<div class="etapas" role="tablist">${et.map((e, k) => `<button role="tab" data-acao="etapa" data-v="${esc(e.id)}" aria-selected="${k === i}" class="${k === atual ? 'atual' : ''}"${k === atual ? ` title="${t('etapa.atual')}"` : ''}>${esc(e.nome)}</button>`).join('')}</div>`;
+const semRomano = (n) => String(n).replace(/\s+(I|II|III|IV|V)$/, '');
+// o que mudou nas gemas de uma etapa para a seguinte
+function mudancas(ant, e) {
+  if (!ant || !e) return [];
+  const out = [];
+  for (const g of e.gemas || []) {
+    const a = (ant.gemas || []).find((x) => x.nome === g.nome);
+    if (!a) { out.push({ tipo: 'nova', gema: g.nome }); continue; }
+    const sa = a.suportes || [], se = g.suportes || [];
+    for (const s of se) if (!sa.includes(s)) {
+      const de = sa.find((x) => !se.includes(x) && semRomano(x) === semRomano(s));
+      out.push(de ? { tipo: 'troca', gema: g.nome, sup: s, de } : { tipo: 'sup+', gema: g.nome, sup: s });
+    }
+    for (const s of sa) if (!se.includes(s) && !se.some((x) => semRomano(x) === semRomano(s))) out.push({ tipo: 'sup-', gema: g.nome, sup: s });
+    if ((a.set || null) !== (g.set || null)) out.push({ tipo: 'set', gema: g.nome, de: a.set, para: g.set });
+  }
+  for (const a of ant.gemas || []) if (!(e.gemas || []).some((x) => x.nome === a.nome)) out.push({ tipo: 'saiu', gema: a.nome });
+  return out;
+}
+function mudancaHtml(m) {
+  const g = `<span class="inl">${ico(m.gema, 'xs')}<b>${esc(nj(m.gema))}</b></span>`;
+  const s = (n) => `<span class="inl">${ico(n, 'xs')}${esc(nj(n))}</span>`;
+  const set = (n) => (n ? t('set_n', { n }) : t('gemas.dois_sets'));
+  const sim = { nova: '+', saiu: '−', 'sup+': '+', 'sup-': '−', troca: '↑', set: '⇄' }[m.tipo];
+  const cls = { nova: 'mais', 'sup+': 'mais', troca: 'mais', saiu: 'menos', 'sup-': 'menos', set: '' }[m.tipo];
+  const txt = {
+    nova: () => t('mud.nova', { g }), saiu: () => t('mud.saiu', { g }),
+    'sup+': () => t('mud.sup_mais', { g, s: s(m.sup) }), 'sup-': () => t('mud.sup_menos', { g, s: s(m.sup) }),
+    troca: () => t('mud.troca', { g, de: s(m.de), s: s(m.sup) }), set: () => t('mud.set', { g, de: set(m.de), para: set(m.para) }),
+  }[m.tipo]();
+  return `<span class="mu ${cls}">${sim}</span> ${txt}`;
+}
+function gemasEtapasHtml() {
+  const { et, atual, i } = etapaSel();
+  const e = et[i], ant = et[i - 1];
+  const g = S.b.gemas || {};
+  const nv = nivelPersonagem() || 0;
+  let h = `<div class="painel ouro"><div class="tit">${t('gemas.plano')}</div>${abasEtapas(et, atual, i)}`;
+  const at = e.atributos_suporte;
+  if (at) h += `<div class="attr-sup">${t('gemas.attr_suporte')}: ${[['dex', 'attr.des'], ['str', 'attr.for'], ['int', 'attr.int']].filter(([k]) => at[k] != null).map(([k, n]) => `<span class="badge">${t(n)} ${at[k]}</span>`).join('')}</div>`;
+  h += '<div class="cartoes">' + (e.gemas || []).map((x, n) => {
+    const a = ant ? (ant.gemas || []).find((y) => y.nome === x.nome) : null;
+    const nova = ant && !a;
+    const sups = x.suportes || [];
+    return `<div class="cartao${nova ? ' novo' : ''}" id="k-et-${i}-${n}"><div class="c-top">${ico(x.nome, 'g')}<div class="c-nm"><b>${njHtml(x.nome)}</b><div>`
+      // .build não traz o set: sem a chave "set" não mostra nada (null = o guia diz que vale nos dois)
+      + (x.set ? `<span class="badge ouro">${t('set_n', { n: x.set })}</span>` : 'set' in x ? `<span class="badge" title="${t('gemas.dois_sets_dica')}">${t('gemas.dois_sets')}</span>` : '')
+      + (x.nivel > 1 ? `<span class="badge${x.nivel > nv ? ' bloq' : ''}">${t('nivel_n', { n: x.nivel })}</span>` : '')
+      + (nova ? `<span class="badge novo">${t('gemas.novo')}</span>` : '') + '</div></div></div>'
+      + `<div class="c-sups">${sups.length ? sups.map((s) => {
+        const ns = a && !(a.suportes || []).includes(s);
+        const sn = x.suportes_nivel?.[s];
+        return `<div class="c-sup${ns ? ' novo' : ''}">${ico(s, 's')}<span>${njHtml(s)}</span>${sn ? ` <span class="mut">(${t('nivel_n', { n: sn })})</span>` : ''}${ns ? `<span class="badge novo">${t('gemas.novo')}</span>` : ''}</div>`;
+      }).join('') : `<div class="mut">${t('gema.sem_suportes')}</div>`}</div></div>`;
+  }).join('') + '</div>';
+  h += `<div class="tit" style="font-size:14px;margin-top:12px">${ant ? t('gemas.mudou', { etapa: esc(ant.nome) }) : t('gemas.mudou_tit')}</div>`;
+  const ms = mudancas(ant, e);
+  h += ant ? (ms.length ? `<ul class="mud">${ms.map((m) => `<li>${mudancaHtml(m)}</li>`).join('')}</ul>` : `<div class="mut">${t('gemas.mesmas')}</div>`) : `<div class="mut">${t('gemas.primeira')}</div>`;
+  if (g.nota_habilidades) h += `<p class="mut">${fmt(g.nota_habilidades)}</p>`;
+  if (S.b.fonte_etapas) h += `<p class="mut">${fmt(S.b.fonte_etapas)}</p>`;
+  h += '</div>';
+  // build importada de .build: sem roteiro dos atos nem gemas de espírito, não há o que mostrar ao lado
+  if (!(S.b.atos || []).length && !(g.espirito || []).length) return h;
+  return `<div class="grade g-2" style="margin-top:0"><div>${h}</div><div>${espiritoLateral()}</div></div>`;
+}
+// aviso no overlay e na tela Agora quando a etapa do guia muda (pelo ato ou nível)
+function verificarEtapa(silencioso) {
+  const i = etapaGuiaIdx();
+  if (i < 0) { S.etapaVista = null; return; }
+  const ant = S.etapaVista;
+  S.etapaVista = i;
+  if (ant != null && ant !== i) S.etapa = null; // a aba escolhida à mão volta para a etapa atual
+  if (silencioso || ant == null || ant === i) return;
+  const et = ETs();
+  S.avisoEtapa = { i, de: ant, n: mudancas(et[i - 1], et[i]).length };
+}
+function avisoEtapaHtml() {
+  const a = S.avisoEtapa;
+  // o aviso de nível ("Nível X: entra …") tem prioridade: enquanto houver um, este espera
+  if (!a || S.avisosNivel.some((x) => (x.entra || []).length)) return '';
+  const e = ETs()[a.i];
+  if (!e) return '';
+  return `<div class="card aviso-nivel etapa" data-acao="ok-etapa" title="${t('clique_dispensar')}">◆ <b>${t('etapa.aviso', { etapa: esc(e.nome) })}</b>`
+    + `${a.n ? ` <span class="mut">— ${t('etapa.aviso_mud', { n: a.n })}</span>` : ''}</div>`;
+}
+// "Nível X: entra [gema/item]": níveis do .build (level_interval) na etapa atual
+function entraNoNivel(de, ate) {
+  const e = ETs()[etapaGuiaIdx()];
+  if (!e) return [];
+  const out = [];
+  const dentro = (n) => n > 1 && n >= de && n <= ate;
+  for (const g of e.gemas || []) {
+    if (dentro(g.nivel)) out.push(g.nome);
+    for (const [s, n] of Object.entries(g.suportes_nivel || {})) if (dentro(n)) out.push(s);
+  }
+  for (const [, it] of Object.entries(e.equipamento || {})) {
+    for (const x of it && (it.set1 || it.set2) ? [it.set1, it.set2] : [it]) if (x?.nome && dentro(x.nivel)) out.push(x.nome);
+  }
+  return [...new Set(out)];
+}
+
+// ---------------------------------------------------------------- boneco com os itens sugeridos da etapa
+const ESP_ETAPA = { arma: ['mainHand', 1], elmo: ['helmet'], amuleto: ['amulet'], mao2: ['offHand', 1], anel1: ['leftRing'], corpo: ['body'], anel2: ['rightRing'], luvas: ['gloves'], cinto: ['belt'], botas: ['boots'] };
+const ICO_BASE = { dagger: 'Dagger', amulet: 'Amulet', belt: 'Belt', 'body-armour': 'Body Armour', boots: 'Boots', gloves: 'Gloves', helmet: 'Helmet', ring: 'Ring', lifeflask: 'Life Flask', manaflask: 'Mana Flask', utilityflask: 'Sapphire Charm' };
+const ICO_ESP = { mainHand: 'Dagger', offHand: 'Dagger', helmet: 'Helmet', amulet: 'Amulet', leftRing: 'Ring', rightRing: 'Ring', body: 'Body Armour', gloves: 'Gloves', belt: 'Belt', boots: 'Boots', flask1: 'Life Flask', flask2: 'Mana Flask', charm1: 'Sapphire Charm', charm2: 'Topaz Charm', charm3: 'Ruby Charm' };
+function itemEtapa(e, k, set) {
+  const v = (e.equipamento || {})[k];
+  if (!v) return null;
+  return v.set1 || v.set2 ? v['set' + (set || 1)] || null : v;
+}
+function prioridadeDe(e, k, set) {
+  const p = (e.prioridade_equipamento || []).find((x) => x.espaco === k && (x.set == null || x.set === (set || 1)));
+  return p ? p.ordem : null;
+}
+const nomeEspacoEt = (k, set) => `${tOu('esp_et.' + k, k)}${set ? ' · ' + t('set_n', { n: set }) : ''}`;
+function slotSugerido(e, k, set, pos, pe) {
+  const it = itemEtapa(e, k, set);
+  const pr = prioridadeDe(e, k, set);
+  const icone = ico(it?.nome && temNome(it.nome) && S.b.icones?.[it.nome] ? it.nome : ICO_BASE[it?.base] || ICO_ESP[k], 'm');
+  const nv = nivelPersonagem() || 0;
+  let d = `<div class="dica-slot"><div class="t">${esc(nomeEspacoEt(k, set))}</div>`;
+  d += it?.nome ? `<div><b>${esc(nj(it.nome))}</b>${it.base ? ` <span class="mut">· ${esc(tOu('base.' + it.base, it.base))}</span>` : ''}${it.unico ? ` <span class="badge ouro">${t('equip.unico')}</span>` : ''}</div>` : `<div class="mut">${t('equip.sem_item')}</div>`;
+  if (pr) d += `<div>${t('equip.prioridade', { n: pr })}</div>`;
+  if (it?.nivel > 1) d += `<div class="${it.nivel > nv ? 'mut' : ''}">${t('equip.entra_nivel', { n: it.nivel })}</div>`;
+  const mods = it?.mods || [];
+  d += `<div class="k">${t('equip.afixos')}</div>` + (mods.length ? `<ul class="afx">${mods.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : `<div class="mut">${t('equip.sem_afixos')}</div>`);
+  if ((it?.notas || []).length) d += `<div class="k">${t('equip.notas')}</div>${it.notas.map((n) => `<div class="mut">${esc(n)}</div>`).join('')}`;
+  d += '</div>';
+  const estilo = pos ? ` style="grid-column:${pos[0]} / span ${pos[2]};grid-row:${pos[1]} / span ${pos[3]}"` : '';
+  const curto = it?.nome ? esc(nj(it.nome)) : '—';
+  return `<div class="slot sug${it?.nome ? '' : ' vazio'}" tabindex="0"${estilo} aria-label="${esc(nomeEspacoEt(k, set))}">${icone}`
+    + (pr ? `<span class="pr" title="${t('equip.prioridade', { n: pr })}">${pr}</span>` : '')
+    + `<span class="nm-it">${curto}</span>${d}</div>`;
+}
+function bonecoSugeridoHtml() {
+  const { et, atual, i } = etapaSel();
+  const e = et[i];
+  if (!e) return '';
+  let h = `<div class="painel ouro"><div class="tit">${t('equip.sugerido')}</div>${abasEtapas(et, atual, i)}<div class="boneco sugerido">`;
+  for (const [id, [k, set]] of Object.entries(ESP_ETAPA)) h += slotSugerido(e, k, set, POS_SLOT[id]);
+  h += '</div><div class="boneco-pe sugerido">';
+  h += [['mainHand', 2], ['offHand', 2]].map(([k, s]) => slotSugerido(e, k, s, null, true)).join('') + '<span class="sep"></span>';
+  h += ['flask1', 'flask2'].map((k) => slotSugerido(e, k, null, null, true)).join('') + '<span class="sep"></span>';
+  h += ['charm1', 'charm2', 'charm3'].map((k) => slotSugerido(e, k, null, null, true)).join('');
+  h += `</div><p class="mut" style="text-align:center">${t('equip.sugerido_rodape')}</p>`;
+  const pe = S.itens?.pesos;
+  if (DESK && pe?.etapa === e.id) {
+    const novos = Object.entries(pe.stats || {}).filter(([, s]) => s.da_etapa || (s.espacos_etapa || []).length);
+    if (novos.length) h += `<p class="mut">${t('equip.pesos_etapa')} ${novos.map(([k, s]) => `<span class="badge ouro">${esc(rotuloStat(k, s))} · ${esc((s.espacos_etapa || s.espacos || []).map((x) => tOu('espaco.' + x, x)).join(', '))}</span>`).join(' ')}</p>`;
+  }
+  return h + '</div>';
+}
+
+// ---------------------------------------------------------------- árvore e ascendência por etapa
+function arvoreEtapasHtml() {
+  const { et, atual, i } = etapaSel();
+  const e = et[i], ant = et[i - 1];
+  const antes = new Set(ant?.notaveis_arvore_em_ordem || []);
+  const nots = e.notaveis_arvore_em_ordem || [];
+  let h = `<div class="painel ouro"><div class="tit">${t('arv.ordem')}</div>${abasEtapas(et, atual, i)}`;
+  h += nots.length ? '<ol class="nots">' + nots.map((n, k) => {
+    const novo = ant && !antes.has(n);
+    return `<li class="${novo ? 'novo' : ''}" id="k-not-${i}-${k}">${ico(n, 'n')}<span>${njHtml(n)}</span>${novo ? `<span class="badge novo">${t('arv.novo')}</span>` : ''}</li>`;
+  }).join('') + '</ol>' : `<div class="mut">${t('arv.sem_notaveis')}</div>`;
+  const np = e.passivas_n ?? (e.passivas_ids_jogo || []).length;
+  if (np) h += `<p class="mut">${t('arv.passivas', { n: np, m: nots.length })}</p>`;
+  return h + '</div>';
+}
+function ascEtapasHtml() {
+  const et = ETs();
+  const ordem = [];
+  et.forEach((e) => (e.ascendencia_em_ordem || []).forEach((n) => { if (!ordem.some((o) => o.n === n)) ordem.push({ n, e }); }));
+  if (!ordem.length) return '';
+  return `<div class="painel" style="margin-top:14px"><div class="tit">${t('asc.ordem_arquivo')}</div>`
+    + ordem.map((o, k) => `<div class="faca"><span class="badge ouro" style="margin:0">${k + 1}</span>${ico(o.n, 'n')}<div><div class="v"><b>${njHtml(o.n)}</b></div><div class="k">${t('asc.desde', { etapa: esc(o.e.nome) })}</div></div></div>`).join('')
+    + '</div>';
+}
+
 // ---------------------------------------------------------------- Gemas por etapa
 function etapaAtual() {
   const nv = nivelPersonagem() || 0;
@@ -668,6 +876,7 @@ function linhasEtapa(e) {
   return e.habilidades || [];
 }
 R.gemas = () => {
+  if (ETs().length) return gemasEtapasHtml();
   const g = S.b.gemas || {};
   const et = g.etapas || [];
   const atual = etapaAtual();
@@ -704,7 +913,10 @@ R.gemas = () => {
     h += `<div class="rodape-g"><span class="i">ⓘ</span><span><b class="ouro-t">${t('gemas.proxima')}</b> ${tit(prox)} — ${ns.length ? ns.map((l) => `<span class="inl">${ico(l.nome, 'xs')}${esc(nj(l.nome))}</span>${l.quando ? ` <span class="mut">(${fmt(l.quando)})</span>` : ''}`).join(', ') : t('gemas.mesmas')}</span></div>`;
   }
   h += '</div>';
-  // lateral: Espírito
+  return `<div class="grade g-2" style="margin-top:0"><div>${h}</div><div>${espiritoLateral()}</div></div>`;
+};
+function espiritoLateral() {
+  const g = S.b.gemas || {};
   const esp = S.rec?.espirito;
   let lat = `<div class="painel ouro"><div class="tit">${t('espirito')}</div>${esp ? barra(`${ico('Uncut Spirit Gem', 'xs')} ${t('espirito.missoes')}`, esp.obtido, esp.total, 'azul') : SO_PC()}`;
   lat += (g.espirito || []).map((e) => {
@@ -713,8 +925,8 @@ R.gemas = () => {
       + `<div class="k">${esp ? (cabe ? `<span class="ok-t">${t('espirito.cabe')}</span>` : `${t('espirito.cabe_com', { n: e.custo })} <span class="mut">(${t('espirito.tem', { n: esp.obtido })})</span>`) : ''} · ${fmt(e.texto || '')}</div></div></div>`;
   }).join('');
   lat += '</div>';
-  return `<div class="grade g-2" style="margin-top:0"><div>${h}</div><div>${lat}</div></div>`;
-};
+  return lat;
+}
 // ---------------------------------------------------------------- Ascendência
 R.asc = () => {
   const a = S.b.ascendencia || {};
@@ -728,6 +940,7 @@ R.asc = () => {
   }).join('');
   if (a.alerta) esq += `<div class="al" style="margin-top:8px"><span class="ic-a">⚠</span><span class="tx">${fmt(a.alerta)}</span></div>`;
   esq += '</div>';
+  esq += ascEtapasHtml();
   if ((a.defesas || []).length) esq += `<div class="painel" style="margin-top:14px"><div class="tit">${t('asc.defesas')}</div>${lista(a.defesas, 'def')}</div>`;
   let dir = `<div class="painel ouro"><div class="tit">${t('asc.pontos_tit')}</div>`;
   if (S.rec) {
@@ -744,9 +957,10 @@ R.asc = () => {
 // ---------------------------------------------------------------- Árvore (sem desenho falso)
 R.arvore = () => {
   const a = S.b.arvore || {};
-  let esq = `<div class="painel ouro"><div class="tit">${t('arv.titulo')}</div>`;
-  esq += `<div class="tit" style="font-size:14px">${t('arv.nos')}</div>`;
-  esq += (a.notaveis || []).length ? a.notaveis.map((n) => `<div class="lin">${ico(typeof n === 'string' ? n : n.nome, 'n')}<span>${fmt(typeof n === 'string' ? n : `**${n.nome}** ${n.texto || ''}`)}</span></div>`).join('')
+  let esq = ETs().length ? arvoreEtapasHtml() + '<div class="painel" style="margin-top:14px">' : `<div class="painel ouro"><div class="tit">${t('arv.titulo')}</div>`;
+  if (!ETs().length) esq += `<div class="tit" style="font-size:14px">${t('arv.nos')}</div>`;
+  if (ETs().length) esq += `<div class="tit">${t('arv.titulo')}</div>`;
+  else esq += (a.notaveis || []).length ? a.notaveis.map((n) => `<div class="lin">${ico(typeof n === 'string' ? n : n.nome, 'n')}<span>${fmt(typeof n === 'string' ? n : `**${n.nome}** ${n.texto || ''}`)}</span></div>`).join('')
     : `<div class="card pend">${t('nao_informado')}${a.pendente ? ` <span class="mut">— ${esc(a.pendente)}</span>` : ''}</div>`;
   if (a.pontos) esq += `<p>${fmt(a.pontos)}</p>`;
   esq += '</div>';
@@ -810,7 +1024,8 @@ R.equip = () => {
   let dir = `<div class="painel ouro">${resistHtml()}${melhoriasHtml()}`;
   const u = S.itens?.ultimo;
   dir += `<div class="tit" style="font-size:14px">${t('ultimo_item')}</div>${u ? `<div class="faca"><span class="badge">${esc(u.resultado.simbolo)}</span><div><div class="v">${esc(u.item.nome)}</div><div class="k">${esc(u.resultado.titulo)}</div></div></div>` : `<div class="mut">${t('ultimo_item.nenhum')}</div>`}</div>`;
-  let h = `<div class="grade g-2" style="margin-top:0"><div>${esq}</div><div>${dir}</div></div>`;
+  let h = ETs().length ? `<div style="margin-bottom:14px">${bonecoSugeridoHtml()}</div>` : '';
+  h += `<div class="grade g-2" style="margin-top:0"><div>${esq}</div><div>${dir}</div></div>`;
   h += `<h2>${t('equip.atributos')}</h2><div class="grade g-3" style="margin-top:0">`;
   h += (e.grupos || []).map((g, gi) => `<div class="painel"><div class="tit">${fmt(g.titulo)}</div>${(g.itens || []).map((it, i) => `<div class="lin" id="k-eq-${gi}-${i}">`
     + `<span class="ics">${(it.icones || []).map((n) => ico(n, 'm')).join('')}</span><span>${fmt(it.texto)}</span></div>`).join('')}</div>`).join('');
@@ -882,7 +1097,11 @@ R.ajustes = () => {
 
   h += `<h2>Builds</h2><div class="card">`;
   h += `<p>${t('aj.builds.texto')}</p><div class="campo"><code>${esc(S.est.pasta_dados)}\\builds</code></div>`;
-  h += `<div class="campo"><button data-acao="pasta-builds">${t('aj.builds.pasta')}</button><button data-acao="recarregar">${t('aj.builds.recarregar')}</button></div>`;
+  h += `<div class="campo"><button class="pri" data-acao="importar-build">${t('aj.builds.importar')}</button><button data-acao="pasta-builds">${t('aj.builds.pasta')}</button><button data-acao="recarregar">${t('aj.builds.recarregar')}</button></div>`;
+  h += `<p class="mut">${t('aj.builds.importar_nota')}</p>`;
+  const im = S.importacao;
+  if (im) h += `<div class="card${(im.erros || []).length ? ' alerta' : ''}" id="importacao">${(im.builds || []).map((b) => `<div>✓ <b>${esc(b.nome)}</b> — ${t('importar.etapas', { n: b.etapas })}${(im.mescladas || []).includes(b.id) ? ` <span class="badge ouro">${t('importar.juntada')}</span>` : ''}</div>`).join('')}`
+    + `${(im.erros || []).length ? `<div>${t('importar.erros')}</div>${im.erros.map((x) => `<div class="mut">${esc(x)}</div>`).join('')}` : ''}</div>`;
   h += `<p class="mut">${t('aj.builds.icones')}</p></div>`;
 
   h += `<h2>${t('aj.celular')}</h2><div class="card">`;
@@ -1137,6 +1356,7 @@ function onArea(ev, silencioso) {
   S.area = ev;
   const a = atoDaArea(ev);
   if (a && a !== S.ato) { S.ato = a; prog().ato = a; salvarProg(); }
+  verificarEtapa(silencioso || ev.inicial);
   if (S.modo === 'overlay') { renderOverlay(); return; }
   if (S.busca) return;
   const ehAto = (S.b.atos || []).some((x) => x.id === S.aba);
@@ -1156,10 +1376,13 @@ async function carregarBuild(id) {
     return;
   }
   S.bid = id;
+  if ($('#sel-build')) $('#sel-build').value = id;
+  S.etapa = null; S.avisoEtapa = null; S.etapaVista = null;
   montarFormas();
   S.ato = prog().ato || atoDaArea(S.area) || (S.b.atos || [])[0]?.id;
   if (S.area) { const a = atoDaArea(S.area); if (a) S.ato = a; }
   montarIndice();
+  verificarEtapa(true);
   cfg({ build: id });
   if (DESK) S.itens = await invoke('definir_build', { id });
   await atualizarDados();
@@ -1402,6 +1625,19 @@ document.addEventListener('click', async (e) => {
     case 'apagar-calib': S.est.config.paineis = await invoke('apagar_calibracao', { painel: b.dataset.p }); render(); break;
     case 'gema-det': alternarGema(b.dataset.g); if (S.modo === 'overlay') renderOverlay(); else render(); break;
     case 'desfazer-auto': e.preventDefault(); desfazerAuto(b.dataset.k); salvarProg(); if (S.modo === 'overlay') renderOverlay(); else render(); break;
+    case 'ok-etapa': S.avisoEtapa = null; if (S.modo === 'overlay') renderOverlay(); else render(); break;
+    case 'importar-build': {
+      try {
+        const r = await invoke('importar_build');
+        if (!r) break;
+        S.importacao = r;
+        await recarregarEstado();
+        const b0 = r.builds?.[0];
+        if (b0) await carregarBuild(b0.id);
+        abrir('ajustes');
+      } catch (err) { S.importacao = { erros: [String(err)], builds: [] }; render(); }
+      break;
+    }
     case 'ok-nivel': S.avisosNivel.splice(+b.dataset.i, 1); if (S.modo === 'overlay') renderOverlay(); else render(); break;
     case 'reiniciar-sessao': S.sessao = await invoke('reiniciar_sessao'); render(); break;
     case 'ler-tela': invoke('ler_tela_agora'); break;

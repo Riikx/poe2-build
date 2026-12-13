@@ -295,22 +295,27 @@ mod testes {
     #[test]
     fn etapas_de_gemas_citam_gemas_da_build() {
         let b = build();
-        let hab: HashSet<&str> = b["gemas"]["habilidades"].as_array().unwrap().iter().map(|h| h["nome"].as_str().unwrap()).collect();
-        let esp: HashSet<&str> = b["gemas"]["espirito"].as_array().unwrap().iter().map(|h| h["nome"].as_str().unwrap()).collect();
-        let et = b["gemas"]["etapas"].as_array().unwrap();
+        let et = b["etapas"].as_array().unwrap();
         let ids: Vec<&str> = et.iter().map(|e| e["id"].as_str().unwrap()).collect();
-        assert_eq!(ids, ["ato1", "ato2", "ato3", "ato34", "ato5", "nivel52", "endgame"]);
+        assert_eq!(ids, ["atos-1-2", "atos-2-3", "atos-3-4", "atos-4-5"]);
         for e in et {
-            for h in e["habilidades"].as_array().into_iter().flatten() {
-                assert!(hab.contains(h["nome"].as_str().unwrap()), "{h}");
+            for g in e["gemas"].as_array().unwrap() {
+                let n = g["nome"].as_str().unwrap();
+                assert!(b["nomes"][n].is_object(), "{n} sem nome PT/EN");
+                for s in g["suportes"].as_array().unwrap() {
+                    assert!(b["nomes"][s.as_str().unwrap()].is_object(), "{s} sem nome PT/EN");
+                }
             }
-            for n in e["espirito"].as_array().into_iter().flatten() {
-                assert!(esp.contains(n.as_str().unwrap()), "{n}");
-            }
-            if let Some(i) = e["igual_a"].as_str() {
-                assert!(ids.contains(&i));
+            for n in e["notaveis_arvore_em_ordem"].as_array().unwrap() {
+                assert!(b["nomes"][n.as_str().unwrap()].is_object(), "{n}");
             }
         }
+        // Herald of Ash só nos Atos 3-4
+        let tem = |i: usize| et[i]["gemas"].as_array().unwrap().iter().any(|g| g["nome"] == "Herald of Ash");
+        assert!(!tem(0) && !tem(1) && tem(2) && !tem(3));
+        // notáveis só crescem de uma etapa para a outra
+        let n: Vec<usize> = et.iter().map(|e| e["notaveis_arvore_em_ordem"].as_array().unwrap().len()).collect();
+        assert_eq!(n, [11, 15, 23, 27]);
     }
 
     #[test]
@@ -403,8 +408,8 @@ mod testes {
         // suporte: na ordem dos suportes das habilidades montadas primeiro
         assert!(v["uncut"]["suporte"]["nome"].is_string());
         assert_eq!(v["uncut"]["espirito"]["nome"], "Wind Dancer");
-        // espaço livre aparece como vazio
+        // Shroud: suportes vindos das etapas do guia (o espaço vazio de antes foi preenchido)
         let shroud = v["grupos"]["ja"].as_array().unwrap().iter().find(|e| e["nome"] == "Shroud").unwrap();
-        assert!(shroud["suportes"].as_array().unwrap().iter().any(|s| s["vazio"] == true));
+        assert!(shroud["suportes"].as_array().unwrap().iter().any(|s| s["nome"] == "Conceal"));
     }
 }

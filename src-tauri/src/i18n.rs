@@ -191,7 +191,7 @@ mod testes {
                 ruins.push(format!("{k}: {v}"));
             }
         });
-        assert!(n >= 329, "{n}"); // + pesosItens.nota, conferida abaixo
+        assert!(n >= 300, "{n}"); // + pesosItens.nota, conferida abaixo (1.7.0: as etapas antigas saíram)
         assert!(ruins.is_empty(), "sem par pt/en ou nomes diferentes:\n{}", ruins.join("\n"));
         assert!(texto_pt(&b["pesosItens"]["nota"]).contains("DPS"));
         assert!(b["pesosItens"]["nota"]["en"].as_str().is_some());

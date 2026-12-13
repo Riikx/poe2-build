@@ -2,6 +2,82 @@
 
 O que mudou em cada versão do PoE2 Build. A mais nova fica em cima.
 
+## 1.7.0 — 13/12/2026
+
+Etapas completas do guia (lidas da página da Mobalytics) e leitor de arquivos `.build`.
+
+### Etapas do guia
+- A build Shadow · Adagas agora tem as 4 etapas do guia (Atos 1-2, 2-3, 3-4 e 4-5+), tiradas de
+  `build-completa-mobalytics.json`. Ele substitui as etapas antigas da aba Gemas, que tinham lacunas.
+- A etapa atual vem do ato do Client.txt: é a última cujo primeiro ato já chegou (Ato 4 → "Atos 4-5+").
+- **Gemas**: cartões como na Mobalytics, com suportes, set de armas e atributos para os suportes, mais
+  "O que mudou" em relação à etapa anterior. Isso inclui gemas que entram e saem (Herald of Ash, com Magnified
+  Area II e Elemental Focus, só nos Atos 3-4), suportes novos e trocas I → II. O que é novo fica marcado.
+- **Aviso de etapa** no overlay e na tela Agora quando a etapa muda ("Nova etapa do guia: …").
+- **Equipamento**: boneco com o item sugerido de cada espaço (nome e base), o número da prioridade do guia e os
+  afixos desejados ao passar o mouse. Os afixos estão em português quando a tradução foi conferida nas páginas
+  de itens do poe2db. Embaixo: set 2 de armas, frascos e patuás.
+- **Seta de itens por etapa**: os afixos sugeridos de cada espaço passam a contar naquele espaço (peso "alto").
+  Nos Atos 4-5+, Espírito e +2 de nível de projétil contam no amuleto; velocidade de ataque e roubo de mana
+  contam nas luvas. A tela de Equipamento lista o que a etapa acrescentou. O leitor de itens passou a entender
+  Espírito, +nível de projétil e de magia, velocidade de ataque e de conjuração, escudo de energia, mana,
+  roubo de vida e de mana, crítico, dano mágico, de frio e elétrico (PT e EN).
+- **Árvore**: notáveis na ordem do planner, com os novos de cada etapa marcados (11 → 15 → 23 → 27).
+  **Ascendência**: ordem do arquivo (Maligaro's Workshop → The Grand Heist → Cadigan's Forge).
+- **Dados que faltam**: o arquivo novo preenche o segundo suporte do Shroud, as gemas dos Atos 2-3 e 3-4 e os
+  notáveis em ordem; esses itens saíram da lista e o "não informado no guia" sumiu dessas telas. Entraram
+  na lista as gemas sem suportes no guia (Blade of Night, Contagion, Eclipse e Pounce) e o afixo sem tradução
+  conferida ("Leeches 0.5% of Physical Damage as Life").
+- 61 nomes novos com português do poe2db (gemas, suportes, notáveis e itens base) e os ícones deles.
+
+### Importar .build
+- **⚙ → Builds → Importar .build** (pode escolher vários arquivos). Lê autor, nome, link, ascendência, gemas e
+  suportes, passivas e itens (`additional_text`: nome na 1ª linha, afixos numerados, o resto como notas).
+- Os ids internos do jogo (ex.: `Metadata/Items/Gems/SupportGemMartialTempoTwo` = Rapid Attacks II,
+  `shadow_class_start7` = Nimble Hands) viram nomes por uma tabela guardada no app (`assets/ids-poe2db.json`,
+  789 gemas e 1337 passivas, em inglês e português), montada a partir do poe2db por
+  `scripts/tabela-ids-poe2db.py`. Funciona sem internet.
+- Ids sem nome aparecem como o id e vão para "Dados que faltam", junto com as passivas pequenas
+  (ex.: `attack_speed25`, que não têm nome próprio).
+- `level_interval` de gemas e itens vira aviso por nível no overlay: "Nível 22: entra Whirling Blades",
+  "Nível 35: entra Gold Amulet". Esse aviso tem prioridade sobre o aviso de etapa.
+- Os afixos dos itens entram nos pesos da seta, como nas etapas do guia.
+- Quando a etapa já existe numa build do app (mesmo `arquivo_build`, como as etapas Screamheart do guia), os dois
+  são juntados: o JSON mantém o set, a prioridade e a ordem dos notáveis, e o `.build` acrescenta os níveis de
+  entrada e as notas. Sem build parecida, vira uma build nova só com o que o `.build` tem. Ela não tem o roteiro
+  dos atos, e a aba Atos some.
+
+### Testes
+- Rust (69): etapa pelo ato e pelo nível; pesos dos Atos 4-5+ (Espírito e projétil no amuleto); afixos em PT;
+  leitor de `.build` com a tabela offline; junção com o guia; nome da build importada.
+- `tests/etapas-e2e.mjs` (47 verificações, Client.txt falso na pasta de teste):
+  - etapa pelo ato;
+  - Herald of Ash nos Atos 3-4;
+  - aviso no overlay;
+  - pesos e seta do amuleto;
+  - boneco e afixos;
+  - 27 notáveis;
+  - junção com o guia e "Nível 35: entra Gold Amulet";
+  - os 4 arquivos do Cold Spark (nível 22: entra Elemental Weakness) e o do Screamheart.
+- `tests/idioma-e2e.mjs`: 77 verificações, sem falhas.
+- Prints em `docs/prints/` (gemas-etapas, equip-sugerido, arvore-etapas, overlay-etapa, aviso-nivel,
+  coldspark-gemas, importar-build).
+
+### Consumo
+Release, mesmos dados de teste, medido alternando com a 1.6.1 (memória privada de todos os processos, como no
+Gerenciador; 30 s parado):
+
+| | 1.6.1 | 1.7.0 |
+|---|---|---|
+| Janela completa (Agora) | 74–77 MB | 74–78 MB |
+| Aba Gemas | 69–70 MB | 70–74 MB |
+| Overlay | 54–64 MB | 65–67 MB |
+| CPU parado | 0–0,09 s em 30 s | 0–0,14 s em 30 s |
+
+O overlay ficou cerca de 3 MB acima (renderer +2,6 MB, app +0,4 MB): as etapas, os afixos em PT/EN e o código
+novo das telas. Para reduzir, a lista de ids de passivas não vai mais para a tela, só a contagem. A tabela do
+poe2db (200 KB) só é lida ao importar um `.build`.
+
 ## 1.6.1 — 13/12/2026
 
 Correção dos 3 limites do idioma da 1.6.0.

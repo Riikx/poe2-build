@@ -183,7 +183,7 @@ pub fn ler(texto: &str) -> Option<Item> {
     it.espaco = espaco.into();
     it.arma = arma.map(String::from);
 
-    let (mut fis_med, mut aps, mut arm_prop, mut eva_prop) = (None, None, None, None);
+    let (mut fis_med, mut aps, mut arm_prop, mut eva_prop, mut es_prop) = (None, None, None, None, None);
     let mut s: BTreeMap<String, f64> = BTreeMap::new();
     let mut add = |k: &str, v: f64| *s.entry(k.to_string()).or_insert(0.0) += v;
     let mut em_requisitos = false;
@@ -229,6 +229,7 @@ pub fn ler(texto: &str) -> Option<Item> {
                 "attacks per second: #" | "ataques por segundo: #" => aps = Some(x(0)),
                 "armour: #" | "armadura: #" => arm_prop = Some(x(0)),
                 "evasion rating: #" | "evasao: #" => eva_prop = Some(x(0)),
+                "energy shield: #" | "escudo de energia: #" => es_prop = Some(x(0)),
                 // dano físico
                 "adds # to # physical damage to attacks" | "adds # to # physical damage"
                 | "adiciona de # a # de dano fisico aos ataques" | "adiciona de # a # de dano fisico" => add("fis_plano", (x(0) + x(1)) / 2.0),
@@ -246,7 +247,14 @@ pub fn ler(texto: &str) -> Option<Item> {
                 "#% reduced rarity of items found" | "raridade de itens encontrados reduzida em #%" => add("raridade", -x(0)),
                 _ => {
                     if !res(&t, x(0), &mut add) && !atributos(&t, x(0), &mut add) {
-                        // modificador que a nota não usa: fica só na lista
+                        // afixos da tabela (espírito, +nível de projétil…); os locais de defesa já
+                        // estão na propriedade do item. O que a nota não usa fica só na lista.
+                        if let Some(a) = afixo(&t).filter(|a| !a.local) {
+                            let v = if t.starts_with("adds # to #") || t.starts_with("adiciona de # a #") { (x(0) + x(1)) / 2.0 } else { x(0) };
+                            for k in a.chaves {
+                                add(k, v);
+                            }
+                        }
                     }
                 }
             }
@@ -264,10 +272,101 @@ pub fn ler(texto: &str) -> Option<Item> {
     if let Some(e) = eva_prop.or(s.remove("eva_plana")) {
         s.insert("evasao".into(), e);
     }
+    if let Some(e) = es_prop.or(s.remove("es")) {
+        s.insert("es".into(), e);
+    }
     s.remove("arm_plana");
     s.remove("eva_plana");
     it.stats = s;
     Some(it)
+}
+
+// ------------------------------------------------------------------ afixos (tabela PT/EN)
+
+/// Um afixo conhecido: texto em inglês e em português (do poe2db), com `#` no lugar dos números.
+/// `chaves`: stats da nota que ele mexe. `local`: só vale no próprio item (defesa %), então não
+/// soma na leitura (a propriedade do item já inclui), mas conta como "o guia quer isto aqui".
+pub struct Afixo {
+    pub en: &'static str,
+    pub pt: Option<&'static str>,
+    pub chaves: &'static [&'static str],
+    pub local: bool,
+}
+
+const fn af(en: &'static str, pt: &'static str, chaves: &'static [&'static str]) -> Afixo {
+    Afixo { en, pt: Some(pt), chaves, local: false }
+}
+const fn af_local(en: &'static str, pt: &'static str, chaves: &'static [&'static str]) -> Afixo {
+    Afixo { en, pt: Some(pt), chaves, local: true }
+}
+
+/// Textos em português conferidos nas páginas de itens do poe2db (pt). Sem tradução: `pt: None`.
+pub static AFIXOS: &[Afixo] = &[
+    af("Adds # to # Physical Damage to Attacks", "Adiciona de # a # de dano físico aos ataques", &["fis_plano"]),
+    af("Adds # to # Physical Damage", "Adiciona de # a # de dano físico", &["fis_plano"]),
+    af("Adds # to # Cold damage to Attacks", "Adiciona de # a # de dano de frio aos ataques", &["frio_plano"]),
+    af("Adds # to # Lightning damage to Attacks", "Adiciona de # a # de dano elétrico aos ataques", &["raio_plano"]),
+    af("#% increased Physical Damage", "Dano físico aumentado em #%", &["fis_pct"]),
+    af("+# to Level of all Melee Skills", "+# ao nível de todas as habilidades corpo a corpo", &["nivel_melee"]),
+    af("+# to Level of all Projectile Skills", "+# ao nível de todas as habilidades de projétil", &["nivel_proj"]),
+    af("+# to Level of all Spell Skills", "+# ao nível de todas as habilidades de magia", &["nivel_magia"]),
+    af("+# to Spirit", "+# de espírito", &["espirito"]),
+    af("#% increased Attack Speed", "Velocidade de ataque aumentada em #%", &["vel_ataque"]),
+    af("#% increased Cast Speed", "Velocidade de conjuração aumentada em #%", &["vel_conj"]),
+    af("#% increased Movement Speed", "Velocidade de movimento aumentada em #%", &["vel_mov"]),
+    af("+# to maximum Life", "+# de vida máxima", &["vida"]),
+    af("+# to maximum Mana", "+# de mana máximo", &["mana"]),
+    af("+# to maximum Energy Shield", "+# de escudo de energia máximo", &["es"]),
+    af("#% increased maximum Energy Shield", "Escudo de energia máximo aumentado em #%", &["es_pct"]),
+    af_local("#% increased Energy Shield", "Escudo de energia aumentado em #%", &["es"]),
+    af_local("#% increased Evasion and Energy Shield", "Evasão e escudo de energia aumentados em #%", &["evasao", "es"]),
+    af_local("#% increased Armour", "Armadura aumentada em #%", &["armadura"]),
+    af("+# to Armour", "+# de armadura", &["armadura"]),
+    af("+# to Evasion Rating", "+# de evasão", &["evasao"]),
+    af("Leech #% of Physical Attack Damage as Life", "#% do dano de ataques físicos é roubado como vida", &["roubo_vida"]),
+    Afixo { en: "Leeches #% of Physical Damage as Life", pt: None, chaves: &["roubo_vida"], local: false },
+    af("#% increased amount of Mana Leeched", "Quantidade de mana roubado aumentada em #%", &["roubo_mana"]),
+    af("#% increased Rarity of Items found", "Raridade de itens encontrados aumentada em #%", &["raridade"]),
+    af("#% increased Critical Hit Chance", "Chance de golpe crítico aumentada em #%", &["critico"]),
+    af("#% increased Critical Hit Chance for Spells", "Chance de golpe crítico de magias aumentada em #%", &["critico"]),
+    af("#% increased Spell Damage", "Dano mágico aumentado em #%", &["dano_magia"]),
+    af("#% increased Cold Damage", "Dano de frio aumentado em #%", &["dano_frio"]),
+    af("#% increased Lightning Damage", "Dano elétrico aumentado em #%", &["dano_raio"]),
+    af("Gain #% of Damage as Extra Cold Damage", "Ganha #% do dano como dano de frio adicional", &["dano_frio"]),
+    af("#% increased Mana Regeneration Rate", "Velocidade de regeneração de mana aumentada em #%", &["regen_mana"]),
+    af("#% increased Energy Shield Recharge Rate", "Velocidade de recarga do escudo de energia aumentada em #%", &["recarga_es"]),
+    af("+#% to Fire Resistance", "+#% à resistência a dano de fogo", &["res_fogo"]),
+    af("+#% to Cold Resistance", "+#% à resistência a dano de frio", &["res_frio"]),
+    af("+#% to Lightning Resistance", "+#% à resistência a dano elétrico", &["res_raio"]),
+    af("+#% to Chaos Resistance", "+#% à resistência a dano de caos", &["res_caos"]),
+    af("+#% to all Elemental Resistances", "+#% a todas as resistências elementais", &["res_fogo", "res_frio", "res_raio"]),
+    af("+# to Strength", "+# à Força", &["forca"]),
+    af("+# to Dexterity", "+# à Destreza", &["destreza"]),
+    af("+# to Intelligence", "+# à Inteligência", &["inteligencia"]),
+    af("+# to all Attributes", "+# a todos os atributos", &["forca", "destreza", "inteligencia"]),
+];
+
+/// Procura o afixo pelo molde (inglês ou português, sem acento e em minúsculas).
+pub fn afixo(t: &str) -> Option<&'static Afixo> {
+    AFIXOS.iter().find(|a| molde(a.en).0 == t || a.pt.is_some_and(|p| molde(p).0 == t))
+}
+
+/// Linha de afixo do guia -> (afixo conhecido, números).
+pub fn afixo_da_linha(linha: &str) -> Option<(&'static Afixo, Vec<f64>)> {
+    let (t, n) = molde(limpa(linha));
+    afixo(&t).map(|a| (a, n))
+}
+
+fn num_txt(v: f64, en: bool) -> String {
+    let s = if (v - v.round()).abs() < 1e-9 { format!("{}", v.round() as i64) } else { format!("{}", v) };
+    if en { s } else { s.replace('.', ",") }
+}
+
+/// Texto do afixo em português (None se não há tradução conferida).
+pub fn afixo_pt(linha: &str) -> Option<String> {
+    let (a, n) = afixo_da_linha(linha)?;
+    let mut nums = n.into_iter();
+    Some(a.pt?.split('#').enumerate().map(|(i, p)| if i == 0 { p.to_string() } else { format!("{}{}", nums.next().map(|v| num_txt(v, false)).unwrap_or_default(), p) }).collect())
 }
 
 fn res(t: &str, v: f64, add: &mut impl FnMut(&str, f64)) -> bool {

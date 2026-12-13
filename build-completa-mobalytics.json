@@ -1,0 +1,1685 @@
+{
+ "build": "shadow-adagas",
+ "fonte": [
+  "Dados do próprio guia na Mobalytics (lidos da página em 13/12/2026)",
+  "Arquivos .build exportados da Mobalytics (zip do usuário)"
+ ],
+ "observacoes": [
+  "O guia tem só 4 etapas (leveling). 'End Game' é apenas uma etiqueta da página, não uma etapa com gemas próprias.",
+  "Espírito no leveling: Jagged Edge (30). Nos Atos 4-5+ o amuleto (Gold Amulet) dá +30 de Espírito.",
+  "Herald of Ash aparece só nos Atos 3-4 (com Magnified Area II e Elemental Focus).",
+  "Mods com [obrigatório] não existem neste guia: os mods listados são os desejados para cada espaço.",
+  "O guia traz um loot filter (NeverSink) embutido na página."
+ ],
+ "etapas": [
+  {
+   "id": "atos-1-2",
+   "nome": {
+    "pt": "Nivelamento: Atos 1-2",
+    "en": "Leveling: Acts 1-2"
+   },
+   "atributos_suporte": {
+    "dex": 20,
+    "str": 20,
+    "int": 10
+   },
+   "gemas": [
+    {
+     "ordem": 1,
+     "gema": "Dagger Stab",
+     "set": "set2",
+     "suportes": [
+      "concentrated-area",
+      "brutality-i"
+     ]
+    },
+    {
+     "ordem": 2,
+     "gema": "Viper Strike",
+     "set": "set2",
+     "suportes": [
+      "magnified-area-i",
+      "brutality-i",
+      "deadly-poison-i"
+     ]
+    },
+    {
+     "ordem": 3,
+     "gema": "Ethereal Knives",
+     "set": "set1",
+     "suportes": [
+      "brutality-i",
+      "retreat-i"
+     ]
+    },
+    {
+     "ordem": 4,
+     "gema": "Shroud",
+     "set": null,
+     "suportes": [
+      "conceal",
+      "second-wind-i"
+     ]
+    },
+    {
+     "ordem": 5,
+     "gema": "Blade of Night",
+     "set": "set2",
+     "suportes": []
+    },
+    {
+     "ordem": 6,
+     "gema": "Contagion",
+     "set": null,
+     "suportes": []
+    },
+    {
+     "ordem": 7,
+     "gema": "Jagged Edge",
+     "set": null,
+     "suportes": [
+      "prolonged-duration-i"
+     ]
+    }
+   ],
+   "equipamento": {
+    "amulet": {
+     "nome": "Amber Amulet",
+     "base": "amulet",
+     "unico": false,
+     "mods": []
+    },
+    "belt": {
+     "nome": "Rawhide Belt",
+     "base": "belt",
+     "unico": false,
+     "mods": []
+    },
+    "body": {
+     "nome": "Rusted Cuirass",
+     "base": "body-armour",
+     "unico": false,
+     "mods": [
+      "+16 to Armour",
+      "15% increased Armour"
+     ]
+    },
+    "boots": {
+     "nome": "Rough Greaves",
+     "base": "boots",
+     "unico": false,
+     "mods": [
+      "10% increased Movement Speed"
+     ]
+    },
+    "flask1": {
+     "nome": "Lesser Life Flask",
+     "base": "lifeflask",
+     "unico": false,
+     "mods": []
+    },
+    "flask2": {
+     "nome": "Lesser Mana Flask",
+     "base": "manaflask",
+     "unico": false,
+     "mods": []
+    },
+    "charm1": {
+     "nome": "Sapphire Charm",
+     "base": "utilityflask",
+     "unico": false,
+     "mods": []
+    },
+    "charm2": {
+     "nome": "Topaz Charm",
+     "base": "utilityflask",
+     "unico": false,
+     "mods": []
+    },
+    "charm3": {
+     "nome": "Ruby Charm",
+     "base": "utilityflask",
+     "unico": false,
+     "mods": []
+    },
+    "gloves": {
+     "nome": "Stocky Mitts",
+     "base": "gloves",
+     "unico": false,
+     "mods": [
+      "Adds 1 to 3 Physical Damage to Attacks",
+      "+1 to Level of all Melee Skills",
+      "Leech 5% of Physical Attack Damage as Life"
+     ]
+    },
+    "helmet": {
+     "nome": "Rusted Greathelm",
+     "base": "helmet",
+     "unico": false,
+     "mods": []
+    },
+    "leftRing": {
+     "nome": "Iron Ring",
+     "base": "ring",
+     "unico": false,
+     "mods": [
+      "Leeches 0.5% of Physical Damage as Life",
+      "Adds 1 to 3 Physical Damage to Attacks"
+     ]
+    },
+    "mainHand": {
+     "set1": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": [
+       "40% increased Physical Damage",
+       "Adds 1 to 4 Physical Damage",
+       "+1 to Level of all Melee Skills"
+      ]
+     },
+     "set2": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": []
+     }
+    },
+    "offHand": {
+     "set1": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": []
+     },
+     "set2": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": []
+     }
+    },
+    "rightRing": {
+     "nome": "Iron Ring",
+     "base": "ring",
+     "unico": false,
+     "mods": []
+    }
+   },
+   "prioridade_equipamento": [
+    {
+     "ordem": 1,
+     "espaco": "leftRing",
+     "espaco_pt": "Anel esquerdo",
+     "set": null,
+     "item": "Iron Ring"
+    },
+    {
+     "ordem": 2,
+     "espaco": "amulet",
+     "espaco_pt": "Amuleto",
+     "set": null,
+     "item": "Amber Amulet"
+    },
+    {
+     "ordem": 3,
+     "espaco": "mainHand",
+     "espaco_pt": "Arma",
+     "set": 1,
+     "item": "Glass Shank"
+    },
+    {
+     "ordem": 4,
+     "espaco": "offHand",
+     "espaco_pt": "Mão secundária",
+     "set": 1,
+     "item": "Glass Shank"
+    },
+    {
+     "ordem": 5,
+     "espaco": "helmet",
+     "espaco_pt": "Capacete",
+     "set": null,
+     "item": "Rusted Greathelm"
+    },
+    {
+     "ordem": 6,
+     "espaco": "body",
+     "espaco_pt": "Peito",
+     "set": null,
+     "item": "Rusted Cuirass"
+    },
+    {
+     "ordem": 7,
+     "espaco": "boots",
+     "espaco_pt": "Botas",
+     "set": null,
+     "item": "Rough Greaves"
+    },
+    {
+     "ordem": 8,
+     "espaco": "gloves",
+     "espaco_pt": "Luvas",
+     "set": null,
+     "item": "Stocky Mitts"
+    },
+    {
+     "ordem": 9,
+     "espaco": "belt",
+     "espaco_pt": "Cinto",
+     "set": null,
+     "item": "Rawhide Belt"
+    },
+    {
+     "ordem": 10,
+     "espaco": "mainHand",
+     "espaco_pt": "Arma",
+     "set": 2,
+     "item": "Glass Shank"
+    },
+    {
+     "ordem": 11,
+     "espaco": "offHand",
+     "espaco_pt": "Mão secundária",
+     "set": 2,
+     "item": "Glass Shank"
+    }
+   ],
+   "notaveis_arvore_em_ordem": [
+    "Nimble Hands",
+    "Weak Points",
+    "Concussive Attack",
+    "Lasting Anguish",
+    "From the Shadows",
+    "Shuriken",
+    "Honed Blade",
+    "Low Tolerance",
+    "Blinding Strike",
+    "Killer Instinct",
+    "Eye for Trouble"
+   ],
+   "ascendencia_em_ordem": [
+    "Maligaro's Workshop"
+   ],
+   "passivas_ids_jogo": [
+    "attack_speed25",
+    "attack_speed27",
+    "attack_damage1",
+    "attack_damage3",
+    "shadow_monk_notable1",
+    "lightning42",
+    "lightning41",
+    "lightning43",
+    "intelligence10",
+    "dexterity6",
+    "attack41__",
+    "attack42",
+    "attack43",
+    "attack45",
+    "dexterity5",
+    "dexterity10",
+    "dexterity11",
+    "shadow_impale7",
+    "dexterity39",
+    "dexterity40",
+    "dexterity42",
+    "dexterity41",
+    "attributes26",
+    "attack18",
+    "attack8",
+    "mana_leech19",
+    "mana_leech2",
+    "accuracy30",
+    "attributes28",
+    "intelligence7",
+    "shadow_stealth7",
+    "shadow_stealth9",
+    "shadow_stealth1",
+    "shadow_impale8",
+    "attack13_",
+    "attack14",
+    "attack16",
+    "attack22",
+    "attack24",
+    "attack27",
+    "shadow_impale9",
+    "shadow_impale1",
+    "energy_shield_recovery5",
+    "energy_shield_recovery12",
+    "poison33",
+    "poison32",
+    "poison29",
+    "AscendancyShadow2Small1",
+    "AscendancyShadow2Notable1_",
+    "intelligence10",
+    "dexterity6",
+    "attributes28",
+    "intelligence7",
+    "intelligence25",
+    "dexterity9",
+    "dexterity7",
+    "attributes12",
+    "intelligence67",
+    "dexterity46",
+    "dexterity47",
+    "attributes11",
+    "dexterity48",
+    "dexterity50"
+   ],
+   "arquivo_build": "🔰 Leveling: Acts 1-2 - Screamheart's"
+  },
+  {
+   "id": "atos-2-3",
+   "nome": {
+    "pt": "Nivelamento: Atos 2-3",
+    "en": "Leveling: Acts 2-3"
+   },
+   "atributos_suporte": {
+    "dex": 25,
+    "str": 25,
+    "int": 10
+   },
+   "gemas": [
+    {
+     "ordem": 1,
+     "gema": "Whirling Blades",
+     "set": "set1",
+     "suportes": [
+      "ricochet-i",
+      "fork",
+      "brutality-i"
+     ]
+    },
+    {
+     "ordem": 2,
+     "gema": "Viper Strike",
+     "set": "set2",
+     "suportes": [
+      "concentrated-area",
+      "brutality-ii",
+      "deadly-poison-i"
+     ]
+    },
+    {
+     "ordem": 3,
+     "gema": "Shroud",
+     "set": null,
+     "suportes": [
+      "conceal",
+      "second-wind-i"
+     ]
+    },
+    {
+     "ordem": 4,
+     "gema": "Jagged Edge",
+     "set": null,
+     "suportes": [
+      "prolonged-duration-i"
+     ]
+    },
+    {
+     "ordem": 5,
+     "gema": "Dagger Stab",
+     "set": "set2",
+     "suportes": [
+      "concentrated-area",
+      "brutality-ii",
+      "rage-i"
+     ]
+    },
+    {
+     "ordem": 6,
+     "gema": "Blade of Night",
+     "set": null,
+     "suportes": []
+    }
+   ],
+   "equipamento": {
+    "amulet": {
+     "nome": "Amber Amulet",
+     "base": "amulet",
+     "unico": false,
+     "mods": []
+    },
+    "belt": {
+     "nome": "Rawhide Belt",
+     "base": "belt",
+     "unico": false,
+     "mods": []
+    },
+    "body": {
+     "nome": "Rusted Cuirass",
+     "base": "body-armour",
+     "unico": false,
+     "mods": [
+      "+16 to Armour",
+      "15% increased Armour"
+     ]
+    },
+    "boots": {
+     "nome": "Rough Greaves",
+     "base": "boots",
+     "unico": false,
+     "mods": [
+      "10% increased Movement Speed"
+     ]
+    },
+    "flask1": {
+     "nome": "Lesser Life Flask",
+     "base": "lifeflask",
+     "unico": false,
+     "mods": []
+    },
+    "flask2": {
+     "nome": "Lesser Mana Flask",
+     "base": "manaflask",
+     "unico": false,
+     "mods": []
+    },
+    "charm1": {
+     "nome": "Sapphire Charm",
+     "base": "utilityflask",
+     "unico": false,
+     "mods": []
+    },
+    "charm2": {
+     "nome": "Topaz Charm",
+     "base": "utilityflask",
+     "unico": false,
+     "mods": []
+    },
+    "charm3": {
+     "nome": "Ruby Charm",
+     "base": "utilityflask",
+     "unico": false,
+     "mods": []
+    },
+    "gloves": {
+     "nome": "Stocky Mitts",
+     "base": "gloves",
+     "unico": false,
+     "mods": [
+      "Adds 1 to 3 Physical Damage to Attacks",
+      "+1 to Level of all Melee Skills",
+      "Leech 5% of Physical Attack Damage as Life"
+     ]
+    },
+    "helmet": {
+     "nome": "Rusted Greathelm",
+     "base": "helmet",
+     "unico": false,
+     "mods": []
+    },
+    "leftRing": {
+     "nome": "Iron Ring",
+     "base": "ring",
+     "unico": false,
+     "mods": [
+      "Leeches 0.5% of Physical Damage as Life",
+      "Adds 1 to 3 Physical Damage to Attacks"
+     ]
+    },
+    "mainHand": {
+     "set1": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": [
+       "40% increased Physical Damage",
+       "Adds 1 to 4 Physical Damage",
+       "+1 to Level of all Melee Skills"
+      ]
+     },
+     "set2": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": []
+     }
+    },
+    "offHand": {
+     "set1": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": []
+     },
+     "set2": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": []
+     }
+    },
+    "rightRing": {
+     "nome": "Iron Ring",
+     "base": "ring",
+     "unico": false,
+     "mods": []
+    }
+   },
+   "prioridade_equipamento": [
+    {
+     "ordem": 1,
+     "espaco": "leftRing",
+     "espaco_pt": "Anel esquerdo",
+     "set": null,
+     "item": "Iron Ring"
+    },
+    {
+     "ordem": 2,
+     "espaco": "amulet",
+     "espaco_pt": "Amuleto",
+     "set": null,
+     "item": "Amber Amulet"
+    },
+    {
+     "ordem": 3,
+     "espaco": "mainHand",
+     "espaco_pt": "Arma",
+     "set": 1,
+     "item": "Glass Shank"
+    },
+    {
+     "ordem": 4,
+     "espaco": "offHand",
+     "espaco_pt": "Mão secundária",
+     "set": 1,
+     "item": "Glass Shank"
+    },
+    {
+     "ordem": 5,
+     "espaco": "helmet",
+     "espaco_pt": "Capacete",
+     "set": null,
+     "item": "Rusted Greathelm"
+    },
+    {
+     "ordem": 6,
+     "espaco": "body",
+     "espaco_pt": "Peito",
+     "set": null,
+     "item": "Rusted Cuirass"
+    },
+    {
+     "ordem": 7,
+     "espaco": "boots",
+     "espaco_pt": "Botas",
+     "set": null,
+     "item": "Rough Greaves"
+    },
+    {
+     "ordem": 8,
+     "espaco": "gloves",
+     "espaco_pt": "Luvas",
+     "set": null,
+     "item": "Stocky Mitts"
+    },
+    {
+     "ordem": 9,
+     "espaco": "belt",
+     "espaco_pt": "Cinto",
+     "set": null,
+     "item": "Rawhide Belt"
+    },
+    {
+     "ordem": 10,
+     "espaco": "mainHand",
+     "espaco_pt": "Arma",
+     "set": 2,
+     "item": "Glass Shank"
+    },
+    {
+     "ordem": 11,
+     "espaco": "offHand",
+     "espaco_pt": "Mão secundária",
+     "set": 2,
+     "item": "Glass Shank"
+    }
+   ],
+   "notaveis_arvore_em_ordem": [
+    "Nimble Hands",
+    "Weak Points",
+    "Concussive Attack",
+    "Stylebender",
+    "Lasting Anguish",
+    "From the Shadows",
+    "Necrosectomy",
+    "Shuriken",
+    "Honed Blade",
+    "Low Tolerance",
+    "Dizzying Sweep",
+    "Blinding Strike",
+    "Eye for Trouble",
+    "Torturer's Thrill",
+    "Vivisection"
+   ],
+   "ascendencia_em_ordem": [
+    "Maligaro's Workshop",
+    "The Grand Heist"
+   ],
+   "passivas_ids_jogo": [
+    "attack_speed25",
+    "attack_speed27",
+    "attack_damage1",
+    "attack_damage3",
+    "shadow_monk_notable1",
+    "lightning42",
+    "lightning41",
+    "lightning43",
+    "intelligence10",
+    "dexterity6",
+    "attributes28",
+    "intelligence7",
+    "attack41__",
+    "attack42",
+    "attack43",
+    "attack45",
+    "dexterity5",
+    "dexterity10",
+    "dexterity11",
+    "attributes41",
+    "intelligence25",
+    "chaos8",
+    "chaos6",
+    "chaos35",
+    "shadow_impale15",
+    "shadow_impale12",
+    "shadow_impale7",
+    "dexterity39",
+    "dexterity40",
+    "dexterity42",
+    "dexterity41",
+    "attributes26",
+    "attack18",
+    "attack8",
+    "mana_leech19",
+    "mana_leech2",
+    "accuracy30",
+    "shadow_stealth7",
+    "shadow_stealth9",
+    "shadow_stealth1",
+    "dexterity9",
+    "dexterity7",
+    "intelligence67",
+    "attributes12",
+    "shadow_impale11",
+    "shadow_impale14",
+    "shadow_impale20",
+    "shadow_impale21",
+    "shadow_impale22",
+    "shadow_impale5__",
+    "shadow_impale8",
+    "shadow_impale6",
+    "shadow_impale10",
+    "attack13_",
+    "attack14",
+    "attack16",
+    "criticals43_",
+    "shadow_impale16",
+    "shadow_impale17_",
+    "shadow_impale2",
+    "criticals42",
+    "shadow_impale9",
+    "shadow_impale1",
+    "energy_shield_recovery5",
+    "energy_shield_recovery12",
+    "poison33",
+    "poison32",
+    "poison29",
+    "area_attacks44",
+    "area_attacks47",
+    "area_attacks48",
+    "area_attacks58",
+    "AscendancyShadow2Small1",
+    "AscendancyShadow2Notable1_",
+    "AscendancyShadow2Small4",
+    "AscendancyShadow2Notable4",
+    "intelligence10",
+    "dexterity6",
+    "attributes28",
+    "intelligence7",
+    "intelligence25",
+    "dexterity9",
+    "dexterity7",
+    "attributes12",
+    "intelligence67",
+    "dexterity46",
+    "dexterity47",
+    "attributes11",
+    "dexterity48",
+    "dexterity50"
+   ],
+   "arquivo_build": "🔰 Leveling: Acts 2-3 - Screamheart's"
+  },
+  {
+   "id": "atos-3-4",
+   "nome": {
+    "pt": "Nivelamento: Atos 3-4",
+    "en": "Leveling: Acts 3-4"
+   },
+   "atributos_suporte": {
+    "dex": 30,
+    "str": 30,
+    "int": 30
+   },
+   "gemas": [
+    {
+     "ordem": 1,
+     "gema": "Whirling Blades",
+     "set": "set1",
+     "suportes": [
+      "ricochet-ii",
+      "fork",
+      "brutality-ii"
+     ]
+    },
+    {
+     "ordem": 2,
+     "gema": "Blade Vortex",
+     "set": "set2",
+     "suportes": [
+      "brutality-ii",
+      "burgeon-i",
+      "durability-i"
+     ]
+    },
+    {
+     "ordem": 3,
+     "gema": "Viper Strike",
+     "set": "set2",
+     "suportes": [
+      "concentrated-area",
+      "brutality-ii",
+      "deadly-poison-i"
+     ]
+    },
+    {
+     "ordem": 4,
+     "gema": "Shroud",
+     "set": null,
+     "suportes": [
+      "conceal",
+      "second-wind-i",
+      "beguiling-shades"
+     ]
+    },
+    {
+     "ordem": 5,
+     "gema": "Jagged Edge",
+     "set": null,
+     "suportes": [
+      "prolonged-duration-i"
+     ]
+    },
+    {
+     "ordem": 6,
+     "gema": "Dagger Stab",
+     "set": "set2",
+     "suportes": [
+      "concentrated-area",
+      "brutality-ii",
+      "rage-i"
+     ]
+    },
+    {
+     "ordem": 7,
+     "gema": "Blade of Night",
+     "set": null,
+     "suportes": []
+    },
+    {
+     "ordem": 8,
+     "gema": "Herald of Ash",
+     "set": null,
+     "suportes": [
+      "magnified-area-ii",
+      "elemental-focus"
+     ]
+    }
+   ],
+   "equipamento": {
+    "amulet": {
+     "nome": "Amber Amulet",
+     "base": "amulet",
+     "unico": false,
+     "mods": []
+    },
+    "belt": {
+     "nome": "Rawhide Belt",
+     "base": "belt",
+     "unico": false,
+     "mods": []
+    },
+    "body": {
+     "nome": "Rusted Cuirass",
+     "base": "body-armour",
+     "unico": false,
+     "mods": [
+      "+16 to Armour",
+      "15% increased Armour"
+     ]
+    },
+    "boots": {
+     "nome": "Rough Greaves",
+     "base": "boots",
+     "unico": false,
+     "mods": [
+      "10% increased Movement Speed"
+     ]
+    },
+    "flask1": {
+     "nome": "Lesser Life Flask",
+     "base": "lifeflask",
+     "unico": false,
+     "mods": []
+    },
+    "flask2": {
+     "nome": "Lesser Mana Flask",
+     "base": "manaflask",
+     "unico": false,
+     "mods": []
+    },
+    "charm1": {
+     "nome": "Sapphire Charm",
+     "base": "utilityflask",
+     "unico": false,
+     "mods": []
+    },
+    "charm2": {
+     "nome": "Topaz Charm",
+     "base": "utilityflask",
+     "unico": false,
+     "mods": []
+    },
+    "charm3": {
+     "nome": "Ruby Charm",
+     "base": "utilityflask",
+     "unico": false,
+     "mods": []
+    },
+    "gloves": {
+     "nome": "Stocky Mitts",
+     "base": "gloves",
+     "unico": false,
+     "mods": [
+      "Adds 1 to 3 Physical Damage to Attacks",
+      "+1 to Level of all Melee Skills",
+      "Leech 5% of Physical Attack Damage as Life"
+     ]
+    },
+    "helmet": {
+     "nome": "Rusted Greathelm",
+     "base": "helmet",
+     "unico": false,
+     "mods": []
+    },
+    "leftRing": {
+     "nome": "Iron Ring",
+     "base": "ring",
+     "unico": false,
+     "mods": [
+      "Leeches 0.5% of Physical Damage as Life",
+      "Adds 1 to 3 Physical Damage to Attacks"
+     ]
+    },
+    "mainHand": {
+     "set1": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": [
+       "40% increased Physical Damage",
+       "Adds 1 to 4 Physical Damage",
+       "+1 to Level of all Melee Skills"
+      ]
+     },
+     "set2": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": []
+     }
+    },
+    "offHand": {
+     "set1": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": []
+     },
+     "set2": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": []
+     }
+    },
+    "rightRing": {
+     "nome": "Iron Ring",
+     "base": "ring",
+     "unico": false,
+     "mods": []
+    }
+   },
+   "prioridade_equipamento": [
+    {
+     "ordem": 1,
+     "espaco": "leftRing",
+     "espaco_pt": "Anel esquerdo",
+     "set": null,
+     "item": "Iron Ring"
+    },
+    {
+     "ordem": 2,
+     "espaco": "amulet",
+     "espaco_pt": "Amuleto",
+     "set": null,
+     "item": "Amber Amulet"
+    },
+    {
+     "ordem": 3,
+     "espaco": "mainHand",
+     "espaco_pt": "Arma",
+     "set": 1,
+     "item": "Glass Shank"
+    },
+    {
+     "ordem": 4,
+     "espaco": "offHand",
+     "espaco_pt": "Mão secundária",
+     "set": 1,
+     "item": "Glass Shank"
+    },
+    {
+     "ordem": 5,
+     "espaco": "helmet",
+     "espaco_pt": "Capacete",
+     "set": null,
+     "item": "Rusted Greathelm"
+    },
+    {
+     "ordem": 6,
+     "espaco": "body",
+     "espaco_pt": "Peito",
+     "set": null,
+     "item": "Rusted Cuirass"
+    },
+    {
+     "ordem": 7,
+     "espaco": "boots",
+     "espaco_pt": "Botas",
+     "set": null,
+     "item": "Rough Greaves"
+    },
+    {
+     "ordem": 8,
+     "espaco": "gloves",
+     "espaco_pt": "Luvas",
+     "set": null,
+     "item": "Stocky Mitts"
+    },
+    {
+     "ordem": 9,
+     "espaco": "belt",
+     "espaco_pt": "Cinto",
+     "set": null,
+     "item": "Rawhide Belt"
+    },
+    {
+     "ordem": 10,
+     "espaco": "mainHand",
+     "espaco_pt": "Arma",
+     "set": 2,
+     "item": "Glass Shank"
+    },
+    {
+     "ordem": 11,
+     "espaco": "offHand",
+     "espaco_pt": "Mão secundária",
+     "set": 2,
+     "item": "Glass Shank"
+    }
+   ],
+   "notaveis_arvore_em_ordem": [
+    "Nimble Hands",
+    "Weak Points",
+    "Concussive Attack",
+    "Stylebender",
+    "Lasting Anguish",
+    "From the Shadows",
+    "Necrosectomy",
+    "Shuriken",
+    "Honed Blade",
+    "Low Tolerance",
+    "Dizzying Sweep",
+    "Blinding Strike",
+    "Eye for Trouble",
+    "Torturer's Thrill",
+    "Vivisection",
+    "Perandus Heirloom",
+    "Sharpened Storm",
+    "Blighted Blade",
+    "Material Solidification",
+    "Staggering Palm",
+    "Killer Instinct",
+    "Leeching Toxins",
+    "Kite Runner"
+   ],
+   "ascendencia_em_ordem": [
+    "Maligaro's Workshop",
+    "The Grand Heist",
+    "Cadigan's Forge"
+   ],
+   "passivas_ids_jogo": [
+    "attack_speed25",
+    "attack_speed27",
+    "attack_damage1",
+    "attack_damage3",
+    "shadow_monk_notable1",
+    "lightning42",
+    "lightning41",
+    "lightning43",
+    "intelligence10",
+    "dexterity6",
+    "attributes28",
+    "intelligence7",
+    "attack41__",
+    "attack42",
+    "attack43",
+    "attack45",
+    "dexterity5",
+    "dexterity10",
+    "dexterity11",
+    "attributes41",
+    "intelligence25",
+    "chaos8",
+    "chaos6",
+    "chaos35",
+    "shadow_impale15",
+    "shadow_impale12",
+    "shadow_impale7",
+    "dexterity39",
+    "dexterity40",
+    "dexterity42",
+    "dexterity41",
+    "attributes26",
+    "attack18",
+    "attack8",
+    "mana_leech19",
+    "mana_leech2",
+    "accuracy30",
+    "shadow_stealth7",
+    "shadow_stealth9",
+    "shadow_stealth1",
+    "dexterity9",
+    "dexterity7",
+    "intelligence67",
+    "attributes12",
+    "shadow_impale11",
+    "shadow_impale14",
+    "shadow_impale20",
+    "shadow_impale21",
+    "shadow_impale22",
+    "shadow_impale5__",
+    "dexterity46",
+    "dagger4",
+    "dagger11",
+    "dagger10_",
+    "dagger9",
+    "dagger13",
+    "dagger15",
+    "dagger14",
+    "dagger18",
+    "dagger17",
+    "physical47",
+    "physical46",
+    "physical43",
+    "physical49",
+    "physical40",
+    "dexterity44",
+    "dexterity43",
+    "attributes75",
+    "physical5",
+    "physical1",
+    "physical2",
+    "physical32__",
+    "attack22",
+    "attack24",
+    "attack27",
+    "jewel_slot1997",
+    "shadow_impale8",
+    "shadow_impale6",
+    "shadow_impale10",
+    "attack13_",
+    "attack14",
+    "attack16",
+    "criticals43_",
+    "shadow_impale16",
+    "shadow_impale17_",
+    "shadow_impale2",
+    "criticals42",
+    "projectiles13",
+    "projectiles12",
+    "projectiles10",
+    "ranged30_",
+    "shadow_impale9",
+    "shadow_impale1",
+    "energy_shield_recovery5",
+    "energy_shield_recovery12",
+    "poison33",
+    "poison32",
+    "poison29",
+    "area_attacks44",
+    "area_attacks47",
+    "area_attacks48",
+    "area_attacks58",
+    "poison24_",
+    "poison23",
+    "poison25",
+    "poison27",
+    "AscendancyShadow2Small1",
+    "AscendancyShadow2Notable1_",
+    "AscendancyShadow2Small4",
+    "AscendancyShadow2Notable4",
+    "AscendancyShadow2Small9",
+    "AscendancyShadow2Notable3",
+    "intelligence10",
+    "dexterity6",
+    "attributes28",
+    "intelligence7",
+    "intelligence25",
+    "dexterity9",
+    "dexterity7",
+    "attributes12",
+    "intelligence67",
+    "dexterity46",
+    "dexterity47",
+    "attributes11",
+    "dexterity48",
+    "dexterity50"
+   ],
+   "arquivo_build": "🔰 Leveling: Acts 3-4 - Screamheart's"
+  },
+  {
+   "id": "atos-4-5",
+   "nome": {
+    "pt": "Nivelamento: Atos 4-5+",
+    "en": "Leveling: Acts 4-5+"
+   },
+   "atributos_suporte": {
+    "dex": 40,
+    "str": 35,
+    "int": 20
+   },
+   "gemas": [
+    {
+     "ordem": 1,
+     "gema": "Whirling Blades",
+     "set": "set1",
+     "suportes": [
+      "ricochet-ii",
+      "brutality-ii",
+      "fork",
+      "rapid-attacks-ii"
+     ]
+    },
+    {
+     "ordem": 2,
+     "gema": "Blade Vortex",
+     "set": "set2",
+     "suportes": [
+      "brutality-ii",
+      "burgeon-i",
+      "durability-ii",
+      "rapid-attacks-ii"
+     ]
+    },
+    {
+     "ordem": 3,
+     "gema": "Viper Strike",
+     "set": "set2",
+     "suportes": [
+      "concentrated-area",
+      "brutality-ii",
+      "deadly-poison-ii",
+      "heavy-swing"
+     ]
+    },
+    {
+     "ordem": 4,
+     "gema": "Shroud",
+     "set": null,
+     "suportes": [
+      "conceal",
+      "second-wind-i",
+      "beguiling-shades"
+     ]
+    },
+    {
+     "ordem": 5,
+     "gema": "Jagged Edge",
+     "set": null,
+     "suportes": [
+      "prolonged-duration-i"
+     ]
+    },
+    {
+     "ordem": 6,
+     "gema": "Dagger Stab",
+     "set": "set2",
+     "suportes": [
+      "concentrated-area",
+      "brutality-ii",
+      "rage-i"
+     ]
+    },
+    {
+     "ordem": 7,
+     "gema": "Blade of Night",
+     "set": null,
+     "suportes": []
+    }
+   ],
+   "equipamento": {
+    "amulet": {
+     "nome": "Gold Amulet",
+     "base": "amulet",
+     "unico": false,
+     "mods": [
+      "+3% to all Elemental Resistances",
+      "+10 to maximum Life",
+      "+30 to Spirit",
+      "+2 to Level of all Projectile Skills"
+     ]
+    },
+    "belt": {
+     "nome": "Rawhide Belt",
+     "base": "belt",
+     "unico": false,
+     "mods": [
+      "+3% to all Elemental Resistances",
+      "+10 to maximum Life"
+     ]
+    },
+    "body": {
+     "nome": "Scalper's Jacket",
+     "base": "body-armour",
+     "unico": false,
+     "mods": [
+      "+3% to all Elemental Resistances",
+      "+17 to maximum Life",
+      "21% increased Evasion and Energy Shield"
+     ]
+    },
+    "boots": {
+     "nome": "Rough Greaves",
+     "base": "boots",
+     "unico": false,
+     "mods": [
+      "+10 to maximum Life",
+      "10% increased Movement Speed"
+     ]
+    },
+    "flask1": {
+     "nome": "Lesser Life Flask",
+     "base": "lifeflask",
+     "unico": false,
+     "mods": []
+    },
+    "flask2": {
+     "nome": "Lesser Mana Flask",
+     "base": "manaflask",
+     "unico": false,
+     "mods": []
+    },
+    "charm1": {
+     "nome": "Stone Charm",
+     "base": "utilityflask",
+     "unico": false,
+     "mods": []
+    },
+    "charm2": {
+     "nome": "Thawing Charm",
+     "base": "utilityflask",
+     "unico": false,
+     "mods": []
+    },
+    "charm3": {
+     "nome": "Silver Charm",
+     "base": "utilityflask",
+     "unico": false,
+     "mods": []
+    },
+    "gloves": {
+     "nome": "Stocky Mitts",
+     "base": "gloves",
+     "unico": false,
+     "mods": [
+      "Adds 1 to 3 Physical Damage to Attacks",
+      "5% increased Attack Speed",
+      "30% increased amount of Mana Leeched"
+     ]
+    },
+    "helmet": {
+     "nome": "Beaded Circlet",
+     "base": "helmet",
+     "unico": false,
+     "mods": [
+      "+3% to all Elemental Resistances",
+      "+10 to maximum Life",
+      "+10 to maximum Energy Shield",
+      "15% increased Energy Shield"
+     ]
+    },
+    "leftRing": {
+     "nome": "Prismatic Ring",
+     "base": "ring",
+     "unico": false,
+     "mods": [
+      "Leeches 0.5% of Physical Damage as Life",
+      "Adds 1 to 3 Physical Damage to Attacks"
+     ]
+    },
+    "mainHand": {
+     "set1": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": [
+       "40% increased Physical Damage",
+       "Adds 1 to 4 Physical Damage",
+       "+1 to Level of all Melee Skills"
+      ]
+     },
+     "set2": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": []
+     }
+    },
+    "offHand": {
+     "set1": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": []
+     },
+     "set2": {
+      "nome": "Glass Shank",
+      "base": "dagger",
+      "unico": false,
+      "mods": []
+     }
+    },
+    "rightRing": {
+     "nome": "Amethyst Ring",
+     "base": "ring",
+     "unico": false,
+     "mods": []
+    }
+   },
+   "prioridade_equipamento": [
+    {
+     "ordem": 1,
+     "espaco": "mainHand",
+     "espaco_pt": "Arma",
+     "set": 1,
+     "item": "Glass Shank"
+    },
+    {
+     "ordem": 2,
+     "espaco": "offHand",
+     "espaco_pt": "Mão secundária",
+     "set": 1,
+     "item": "Glass Shank"
+    },
+    {
+     "ordem": 3,
+     "espaco": "mainHand",
+     "espaco_pt": "Arma",
+     "set": 2,
+     "item": "Glass Shank"
+    },
+    {
+     "ordem": 4,
+     "espaco": "offHand",
+     "espaco_pt": "Mão secundária",
+     "set": 2,
+     "item": "Glass Shank"
+    },
+    {
+     "ordem": 5,
+     "espaco": "leftRing",
+     "espaco_pt": "Anel esquerdo",
+     "set": null,
+     "item": "Prismatic Ring"
+    },
+    {
+     "ordem": 6,
+     "espaco": "rightRing",
+     "espaco_pt": "Anel direito",
+     "set": null,
+     "item": "Amethyst Ring"
+    },
+    {
+     "ordem": 7,
+     "espaco": "boots",
+     "espaco_pt": "Botas",
+     "set": null,
+     "item": "Rough Greaves"
+    },
+    {
+     "ordem": 8,
+     "espaco": "belt",
+     "espaco_pt": "Cinto",
+     "set": null,
+     "item": "Rawhide Belt"
+    },
+    {
+     "ordem": 9,
+     "espaco": "amulet",
+     "espaco_pt": "Amuleto",
+     "set": null,
+     "item": "Gold Amulet"
+    },
+    {
+     "ordem": 10,
+     "espaco": "helmet",
+     "espaco_pt": "Capacete",
+     "set": null,
+     "item": "Beaded Circlet"
+    },
+    {
+     "ordem": 11,
+     "espaco": "body",
+     "espaco_pt": "Peito",
+     "set": null,
+     "item": "Scalper's Jacket"
+    },
+    {
+     "ordem": 12,
+     "espaco": "gloves",
+     "espaco_pt": "Luvas",
+     "set": null,
+     "item": "Stocky Mitts"
+    }
+   ],
+   "notaveis_arvore_em_ordem": [
+    "Nimble Hands",
+    "Weak Points",
+    "Concussive Attack",
+    "Stylebender",
+    "Lasting Anguish",
+    "From the Shadows",
+    "Necrosectomy",
+    "Shuriken",
+    "Honed Blade",
+    "Low Tolerance",
+    "Dizzying Sweep",
+    "Blinding Strike",
+    "Eye for Trouble",
+    "Torturer's Thrill",
+    "Vivisection",
+    "Perandus Heirloom",
+    "Sharpened Storm",
+    "Blighted Blade",
+    "Material Solidification",
+    "Staggering Palm",
+    "Killer Instinct",
+    "Leeching Toxins",
+    "Kite Runner",
+    "Subterfuge Mask",
+    "Spectral Ward",
+    "Shimmering",
+    "Mindful Awareness"
+   ],
+   "ascendencia_em_ordem": [
+    "Maligaro's Workshop",
+    "The Grand Heist",
+    "Cadigan's Forge"
+   ],
+   "passivas_ids_jogo": [
+    "attack_speed25",
+    "attack_speed27",
+    "attack_damage1",
+    "attack_damage3",
+    "shadow_monk_notable1",
+    "lightning42",
+    "lightning41",
+    "lightning43",
+    "intelligence10",
+    "dexterity6",
+    "attributes28",
+    "intelligence7",
+    "attack41__",
+    "attack42",
+    "attack43",
+    "attack45",
+    "dexterity5",
+    "dexterity10",
+    "dexterity11",
+    "attributes41",
+    "intelligence25",
+    "chaos8",
+    "chaos6",
+    "chaos35",
+    "shadow_impale15",
+    "shadow_impale12",
+    "shadow_impale7",
+    "dexterity39",
+    "dexterity40",
+    "dexterity42",
+    "dexterity41",
+    "attributes26",
+    "attack18",
+    "attack8",
+    "mana_leech19",
+    "mana_leech2",
+    "accuracy30",
+    "shadow_stealth7",
+    "shadow_stealth9",
+    "shadow_stealth1",
+    "dexterity9",
+    "dexterity7",
+    "intelligence67",
+    "attributes12",
+    "shadow_impale11",
+    "shadow_impale14",
+    "shadow_impale20",
+    "shadow_impale21",
+    "shadow_impale22",
+    "shadow_impale5__",
+    "dexterity46",
+    "dagger4",
+    "dagger11",
+    "dagger10_",
+    "dagger9",
+    "dagger13",
+    "dagger15",
+    "dagger14",
+    "dagger18",
+    "dagger17",
+    "physical47",
+    "physical46",
+    "physical43",
+    "physical49",
+    "physical40",
+    "dexterity44",
+    "dexterity43",
+    "attributes75",
+    "physical5",
+    "physical1",
+    "physical2",
+    "physical32__",
+    "attack22",
+    "attack24",
+    "attack27",
+    "jewel_slot1997",
+    "evasion_and_energy_shield24",
+    "evasion_and_energy_shield23",
+    "evasion_and_energy_shield25",
+    "evasion_and_energy_shield5",
+    "evasion_and_energy_shield8",
+    "evasion_and_energy_shield22",
+    "evasion_and_energy_shield11",
+    "evasion_and_energy_shield16",
+    "evasion_and_energy_shield15",
+    "evasion_and_energy_shield26",
+    "evasion_and_energy_shield35_",
+    "shadow_impale8",
+    "shadow_impale6",
+    "shadow_impale10",
+    "attack13_",
+    "attack14",
+    "attack16",
+    "criticals43_",
+    "shadow_impale16",
+    "shadow_impale17_",
+    "shadow_impale2",
+    "criticals42",
+    "projectiles13",
+    "projectiles12",
+    "projectiles10",
+    "ranged30_",
+    "shadow_impale9",
+    "shadow_impale1",
+    "energy_shield_recovery5",
+    "energy_shield_recovery12",
+    "poison33",
+    "poison32",
+    "poison29",
+    "area_attacks44",
+    "area_attacks47",
+    "area_attacks48",
+    "area_attacks58",
+    "poison24_",
+    "poison23",
+    "poison25",
+    "poison27",
+    "AscendancyShadow2Small1",
+    "AscendancyShadow2Notable1_",
+    "AscendancyShadow2Small4",
+    "AscendancyShadow2Notable4",
+    "AscendancyShadow2Small9",
+    "AscendancyShadow2Notable3",
+    "intelligence10",
+    "dexterity6",
+    "attributes28",
+    "intelligence7",
+    "intelligence25",
+    "dexterity9",
+    "dexterity7",
+    "attributes12",
+    "intelligence67",
+    "dexterity46",
+    "dexterity47",
+    "attributes11",
+    "dexterity48",
+    "dexterity50"
+   ],
+   "arquivo_build": "🔰 Leveling: Acts 4-5+ - Screamheart's"
+  }
+ ]
+}
