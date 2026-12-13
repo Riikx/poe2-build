@@ -1,0 +1,207 @@
+# PoE2 Build — consulta leve de builds de Path of Exile 2
+
+App de desktop para Windows (Tauri + WebView2) para consultar a build enquanto você joga.
+Funciona 100% offline, sem animações e sem buscar nada na internet enquanto roda.
+
+O que mudou em cada versão: [CHANGELOG.md](CHANGELOG.md). Instaladores: aba **Releases** do GitHub.
+
+## Instalar
+
+1. Rode `instalador\PoE2 Build_1.3.0_x64-setup.exe` (instala só para o seu usuário, sem pedir administrador).
+   Se preferir, use o `instalador\PoE2 Build_1.3.0_x64_pt-BR.msi`.
+2. Abra o **PoE2 Build** pelo menu Iniciar.
+3. Clique em **⚙** e escolha o `Client.txt` do jogo. O app sugere o caminho se encontrar
+   (ex.: `D:\SteamLibrary\steamapps\common\Path of Exile 2\logs\Client.txt`).
+4. No jogo, use o modo de vídeo **Tela cheia em janela** (*Windowed Fullscreen*) para o overlay aparecer por cima.
+
+### Atalhos globais
+
+| Atalho | Ação |
+|---|---|
+| `Ctrl+Shift+B` | mostra/esconde o app (o overlay aparece sem tirar o foco do jogo) |
+| `Ctrl+Shift+O` | alterna entre overlay e janela completa |
+| `Ctrl+Shift+E` | marca o último item copiado (Ctrl+C) como **equipado** |
+| `Ctrl+Shift+F` | fixa a seta do item na tela (não some sozinha) |
+| `Ctrl+Shift+X` | fecha a seta |
+| `Ctrl+Shift+S` | lê as missões da tela **uma vez** (print só da janela do jogo + OCR do Windows) |
+| `Ctrl+F` | busca (na janela completa) |
+
+Para trocar, edite as chaves `atalho_*` em `%APPDATA%\com.poe2build.app\config.json` com o app fechado.
+
+## O que o app acompanha pelo Client.txt
+
+- **Área atual** (o jogo em português grava `[SCENE] Set Source [Nome da área]`; o app entende nomes em PT e EN
+  e também os códigos `G1_4`, `G2_1`…).
+- **Nível**: "chegou ao nível X" / "is now level X". Quando sobe, avisa no overlay se alguma gema ou suporte
+  da build ficou disponível nesse nível (tabela `gemas.niveis` da build).
+- **Mortes**: contador da sessão e área de cada morte (mensagens do chat são ignoradas).
+- **Sessão**: tempo por ato e por área (aba Agora → Sessão; botão Zerar).
+- **Agora**: "Você está no nível X em <área>, próximo objetivo: …".
+
+### Códigos de área aprendidos
+
+Cada área do log vem com um código (`G1_14`, `G4_1`…). Quando aparece um código que a build não tem, o app
+procura o nome da área (como está no log, em português) na rota da build e, se achar, guarda o par em
+`aprendidos.json`; daí em diante usa esse código (ele vale mais que o prefixo `G4_` para achar o ato).
+Não há leitura extra: é o mesmo acompanhamento do Client.txt. Esconderijos e mapas são ignorados.
+
+Em **⚙ → Códigos de área**:
+- confirmações: os códigos marcados como suposição na build (`codigos_supostos`, ex.: G1_15) e se cada prefixo
+  `G1_`…`G6_` é mesmo do ato certo (✓ confirmado, … ainda não visto, ⚠ diferente);
+- **Desconhecidos**: nomes que não bateram com nada; escolha a área e clique em **Associar** (ou **Ignorar**);
+- **Exportar códigos aprendidos**: copia o `"codigos"` completo de cada ato para você colar no JSON da build.
+
+### Personagem acompanhado
+
+O Client.txt é um só para todos os personagens. Em **⚙ → Personagem acompanhado** aparecem os nomes achados
+no log, com classe e último nível. No **Automático** (padrão), o app segue o último personagem da classe da build
+(`classes_log`, ex.: Shadow/Sombra) que subiu de nível; você pode fixar outro. Nível e mortes de outros
+personagens nunca entram. Se o nível estiver mais de 15 acima ou abaixo do nível da área, aparece
+"⚠ nível parece errado, confira o personagem em ⚙".
+
+### O arquivo certo
+
+Em **⚙ → Detecção de área** aparecem o caminho, a data da última modificação e a última linha lida. O app lê
+o arquivo mesmo aberto pelo jogo e o reabre se ele for zerado ou trocado. Se o PoE 2 estiver aberto e o arquivo
+não mudar por mais de 2 minutos, avisa "este Client.txt não está sendo atualizado" e sugere outros Client.txt
+(Steam e versão independente) com a data de cada um.
+
+### Missões marcadas pelas falas de NPC
+
+As falas de NPC também vão para o Client.txt (`Leitis: <<set:…>>Nos ajude!`). Quando um NPC fala na área
+de um objetivo que cita o nome dele (ou na cidade do ato), o objetivo é marcado com **✓ automático**; o botão
+**desfazer** desmarca e impede que ele seja marcado de novo sozinho. Chat de jogadores é ignorado.
+Na build: `npcs` (nomes PT/EN e, se precisar, `atos`), `cidade` em cada ato e `"auto": false` num item
+que não deve ser marcado assim.
+
+## Itens: Ctrl+C no jogo
+
+Passe o mouse num item no PoE 2 e aperte **Ctrl+C**. Aparece uma seta perto do cursor (some em 4 s ou
+quando você mexe bastante o mouse; não pega cliques nem tira o foco do jogo):
+
+- **↑ verde**: mais de 10% melhor que o equipado no mesmo espaço;
+- **↓ vermelho**: mais de 10% pior;
+- **= cinza**: parecido;
+- **✕ laranja**: não serve (arma que não é adaga) ou falta nível/atributo, dizendo quanto falta.
+
+Embaixo vêm até 3 linhas do que muda (ex.: `+12 dano físico`, `−18% res. fogo (fica 57%)`).
+Anéis comparam com o pior dos dois. Para o app saber o que você usa, copie cada item equipado e aperte
+**Ctrl+Shift+E** (fica salvo em `equipados.json`). Lista, remoção e um campo para testar texto de item
+ficam na aba **Equipamento**.
+
+- O app só olha o clipboard quando a janela em foco é o PoE 2, uma vez por Ctrl+C seu (sem polling).
+- Pesos: seção `pesosItens` da build, editável na aba **Equipamento → Pesos dos itens**
+  (suas mudanças ficam no `config.json`; "Voltar aos da build" desfaz).
+  Resistências só contam até 75%; raridade vale menos depois do nível 40.
+- Em **⚙ → Itens**: limite do ↑/↓ (%), duração da seta, nível manual, seus atributos (For/Des/Int, para o
+  aviso de falta de atributo) e resistências vindas de outras fontes (árvore, amuleto…).
+
+## Leitura de tela (opcional)
+
+**Ctrl+Shift+S** (ou ⚙ → Ler agora) tira um print **só da janela do PoE 2** (faixa direita, onde fica a lista
+de missões), passa pelo OCR do próprio Windows (offline) e marca os objetivos que aparecem como
+concluídos. Nunca roda sozinho nem em loop. O resultado aparece na aba Agora, com **Desfazer**.
+O OCR usa os idiomas instalados no Windows (português já vem no Windows em PT-BR).
+
+## Modo jogo
+
+**⚙ → Modo jogo** pausa tudo, exceto o Client.txt e o Ctrl+C: desliga o servidor do celular e bloqueia
+a leitura de tela.
+
+## API oficial da GGG
+
+Não incluída: a GGG não está aceitando registro de novos aplicativos no momento
+(pathofexile.com/developer/docs), e sem isso não existe login OAuth. Os itens equipados são informados
+com Ctrl+C + Ctrl+Shift+E.
+
+### Onde ficam os dados
+
+`%APPDATA%\com.poe2build.app\`
+- `config.json`: caminho do Client.txt, opacidade, posição e tamanho das janelas, atalhos.
+- `progresso.json`: suas caixinhas marcadas (por build).
+- `equipados.json`: texto dos itens que você marcou como equipados.
+- `aprendidos.json`: códigos de área aprendidos do Client.txt e os desconhecidos.
+- `builds\`: suas builds (têm prioridade sobre as que vêm com o app).
+- `icons\`: ícones extras (têm prioridade sobre os que vêm com o app).
+
+## Adicionar uma build nova
+
+1. Copie `builds/shadow-adagas.json` com outro nome e troque o `"id"` (ex.: `"ranger-arco"`).
+2. Edite o conteúdo. Ponha o arquivo em `%APPDATA%\com.poe2build.app\builds\`
+   (botão **⚙ → Abrir pasta de builds**) e clique em **Recarregar**. Não precisa mexer no código.
+
+Formato resumido:
+
+```jsonc
+{
+  "id": "ranger-arco", "nome": "Ranger · Deadeye — Arco", "classe_ascendencia": "Deadeye",
+  "resumo": "Texto com **negrito** e [[Lightning Arrow]] (ícone + nome) ou [[Ruby Charm|Rubi]] (ícone + rótulo).",
+  "icones": { "Lightning Arrow": { "tipo": "gema" }, "Ruby Charm": { "tipo": "charm" } },
+  "atos": [
+    { "id": "ato1", "nome": "Ato 1",
+      "areas": ["Clearfell", "The Grelwood"],           // nomes como aparecem no Client.txt (PT ou EN)
+      "codigos": { "G1_4": "The Grelwood" },              // código da área no log -> nome acima
+      "codigos_supostos": ["G1_15"],                       // códigos ainda não confirmados (aparecem no ⚙)
+      "secoes": [
+        { "id": "rota", "titulo": "Rota", "tipo": "checklist",   // ou "lista" / "ordenada"
+          "itens": [ { "id": "beira", "texto": "Mate a Beira", "areas": ["Clearfell"] } ] }
+      ] }
+  ],
+  "gemas": { "habilidades": [ { "nome": "Lightning Arrow", "suportes": ["Brutality I"], "set": "Set 1" } ],
+             "espirito": [ { "nome": "Wind Dancer", "custo": 30, "texto": "evasão" } ],
+             "overlay": ["Lightning Arrow"],
+             // opcional: "descricao" (1 linha) e "funcao" (para que serve) em cada habilidade,
+             // e "suportes_info": { "Brutality I": { "descricao": "..." } } — aparecem na seta ▸ das Gemas atuais
+             "niveis": { "Lightning Arrow": 1, "Brutality I": 1 } },   // nível em que a gema libera
+  "ascendencia": { "ordem": [ { "pontos": "1–2", "nos": ["Nome do nó"], "texto": "...", "fixo": true } ], "alerta": "", "defesas": [] },
+  "arvore": { "pontos": "", "dicas": [], "notaveis": [] },
+  "equipamento": { "grupos": [ { "titulo": "Dano", "itens": [ { "texto": "...", "icones": ["Ring"] } ] } ] },
+  "rotacao": { "combos": [ { "titulo": "Chefes", "passos": ["Skill A", "Skill B"] } ], "mecanica": [] },
+  "novidades": { "secoes": [ { "titulo": "...", "itens": ["..."] } ] },
+  "pesosItens": { "niveis": { "muito_alto": 4, "alto": 3, "medio": 2, "baixo": 1 }, "armas_principais": ["adaga"],
+                  "stats": { "vel_mov": { "peso": "alto", "unidade": 10, "espacos": ["botas"] },
+                             "res_fogo": { "peso": "alto", "unidade": 10, "teto": 75 } } },
+  "classes_log": ["Ranger", "Caçadora"],      // nomes da classe no log (escolha automática do personagem)
+  "npcs": [ { "nomes": ["Una"] }, { "nomes": ["Asala"], "atos": [2] } ],   // falas que marcam objetivos
+  "metas_de_nivel": [ { "ato": 5, "chefe_final": "Lumerius", "nivel_sugerido": "59-61" } ],  // aviso ao subir de nível
+  "faltando": ["o que ainda falta preencher"]
+}
+```
+
+- `areas` num item faz ele ser destacado (📍) quando você entra nessa área; `areas` no ato faz o app trocar
+  sozinho para o ato certo. Se o nome não bater, o app ainda usa o código da área do log (`G2_…` = Ato 2).
+- `tipo` em `icones`: `gema`, `suporte`, `espirito` (64 px), `no`, `keystone`, `charm`, `frasco`, `item` (48 px).
+  Opcional: `"pagina"` (nome da página no poe2db), `"busca"` (nome exato do nó) ou `"url"` (link direto da imagem).
+- Ícone que não existir vira um quadrado com a inicial; nada quebra.
+
+## Atualizar ou baixar ícones
+
+Precisa de Python 3.9+ (o script instala o Pillow se faltar). Os ícones vêm do poe2db.tw e são baixados uma vez só.
+
+```bat
+scripts\baixar-imagens.bat --instalado   :: para o app já instalado (salva em %APPDATA%\...\icons)
+scripts\baixar-imagens.bat               :: para o código-fonte (assets\icons, entra no próximo instalador)
+scripts\baixar-imagens.bat --forcar      :: baixa de novo os que já existem
+```
+
+O script lê o dicionário `icones` de todas as builds e mostra no fim quais não achou.
+
+## Compilar do código
+
+Requisitos: Rust (rustup, toolchain MSVC), Visual Studio Build Tools (C++), Node.js e o WebView2 (já vem no Windows 10/11).
+
+```bat
+npm install
+npm run dev      :: abre em modo desenvolvimento
+npm run build    :: gera os instaladores em <target>\release\bundle\
+```
+
+A pasta de compilação fica fora do OneDrive (`src-tauri\.cargo\config.toml`).
+
+## Regras de uso
+
+O app só usa: o `Client.txt` (lido pelo fim, a cada 1,5 s), o clipboard (uma leitura por Ctrl+C seu, só com o
+PoE 2 em foco) e um print da janela do jogo quando você aperta Ctrl+Shift+S. Não lê memória do jogo, não injeta
+DLL, não captura rede e não envia teclas nem cliques para o jogo. Isso segue a política da GGG para ferramentas
+de terceiros ("ler a tela ou o clipboard só uma vez por tecla apertada manualmente"). O servidor para celular vem
+desligado e só funciona na rede local.

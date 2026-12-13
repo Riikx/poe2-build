@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build PoE 2 – Shadow Adagas</title>
+<meta name="claude:search" content="Guia de build leve de Path of Exile 2 para consultar enquanto joga: Shadow Infiltrator com adagas, veneno e Impale. Abas com a rota do Ato 1 e suas recompensas, as novidades da versão 1.0 e da liga, leveling, gemas, ascendência, equipamento e rotação, com caixinhas de progresso. Tema escuro, só texto, parecido com uma ficha de build.">
+<style>
+:root{color-scheme:dark;--bg:#111312;--p:#1a1d1b;--ink:#e8e6df;--mut:#9a9d96;--ac:#8fd14f;--rd:#e0523f;--ln:#2c302d}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f3ee;--p:#fff;--ink:#17190f;--mut:#5d6058;--ac:#3f7a12;--rd:#b8321f;--ln:#d9d8cf}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:auto;padding:14px 14px 40px}
+h1{font-size:26px;line-height:1.1;margin:4px 0}h2{font-size:17px;margin:18px 0 8px;color:var(--ac)}
+.mut{color:var(--mut);font-size:13px}b{color:var(--ac)}.rd{color:var(--rd)}
+a{color:var(--ac)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+nav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--ln);z-index:2}
+nav button{flex:none;font:inherit;font-weight:600;background:var(--p);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:9px 13px;min-height:42px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ac);color:#111;border-color:var(--ac)}
+nav button:focus-visible,label:focus-within{outline:2px solid var(--ac)}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:12px 14px;margin:8px 0}
+.gem{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gem strong{font-size:16px;margin-right:4px}
+.sup{font-size:13px;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:2px 7px}
+.set{font-size:12px;color:var(--mut);margin-left:auto}
+label{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--ln);cursor:pointer}
+label input{width:20px;height:20px;flex:none;accent-color:var(--ac);margin-top:1px}
+label:has(input:checked) span{color:var(--mut);text-decoration:line-through}
+ol,ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.flow span{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
+.flow i{color:var(--mut);font-style:normal}
+</style>
+<h1>Shadow · Infiltrator — Adagas</h1>
+<div class="mut">League starter 1.0 de Screamheart · resumo da Mobalytics (atualizado em 12/12/2026) · <a href="https://mobalytics.gg/poe-2/builds/screamhearts-shadow-daggers-build-guide?weaponSet=set2">guia original</a></div>
+<p>Envenena com <b>Viper Strike</b>, aplica <b>Impale</b> e arranca os Impales com <b>Blade Vortex</b> para causar explosões de dano Caos. No <b>nível 52</b>, Eclipse faz os ataques contarem como Emboscada.</p>
+
+<nav role="tablist">
+<button data-t="a1" aria-selected="true">Ato 1</button>
+<button data-t="nv">Novo na 1.0</button>
+<button data-t="lv">Leveling</button>
+<button data-t="gm">Gemas</button>
+<button data-t="as">Ascendência</button>
+<button data-t="eq">Equipamento</button>
+<button data-t="ro">Rotação</button>
+</nav>
+
+<section class="tab on" id="a1">
+<h2>Agora (nível 14, Muralhas da Mansão)</h2>
+<div class="card" id="now"></div>
+<h2>Recompensas permanentes do Ato 1</h2>
+<div class="card" id="perm"></div>
+<h2>Rota completa do Ato 1 (1.0)</h2>
+<div class="card" id="route"></div>
+<h2>Conde Geonor</h2>
+<div class="card"><ul>
+<li><b>Avalanche:</b> ele levanta duas paredes de gelo em cone e depois as quebra com um golpe. Role atravessando as paredes.</li>
+<li><b>Névoa:</b> ele some numa névoa que cobre a arena e aparecem monstros comuns. Mate-os para recarregar os frascos. No fim de cada fala, ele dá um bote.</li>
+<li><b>Fase 2:</b> volta como Putrid Wolf, com ataques mais largos.</li>
+<li>Build: Blade of Night → Ethereal Knives (Impale) → Dagger Stab.</li></ul></div>
+<h2>Dicas que economizam tempo</h2>
+<div class="card"><ul>
+<li>Use a Bancada de Desmanche (Salvage Bench) cedo, para ganhar Artificer's Shards e moedas de qualidade.</li>
+<li><b>Ctrl + clique</b> num local do mapa abre o menu de instâncias, onde dá para resetar a área.</li>
+<li>Hardcore: cuidado com Brambleghast, Rotten Druid e Embattled Trove.</li></ul></div>
+</section>
+
+<section class="tab" id="nv">
+<h2>O que mudou e afeta esta build</h2>
+<div class="card"><ul>
+<li><b>Veneno dura 4s</b> (antes eram 2s). Ficou melhor para o Viper Strike e o Contagion.</li>
+<li><b>Impale:</b> o limite de acúmulos caiu de 60 para 20, mas ficou bem mais fácil de aplicar. Não há mais Impale na árvore: ele vem das habilidades e da ascendência (Maligaro).</li>
+<li><b>Veneno e sangramento</b> saíram da árvore e agora vêm de habilidades, ascendência e equipamentos. Os suportes Poison I–III e Bleed foram removidos.</li>
+<li><b>Crítico ficou mais difícil:</b> quase todo crítico saiu da árvore, joias não rolam mais chance de crítico e luvas não rolam mais Critical Damage Bonus. Isso pesa pouco aqui, porque a build é de veneno e Caos.</li>
+<li><b>Charms:</b> agora são até 6 espaços (antes eram 3). Encha todos.</li>
+<li><b>Frascos:</b> os nós de frasco ficaram bem mais fortes (Mana cerca de 2,5×, Vida cerca de 2×). Pegue os que estiverem no seu caminho.</li>
+<li><b>Cargas</b> (Endurance, Frenzy e Power): os nós dão quase sempre só +1 de máximo.</li>
+<li><b>Tempo de ataque:</b> todas as habilidades usam Added Attack Time, e as recargas começam quando o efeito começa.</li></ul></div>
+<h2>Sistemas novos úteis</h2>
+<div class="card"><ul>
+<li><b>Reciclar gemas:</b> o Hooded One troca uma gema de habilidade ou suporte por uma gema não lapidada do mesmo nível, pagando em ouro. Use isso quando trocar de habilidade.</li>
+<li><b>Respec grátis</b> para todos os personagens.</li>
+<li><b>Death Recap</b> (mostra do que você morreu), <b>Pausa Ativa</b> e troca livre entre mouse e controle.</li>
+<li>Shift ao escolher o personagem entra direto na cidade.</li></ul></div>
+<h2>Campanha e endgame</h2>
+<div class="card"><ul>
+<li>A campanha agora tem <b>6 atos</b> (os Atos 5 e 6 são novos e terminam em Oriath). Os Interlúdios saíram.</li>
+<li>O XP da campanha foi ajustado para você não ficar atrás do nível dos monstros.</li>
+<li>Atlas novo, com 75 pontos. Esses pontos vêm só de mapas com fortaleza e de objetivos de missões.</li></ul></div>
+<h2>Liga Conquerors of Wraeclast</h2>
+<div class="card"><ul>
+<li>Você vira comandante: monta um exército, sitia castelos e disputa território com três facções. É o primeiro PvP do PoE 2.</li>
+<li>Na campanha: resgate o <b>Varek</b> em Clearfell e junte os <b>mantimentos (supply caches)</b> que aparecem em toda área.</li>
+<li>Completar 2, 4, 6 e 8 desafios libera peças do conjunto <b>Lordsworn</b>, exclusivo desta liga.</li>
+<li>No Hardcore, se você morrer, o personagem vai para o Softcore.</li></ul></div>
+<p class="mut">Fontes: resumos das notas da 1.0 (ConquestCapped, Mobalytics, TheClick). Confira os números nas notas oficiais.</p>
+</section>
+
+<section class="tab" id="lv">
+<h2>Atos 1–2 (marque conforme for fazendo)</h2>
+<div class="card" id="chk"></div>
+<p class="mut">O guia original só detalha os Atos 1–2 por escrito; para os Atos 2–4, o autor indica o vídeo.</p>
+<h2>Passivos</h2>
+<ul><li>Priorize nós ofensivos e garanta atributos cedo.</li>
+<li>Recompensas de missão dão pontos extras para o <b>segundo set de armas</b>: o planner mostra 123 pontos principais, mais 20 no Set 1 e 20 no Set 2.</li>
+<li>O guia não lista os notáveis por nome. Importe o planner da Mobalytics no jogo/PoB para ver a árvore exata.</li></ul>
+</section>
+
+<section class="tab" id="gm">
+<h2>Habilidades e suportes</h2>
+<div id="gems"></div>
+<h2>Gemas de Espírito</h2>
+<div class="card"><ul>
+<li><b>Wind Dancer</b> (30): evasão</li>
+<li><b>Ghost Dance</b> (30): escudo de energia</li>
+<li><b>Grim Bargain</b> (60): endgame. Use <b>Blade of Night</b> antes de ter espírito para ela.</li></ul></div>
+<p class="mut">O guia não informa os suportes completos de Contagion, Whirling Blades, Blade Vortex, Eclipse e Pounce.</p>
+</section>
+
+<section class="tab" id="as">
+<h2>Ordem da ascendência</h2>
+<div class="card"><ol>
+<li><b>Pontos 1–2: Maligaro's Workshop</b> · Impales Espectrais e dano Caos em área (fixo)</li>
+<li><b>Pontos 3–4: The Grand Heist</b>, pegando Maligaro's Perfection (fixo)</li>
+<li><b>Pontos 5–6: Stolen Sight</b> · precisão, evasão e crítico contra inimigos Cegos</li>
+<li><b>Pontos 7–8: Cadigan's Forge</b> · Runic Ward (o autor ainda está decidindo)</li></ol>
+<p class="rd">Se você não tiver como Cegar os inimigos com frequência, pegue Cadigan's Forge antes de Stolen Sight.</p></div>
+<h2>Defesas</h2>
+<div class="card"><ul><li>Evasão (Wind Dancer), Deflexão, Escudo de Energia (Ghost Dance) e Runic Ward</li>
+<li>Mais tarde: <b>Chaos Inoculation</b>, que deixa a Vida em 1 e dá imunidade a Caos</li></ul></div>
+</section>
+
+<section class="tab" id="eq">
+<h2>Atributos por prioridade</h2>
+<div class="card"><b>Dano</b><ul>
+<li>Físico plano em anéis, arma e luvas</li><li>% de dano Físico aumentado na arma</li>
+<li>+níveis em habilidades Corpo a Corpo (luvas, arma ou amuleto)</li><li>Velocidade de movimento nas botas</li></ul></div>
+<div class="card"><b>Defesa</b><ul>
+<li>Resistências: mantenha em 75% durante o leveling</li><li>Armadura e Vida; Força também dá Vida</li></ul></div>
+<div class="card"><b>Outros</b><ul>
+<li>Raridade de itens no início, para conseguir mais moedas e equipamentos</li>
+<li>Talismã para mobilidade (esquiva da forma de lobisomem) ou use Pounce</li>
+<li>Hardcore: escudo na mão secundária</li>
+<li>Amuletos de Carga (Charms): Safira, Topázio e Rubi · Frascos: Vida e Mana</li></ul></div>
+<p class="mut">O guia não cita únicos nem joias específicos.</p>
+</section>
+
+<section class="tab" id="ro">
+<h2>Contra grupos</h2>
+<div class="flow"><span>Shroud</span><i>→</i><span>Viper Strike</span><i>→</i><span>Contagion</span></div>
+<h2>Contra inimigos fortes e chefes</h2>
+<div class="flow"><span>Blade of Night</span><i>→</i><span>Ethereal Knives</span><i>→</i><span>Dagger Stab</span></div>
+<h2>Variante com Whirling Blades</h2>
+<div class="flow"><span>Shroud</span><i>→</i><span>Whirling Blades</span><i>→</i><span>Blade Vortex</span></div>
+<p class="mut">Nessa variante, Viper Strike cuida da área.</p>
+<h2>Como o dano funciona</h2>
+<div class="card"><ol>
+<li>Viper Strike <b>envenena</b>.</li>
+<li>Whirling Blades ou Ethereal Knives aplicam <b>Impale</b>.</li>
+<li>Os Impales Espectrais adicionam dano Caos e explodem.</li>
+<li>Puxar o Impale de um inimigo envenenado causa <b>outra explosão</b>.</li>
+<li>Blade Vortex puxa os Impales e reaplica o veneno.</li>
+<li>Dano Caos aplica Neurotoxina, que imobiliza.</li></ol>
+<p class="rd">A mesma habilidade que aplica o Impale não consegue puxá-lo: acumule com uma e puxe com outra.</p></div>
+</section>
+</main>
+<script>{
+const steps=["Pegue Shroud logo no começo","Pegue Viper Strike depois de falar com Renly","Próxima gema: Contagion, para espalhar o veneno","Próxima gema: Ethereal Knives, para aplicar Impale em chefes e inimigos fortes","Opcional: Blade of Night (Engulf e Darkness)","Opcional: Pounce, para mobilidade"];
+const gems=[["Dagger Stab",["Concentrated Area","Brutality I"],"Set 2"],["Viper Strike",["Magnified Area I","Brutality I","Deadly Poison I"],"Set 2"],["Ethereal Knives",["Brutality I","Retreating Assault I"],"Set 1"],["Shroud",["Second Wind I","(espaço livre)"],""],["Blade of Night",[],"Set 2"],["Jagged Edge",["Prolonged Duration I"],""],["Contagion",[],""],["Whirling Blades · Blade Vortex · Eclipse · Pounce",[],""]];
+const now=["Pegue o <b>Decreto do Conde</b> (Count's Decree), que está do seu lado no mapa: dá uma Uncut Support Gem","Fale com a <b>Leitis</b> (o jogo indica Clearfell) para pegar uma Uncut Skill Gem","Entregue os mantimentos (40/40) ao <b>Varric/Varek</b> (Os Mortos Inquietos)","Volte a <b>Freythorn</b>: ative os 3 altares pequenos e o grande e mate o King in the Mists (+30 de Espírito)","Escolha um Charm com o Finn (Rubi, Safira ou Topázio)","Vá às <b>Glebas de Ogham</b>, pegue o alaúde numa casa da vila e entregue à Una (+2 pontos de set de armas)","Ative a <b>Wind Dancer</b> com o Espírito novo","Entre na Mansão: leia o Psalm of Madness no 1º andar e mate o Candlemass (+20 de Vida)","Mate o <b>Conde Geonor</b> no último andar"];
+const perm=["+10% de Resistência a Frio: mate a Beira em Clearfell e use a Head of the Winter Wolf","+2 pontos de set de armas: mate o Crowbell nos Hunting Grounds (arena num fosso)","+30 de Espírito e uma Uncut Spirit Gem: King in the Mists, em Freythorn","+2 pontos de set de armas: alaúde da Una, nas Glebas de Ogham","+20 de Vida máxima: Candlemass, no 1º andar da Mansão","Bancada de Desmanche em todas as cidades: ferramentas do Renly, na Vila de Ogham"];
+const route=["Riverbank: Bloated Miller e o baú com a primeira gema","Clearfell: Beira e o resgate do Varek (liga)","Mud Burrow (opcional): Devourer","Grelwood: Secrets in the Dark e Brambleghast","Red Vale: 3 Obeliscos de Ferrugem e o Rust King","Grelwood: cintos do Renly, 3 Selos Rúnicos e libertar o Hooded One","Grim Tangle: The Mysterious Shade e o Rotten Druid (opcional)","Cemetery of the Eternals: Sorrow Among Stones","Tomb of the Consort (Asinia) e Mausoleum of the Praetor (Draven)","Cemitério: Memorial Gate e Lachlann","Hunting Grounds: Crowbell","Freythorn: King in the Mists","Glebas de Ogham: alaúde da Una","Vila de Ogham: Executioner, o prisioneiro e as ferramentas do Renly","Muralhas da Mansão: Leitis e o Decreto do Conde","Mansão de Ogham: Candlemass e o Conde Geonor"];
+function list(id,key,arr){let s={};try{s=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+const el=document.getElementById(id);
+el.innerHTML=arr.map((t,i)=>`<label><input type="checkbox" data-i="${i}"${s[i]?' checked':''}><span>${t}</span></label>`).join('');
+el.addEventListener('change',e=>{s[e.target.dataset.i]=e.target.checked;try{localStorage.setItem(key,JSON.stringify(s))}catch(_){}})}
+list('now','poe2now',now);list('perm','poe2perm',perm);list('route','poe2route',route);list('chk','poe2chk',steps);
+document.getElementById('gems').innerHTML=gems.map(([n,s,set])=>`<div class="card gem"><strong>${n}</strong>${s.map(x=>`<span class="sup">${x}</span>`).join('')}${set?`<span class="set">${set}</span>`:''}</div>`).join('');
+const btns=[...document.querySelectorAll('nav button')];
+function show(t){btns.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id===t));try{localStorage.setItem('poe2tab',t)}catch(_){}}
+btns.forEach(b=>b.addEventListener('click',()=>show(b.dataset.t)));
+try{const t=localStorage.getItem('poe2tab');if(t&&document.getElementById(t))show(t)}catch(_){}
+}</script>
+</body></html>

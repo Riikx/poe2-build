@@ -1,0 +1,198 @@
+{
+  "build": "shadow-adagas",
+  "versao_jogo": "1.0",
+  "atualizado": "2026-12-12",
+  "observacao": "Nomes das áreas em inglês, como aparecem nos guias. Se o cliente estiver em português, use o código da área do Client.txt (G2_, G3_...) para detectar o ato. Dados de guias de terceiros: confira no jogo.",
+  "fontes": [
+    "https://conquestcapped.com/guides/path-of-exile-2/act-2/",
+    "https://conquestcapped.com/guides/path-of-exile-2/act-3/",
+    "https://conquestcapped.com/guides/path-of-exile-2/act-4/",
+    "https://conquestcapped.com/guides/path-of-exile-2/act-5/",
+    "https://metabot.gg/en/path-of-exile-2/campaign/act-6",
+    "https://outputlag.com/guides/path-of-exile-2-1-0-campaign-acts-zones-bosses/",
+    "https://mobalytics.gg/poe-2/builds/screamhearts-shadow-daggers-build-guide"
+  ],
+  "atos": [
+    {
+      "ato": 2,
+      "cidade": "Ardura Caravan",
+      "nivel_areas": "16-31",
+      "rota": [
+        { "area": "Vastiri Outskirts", "objetivo": "Matar Rathbreaker e falar com Zarka (Uncut Skill Gem)", "chefe": "Rathbreaker" },
+        { "area": "Ardura Caravan", "objetivo": "Falar com o Hooded One e a Sekhema Asala para liberar o mapa do deserto" },
+        { "area": "Mawdun Quarry", "objetivo": "Seguir para a Mawdun Mine; Faridun War Cache dá um Artificer's Orb" },
+        { "area": "Mawdun Mine", "objetivo": "Matar Rudja e libertar Risu", "chefe": "Rudja, the Dread Engineer" },
+        { "area": "The Halani Gates", "objetivo": "Portão fechado por enquanto: voltar à caravana e falar com Risu e Asala" },
+        { "area": "Traitor's Passage", "objetivo": "Matar Balbala atrás da porta Ancient Passage para liberar o Trial of the Sekhemas (ascendência); Bell Chest dá Uncut Skill Gem", "chefe": "Balbala" },
+        { "area": "The Halani Gates", "objetivo": "Proteger Asala enquanto ela abre 3 alavancas; Jamanra recua para a tempestade de areia", "chefe": "Jamanra, the Risen King" },
+        { "area": "The Mastodon Badlands", "objetivo": "Farmar monstros para a Sun Clan Relic" },
+        { "area": "The Bone Pits", "objetivo": "Matar Iktab e Ekbab", "chefe": "Iktab e Ekbab" },
+        { "area": "Keth", "objetivo": "Farmar a Kabala Clan Relic e matar Kabala (+2 pontos de set)", "chefe": "Kabala, Constrictor Queen (opcional)" },
+        { "area": "The Lost City", "objetivo": "Seguir para The Buried Shrines" },
+        { "area": "The Buried Shrines", "objetivo": "Matar Azarian e pegar a Essence of Water", "chefe": "Azarian" },
+        { "area": "The Valley of the Titans", "objetivo": "Colocar as duas relíquias no Relic Altar (+1 espaço de Charm) e ativar 3 Ancient Seals" },
+        { "area": "Titan Grotto", "objetivo": "Matar Zalmarath e pegar o Flame Ruby; Zarka faz o Horn of the Vastiri", "chefe": "Zalmarath" },
+        { "area": "The Halani Gates", "objetivo": "Tocar o Horn para limpar a tempestade e ir para Deshar" },
+        { "area": "Deshar", "objetivo": "Pegar a Final Letter e entregar ao Shambrin na caravana (+2 pontos de set)" },
+        { "area": "Path of Mourning", "objetivo": "Seguir para Spires of Deshar" },
+        { "area": "Spires of Deshar", "objetivo": "Rezar no santuário das Sisters of Garukhan (+10% res. raio) e matar Tor Gul", "chefe": "Tor Gul" },
+        { "area": "The Dreadnought", "objetivo": "Matar Jamanra e ir para o Sandswept Marsh (Ato 3)", "chefe": "Jamanra, the Abomination" }
+      ],
+      "recompensas_permanentes": [
+        { "recompensa": "+2 pontos de passiva de set de armas", "onde": "Keth", "como": "Matar Kabala e usar o Book of Specialisation" },
+        { "recompensa": "+2 pontos de passiva de set de armas", "onde": "Deshar", "como": "Entregar a Final Letter ao Shambrin na caravana" },
+        { "recompensa": "+10% Resistência a Raio", "onde": "Spires of Deshar", "como": "Rezar no santuário das Sisters of Garukhan" },
+        { "recompensa": "+1 espaço de Charm e 30% de cargas de Charm ou duração de Charm (à escolha, dá para trocar depois)", "onde": "The Valley of the Titans", "como": "Colocar as relíquias Sun Clan e Kabala Clan no Relic Altar" }
+      ],
+      "extras": [
+        "Ninth Treasure of Keth: escolher joia Ruby, Emerald ou Sapphire",
+        "Elemental Offering: escolher anel Ruby, Sapphire ou Topaz",
+        "Djinn Barya de Balbala (Watchful Twins, Deshar) permite repetir o Trial, mas sem pontos extras de ascendência"
+      ]
+    },
+    {
+      "ato": 3,
+      "cidade": "Ziggurat Encampment",
+      "nivel_areas": "33-45",
+      "rota": [
+        { "area": "Sandswept Marsh", "objetivo": "Atravessar até o Ziggurat; Rootdredge dá Uncut Skill Gem; Orok Campsite (matar Garkam e Ranbu) dá Lesser Jeweller's Orb", "chefe": "Rootdredge (opcional)" },
+        { "area": "Ziggurat Encampment", "objetivo": "Falar com Alva, Oswald e o Hooded One sobre baixar a água" },
+        { "area": "Jungle Ruins", "objetivo": "Invocar Alva; matar Mighty Silverfist (+2 pontos de set); entrada da Venom Crypts", "chefe": "Mighty Silverfist (opcional)" },
+        { "area": "Venom Crypts", "objetivo": "Pegar o Corpse-snake Venom e levar ao Servi (escolha permanente)" },
+        { "area": "Infested Barrens", "objetivo": "Área central: seguir para Chimeral Wetlands; entrada da Azak Bog" },
+        { "area": "Azak Bog", "objetivo": "Matar Ignagduk e usar o Gemrot Skull (+30 de Espírito)", "chefe": "Ignagduk, the Bog Witch (opcional)" },
+        { "area": "Chimeral Wetlands", "objetivo": "Matar Xyclucian (dropa a chave do Trial of Chaos) e seguir ao Machinarium", "chefe": "Xyclucian" },
+        { "area": "Jiquani's Machinarium", "objetivo": "Usar Small Soul Cores nas portas; sala escondida: Blackjaw (+10% res. fogo)", "chefe": "Blackjaw, the Remnant (opcional)" },
+        { "area": "Jiquani's Sanctum", "objetivo": "Colocar 2 Medium Soul Cores nos geradores e usar a Large Soul Core com Alva", "chefe": "Zicoatl" },
+        { "area": "Jungle Ruins", "objetivo": "Usar o Stone Altar para subir as Matlan Waterways" },
+        { "area": "Matlan Waterways", "objetivo": "Pisar nas placas para drenar os canais, puxar a alavanca grande e falar com Alva" },
+        { "area": "Drowned City", "objetivo": "Evitar a esfera verde-água; entrada opcional da Molten Vault" },
+        { "area": "Molten Vault", "objetivo": "Matar Mektul e levar o Hammer of Kamasa ao Oswald (Forgemaster's Bench)", "chefe": "Mektul, the Forgemaster (opcional)" },
+        { "area": "Apex of Filth", "objetivo": "Matar a Queen of Filth e levar o ídolo da Temple Door à Alva", "chefe": "Queen of Filth" },
+        { "area": "Temple of Kopec", "objetivo": "Matar Ketzuli no último andar e invocar Alva para abrir o portal do tempo", "chefe": "Ketzuli" },
+        { "area": "Utzaal", "objetivo": "Matar Viper Napuatzi", "chefe": "Viper Napuatzi" },
+        { "area": "Aggorat", "objetivo": "Pegar um Sacrificial Heart de inimigos Vaal e apunhalar no altar Blood Sacrifice (+2 pontos de set)" },
+        { "area": "The Black Chambers", "objetivo": "Matar Doryani no Testing Pit, falar com Doryani, Hooded One e Alva; ir para Kingsmarch (Ato 4)", "chefe": "Doryani" }
+      ],
+      "recompensas_permanentes": [
+        { "recompensa": "+2 pontos de passiva de set de armas", "onde": "Jungle Ruins", "como": "Matar Mighty Silverfist" },
+        { "recompensa": "Escolha permanente: 25% Stun Threshold, 30% Elemental Ailment Threshold ou 25% Mana Regeneration Rate (+ Artificer's Orb)", "onde": "Venom Crypts", "como": "Levar o Corpse-snake Venom ao Servi (The Slithering Dead)" },
+        { "recompensa": "+30 de Espírito e Uncut Spirit Gem", "onde": "Azak Bog", "como": "Matar Ignagduk e usar o Gemrot Skull" },
+        { "recompensa": "+10% Resistência a Fogo", "onde": "Jiquani's Machinarium (sala escondida)", "como": "Pôr uma Small Soul Core no Stone Altar, matar Blackjaw e usar o Flame Core" },
+        { "recompensa": "+2 pontos de passiva de set de armas", "onde": "Aggorat", "como": "Sacrificial Heart no altar Blood Sacrifice" },
+        { "recompensa": "Forgemaster's Bench, Uncut Skill Gem e Artificer's Orb", "onde": "Molten Vault", "como": "Matar Mektul e levar o Hammer of Kamasa ao Oswald" }
+      ],
+      "extras": [
+        "Trial of Chaos (ascendência): Xyclucian dropa o Chimeral Inscribed Ultimatum, usado no Temple of Chaos",
+        "Gwendolyn Albright (Jungle Ruins): baú com luvas raras garantidas",
+        "Sebastian Carroway (Infested Barrens): baú com botas raras garantidas",
+        "Ignagduk's Ghastly Spear entregue ao Servi: um charm mágico à escolha"
+      ]
+    },
+    {
+      "ato": 4,
+      "cidade": "Kingsmarch",
+      "nivel_areas": "46-53",
+      "rota": [
+        { "area": "Isle of Kin", "objetivo": "Seguir para Volcanic Warrens; Blind Beast é opcional; pedaço do mapa de Plunder's Point", "chefe": "Blind Beast (opcional)" },
+        { "area": "Volcanic Warrens", "objetivo": "Matar Krutog", "chefe": "Krutog, Lord of Kin" },
+        { "area": "Kedge Bay", "objetivo": "Seguir para Journey's End; pedaço do mapa" },
+        { "area": "Journey's End", "objetivo": "Matar Captain Hartlin e Omniphobia, libertar Freya e falar com Tujen (+2 pontos de set)", "chefe": "Captain Hartlin / Omniphobia" },
+        { "area": "Abandoned Prison", "objetivo": "Na Capela, a Goddess of Justice dá 30% de recuperação de frasco de Vida ou Mana" },
+        { "area": "Solitary Confinement", "objetivo": "Matar The Prisoner", "chefe": "The Prisoner" },
+        { "area": "Whakapanu Island", "objetivo": "Matar o Great White One e levar o Shark Fin à Kaimana (Kaom's ou Rakiata's Lesson); pedaço do mapa", "chefe": "Great White One (opcional)" },
+        { "area": "Singing Caverns", "objetivo": "Matar Diamora, libertar Matiki e falar com ele no navio", "chefe": "Diamora" },
+        { "area": "Shrike Island", "objetivo": "Matar o Scourge of the Skies; pedaço do mapa", "chefe": "Scourge of the Skies" },
+        { "area": "Eye of Hinekora", "objetivo": "Silent Hall perto do fim: +5% de Mana máxima" },
+        { "area": "Halls of the Dead", "objetivo": "Fazer os 3 Tests of Strength (tatuagens), matar Yama e entregar a Silver Coin à Navali (+2 pontos de set)", "chefe": "Yama the White" },
+        { "area": "Arastas", "objetivo": "Matar Torvian", "chefe": "Torvian, Hand of the Saviour" },
+        { "area": "The Excavation", "objetivo": "Matar Benedictus", "chefe": "Benedictus, First Herald of Utopia" },
+        { "area": "Ngakanu", "objetivo": "Seguir para Heart of the Tribe" },
+        { "area": "Heart of the Tribe", "objetivo": "Matar Tavakai e seguir para o Ato 5", "chefe": "Tavakai, the Chieftain" }
+      ],
+      "recompensas_permanentes": [
+        { "recompensa": "+2 pontos de passiva de set de armas e Uncut Skill Gem", "onde": "Journey's End", "como": "Matar Omniphobia e falar com Tujen" },
+        { "recompensa": "+2 pontos de passiva de set de armas", "onde": "Halls of the Dead", "como": "Trial of the Ancestors depois de Yama; entregar a Silver Coin à Navali" },
+        { "recompensa": "+5% de Mana máxima", "onde": "Eye of Hinekora", "como": "Silent Hall, atrás de um checkpoint perto do fim" },
+        { "recompensa": "Tatuagem de Tawhoa: +5 Destreza ou +5% res. raio (trocável)", "onde": "Halls of the Dead", "como": "Test of Strength de Tawhoa" },
+        { "recompensa": "Tatuagem de Tasalio: +5 Inteligência ou +5% res. frio (trocável)", "onde": "Halls of the Dead", "como": "Test of Strength de Tasalio" },
+        { "recompensa": "Tatuagem de Ngamahu: +5 Força ou +5% res. fogo (trocável)", "onde": "Halls of the Dead", "como": "Test of Strength de Ngamahu" },
+        { "recompensa": "30% de recuperação de frasco de Vida ou Mana (trocável)", "onde": "Abandoned Prison, Capela", "como": "Goddess of Justice" },
+        { "recompensa": "Kaom's Lesson (30% Armadura, Evasão e ES) ou Rakiata's Lesson (trocável)", "onde": "Whakapanu Island", "como": "Matar o Great White One e levar o Shark Fin à Kaimana" }
+      ],
+      "extras": [
+        "Plunder's Point (Expedition opcional): juntar os 4 pedaços do mapa (Isle of Kin, Kedge Bay, Whakapanu Island, Shrike Island) e levar ao Makoru"
+      ],
+      "dica_build": "Nas tatuagens, a build (Destreza/Força) costuma preferir Destreza ou resistência que estiver faltando; dá para trocar depois."
+    },
+    {
+      "ato": 5,
+      "cidade": "The Hideaway",
+      "nivel_areas": "54-60",
+      "rota": [
+        { "area": "Oriath Harbour", "objetivo": "Matar o Admiral raro (chave do baú da Fair Marylene), libertar Cedrus e matar Odyg", "chefe": "Odyg, the Watch Sergeant" },
+        { "area": "The Hideaway", "objetivo": "Falar com Cedrus, Hooded One e Elwynian (inicia Restoring the Supply)" },
+        { "area": "Slums of Theopolis", "objetivo": "Achar a entrada das Cisterns (única área do ato sem waypoint)", "chefe": "Ursea (opcional)" },
+        { "area": "The Cisterns", "objetivo": "Destruir os Roach Nests na roda d'água, abrir Rafe's Confession e matar o Vermin Lord", "chefe": "The Vermin Lord" },
+        { "area": "Plaza of Patrons", "objetivo": "Invocar Cedrus para iniciar Dear Veronica; entrada da Grand Arena", "chefe": "The Profane Colossus (opcional)" },
+        { "area": "Grand Arena", "objetivo": "Matar Thrax e levar Veronica de volta ao Hideaway (+2 pontos de set)", "chefe": "Thrax, Cyclops of Trarthus (opcional)" },
+        { "area": "Eternal Pantheon", "objetivo": "Resolver o Ring of Statues e falar com Innocence com Cedrus e o Hooded One invocados", "chefe": "Phanos (opcional)" },
+        { "area": "Hallowed Tombs", "objetivo": "Caminho lateral para a Blighted Crypt", "chefe": "Caelus (opcional)" },
+        { "area": "Blighted Crypt", "objetivo": "Invocar Elwynian, destruir o Heart of the Blight e usar o Gemcrust Skull (+40 de Espírito)", "chefe": "Heart of the Blight (opcional)" },
+        { "area": "Gardens of Cecilia", "objetivo": "Saquear o Hedge Maze e ir para as Fallen Estates" },
+        { "area": "Fallen Estates", "objetivo": "Chegar ao portão e invocar Cedrus e Elwynian; entrada lateral do Den of Pleasure" },
+        { "area": "Den of Pleasure", "objetivo": "Matar Armando e ler o Book of Specialisation (+2 pontos de set)", "chefe": "Armando, the Showman (opcional)" },
+        { "area": "Estate of the High Templar", "objetivo": "Pôr os 4 bustos nos pedestais do Dining Hall e matar Siro", "chefe": "Siro" },
+        { "area": "The Undercroft", "objetivo": "Achar a saída para o Cradle of the Nine" },
+        { "area": "Cradle of the Nine", "objetivo": "Ver a cerimônia, falar com Essie e matar Paulius", "chefe": "Paulius" },
+        { "area": "Procession Hall", "objetivo": "Matar Nero", "chefe": "Nero" },
+        { "area": "Noble Terraces", "objetivo": "Matar Magnus e puxar a alavanca do Sea Gate", "chefe": "Magnus" },
+        { "area": "Square of the Saviour", "objetivo": "Matar Lumerius e terminar o ato", "chefe": "Lumerius, the Saviour" }
+      ],
+      "recompensas_permanentes": [
+        { "recompensa": "5% de Vida máxima", "onde": "The Cisterns", "como": "Destruir os Roach Nests e beber o Mysterious Vial que o Elwynian dá no Hideaway" },
+        { "recompensa": "+2 pontos de passiva de set de armas", "onde": "Grand Arena", "como": "Matar Thrax, levar Veronica de volta e pegar o livro com Cedrus ou Elwynian" },
+        { "recompensa": "+40 de Espírito e Uncut Skill Gem (nível 14)", "onde": "Blighted Crypt", "como": "Destruir o Heart of the Blight, usar o Gemcrust Skull e pegar a recompensa do Elwynian" },
+        { "recompensa": "+2 pontos de passiva de set de armas e 5 Rogue's Markers", "onde": "Den of Pleasure", "como": "Matar Armando e ler o livro" }
+      ],
+      "puzzle_estatuas": "8 estátuas em volta do baú; usar uma vira ela e as duas vizinhas. Objetivo: todos os cajados levantados. Três abaixadas seguidas: use a do meio. Uma abaixada: use-a, pule uma, use as duas seguintes, pule uma, use as duas seguintes (5 usos). Outros casos: resolva os grupos de três primeiro.",
+      "dica_build": "Freythorn (30) + Azak Bog (30) + Blighted Crypt (40) = 100 de Espírito só de missões: dá para Grim Bargain (60) + uma gema de 30, sem contar equipamento. Confira o total no jogo."
+    },
+    {
+      "ato": 6,
+      "cidade": "All That Remains",
+      "nivel_areas": "61-64",
+      "rota": [
+        { "area": "Corrupted Expanse", "objetivo": "Seguir para os sonhos" },
+        { "area": "Asala's Dream", "objetivo": "Matar Asala (fraca a fogo)", "chefe": "Asala, the Divine Sekhema" },
+        { "area": "Doryani's Dream", "objetivo": "Matar Doryani (fraco a fogo)", "chefe": "Doryani, the Prodigium" },
+        { "area": "Tavakai's Dream", "objetivo": "Matar Tavakai", "chefe": "Tavakai, the Ngakuramakoi" },
+        { "area": "Oriana's Dream", "objetivo": "Matar Oriana (+2 pontos de set; o livro pode cair devagar, espere e confira a bolsa)", "chefe": "Oriana, the Fractured" },
+        { "area": "Domain of the Beast", "objetivo": "Seguir para o Nexus of Nightmare" },
+        { "area": "Nexus of Nightmare", "objetivo": "Matar The Beast, chefe final da campanha (+2 pontos de set)", "chefe": "The Beast" }
+      ],
+      "recompensas_permanentes": [
+        { "recompensa": "+2 pontos de passiva de set de armas", "onde": "Oriana's Dream", "como": "Matar Oriana e pegar o Book of Specialisation" },
+        { "recompensa": "+2 pontos de passiva de set de armas", "onde": "Nexus of Nightmare", "como": "Matar The Beast e pegar o Book of Specialisation" }
+      ],
+      "extras": [
+        "O Ato 6 não tem recompensa de Espírito, resistência ou Vida, e o Varric não tem missão aqui"
+      ]
+    }
+  ],
+  "metas_de_nivel": [
+    { "ato": 5, "chefe_final": "Lumerius", "nivel_sugerido": "59-61" },
+    { "ato": 6, "chefe_final": "The Beast", "nivel_sugerido": "64-65" }
+  ],
+  "correcoes_gemas": [
+    { "antes": "Retreating Assault I", "depois": "Retreat I", "motivo": "Nome atual no poe2db e na Mobalytics" }
+  ],
+  "faltando": [
+    "Suportes de Contagion, Whirling Blades, Blade Vortex, Eclipse, Pounce, Blade of Night e das gemas de espírito (Wind Dancer, Ghost Dance, Grim Bargain): o guia da Mobalytics não publica; estão só no vídeo do autor",
+    "Segundo suporte do Shroud: no guia é um espaço vazio",
+    "Variantes de gemas dos Atos 2-3 e 3-4: existem como abas no guia, mas sem lista de gemas",
+    "Notáveis da árvore passiva: o guia mostra só a contagem de pontos",
+    "Únicos e joias: o guia não cita",
+    "Momento exato de Grim Bargain e Chaos Inoculation: o guia diz só 'endgame' e 'quando as outras defesas estiverem prontas'"
+  ]
+}

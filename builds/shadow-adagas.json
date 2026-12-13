@@ -1,0 +1,2377 @@
+{
+  "esquema": 1,
+  "id": "shadow-adagas",
+  "nome": "Shadow · Infiltrator — Adagas",
+  "classe": "Shadow",
+  "classe_ascendencia": "Infiltrator",
+  "classes_log": [
+    "Shadow",
+    "Sombra",
+    "Infiltrator",
+    "Infiltrador"
+  ],
+  "autor": "Screamheart",
+  "fonte": "Mobalytics",
+  "url": "https://mobalytics.gg/poe-2/builds/screamhearts-shadow-daggers-build-guide?weaponSet=set2",
+  "versao_jogo": "1.0",
+  "liga": "Conquerors of Wraeclast",
+  "atualizado": "2026-12-12",
+  "subtitulo": "League starter 1.0 de Screamheart · resumo da Mobalytics (atualizado em 12/12/2026)",
+  "resumo": "Envenena com **Viper Strike**, aplica **Impale** e arranca os Impales com **Blade Vortex** para causar explosões de dano Caos. No **nível 52**, Eclipse faz os ataques contarem como Emboscada.",
+  "icones": {
+    "Dagger Stab": {
+      "tipo": "gema"
+    },
+    "Viper Strike": {
+      "tipo": "gema"
+    },
+    "Ethereal Knives": {
+      "tipo": "gema"
+    },
+    "Shroud": {
+      "tipo": "gema"
+    },
+    "Blade of Night": {
+      "tipo": "gema"
+    },
+    "Jagged Edge": {
+      "tipo": "gema"
+    },
+    "Contagion": {
+      "tipo": "gema"
+    },
+    "Whirling Blades": {
+      "tipo": "gema"
+    },
+    "Blade Vortex": {
+      "tipo": "gema"
+    },
+    "Eclipse": {
+      "tipo": "gema"
+    },
+    "Pounce": {
+      "tipo": "gema"
+    },
+    "Concentrated Area": {
+      "tipo": "suporte"
+    },
+    "Brutality I": {
+      "tipo": "suporte"
+    },
+    "Magnified Area I": {
+      "tipo": "suporte"
+    },
+    "Deadly Poison I": {
+      "tipo": "suporte"
+    },
+    "Retreat I": {
+      "tipo": "suporte"
+    },
+    "Second Wind I": {
+      "tipo": "suporte"
+    },
+    "Prolonged Duration I": {
+      "tipo": "suporte"
+    },
+    "Wind Dancer": {
+      "tipo": "espirito"
+    },
+    "Ghost Dance": {
+      "tipo": "espirito"
+    },
+    "Grim Bargain": {
+      "tipo": "espirito"
+    },
+    "Maligaro's Workshop": {
+      "tipo": "no",
+      "busca": "Target: Maligaro's Workshop"
+    },
+    "The Grand Heist": {
+      "tipo": "no"
+    },
+    "Maligaro's Perfection": {
+      "tipo": "no"
+    },
+    "Stolen Sight": {
+      "tipo": "no"
+    },
+    "Cadigan's Forge": {
+      "tipo": "no",
+      "busca": "Target: Cadigan's Forge"
+    },
+    "Runic Ward": {
+      "tipo": "no"
+    },
+    "Chaos Inoculation": {
+      "tipo": "keystone"
+    },
+    "Ruby Charm": {
+      "tipo": "charm"
+    },
+    "Sapphire Charm": {
+      "tipo": "charm"
+    },
+    "Topaz Charm": {
+      "tipo": "charm"
+    },
+    "Life Flask": {
+      "tipo": "frasco",
+      "url": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskLife01.webp"
+    },
+    "Mana Flask": {
+      "tipo": "frasco",
+      "url": "https://cdn.poe2db.tw/image/Art/2DItems/Flasks/Basetypes/FlaskMana01.webp"
+    },
+    "Dagger": {
+      "tipo": "item",
+      "pagina": "Daggers"
+    },
+    "Ring": {
+      "tipo": "item",
+      "pagina": "Rings"
+    },
+    "Gloves": {
+      "tipo": "item",
+      "pagina": "Gloves"
+    },
+    "Amulet": {
+      "tipo": "item",
+      "pagina": "Amulets"
+    },
+    "Boots": {
+      "tipo": "item",
+      "pagina": "Boots"
+    },
+    "Talisman": {
+      "tipo": "item",
+      "pagina": "Talismans"
+    },
+    "Shield": {
+      "tipo": "item",
+      "pagina": "Splintered Tower Shield"
+    },
+    "Uncut Skill Gem": {
+      "tipo": "item"
+    },
+    "Uncut Support Gem": {
+      "tipo": "item"
+    },
+    "Uncut Spirit Gem": {
+      "tipo": "item"
+    }
+  },
+  "atos": [
+    {
+      "id": "ato1",
+      "nome": "Ato 1",
+      "cidade": [
+        "Clearfell Encampment",
+        "Acampamento Clearfell"
+      ],
+      "areas": [
+        "Clearfell Encampment",
+        "The Riverbank",
+        "Clearfell",
+        "Mud Burrow",
+        "The Grelwood",
+        "The Red Vale",
+        "The Grim Tangle",
+        "Cemetery of the Eternals",
+        "Tomb of the Consort",
+        "Mausoleum of the Praetor",
+        "Hunting Grounds",
+        "Freythorn",
+        "Ogham Farmlands",
+        "Glebas de Ogham",
+        "Ogham Village",
+        "Vila de Ogham",
+        "The Manor Ramparts",
+        "Muralhas da Mansão",
+        "Ogham Manor",
+        "Mansão de Ogham",
+        "Acampamento Clearfell",
+        "Margem do Rio",
+        "Buraco de Lama",
+        "O Vale Vermelho",
+        "O Emaranhado Cruel",
+        "O Cemitério dos Eternos",
+        "Mausoléu do Pretor",
+        "A Tumba da Consorte",
+        "Campos de Caça",
+        "Vilarejo de Ogham",
+        "As Muralhas da Mansão"
+      ],
+      "secoes": [
+        {
+          "id": "agora",
+          "titulo": "Agora (nível 14, Muralhas da Mansão)",
+          "tipo": "checklist",
+          "itens": [
+            {
+              "id": "decreto",
+              "texto": "Pegue o **Decreto do Conde** (Count's Decree), que está do seu lado no mapa: dá uma [[Uncut Support Gem]]",
+              "areas": [
+                "The Manor Ramparts",
+                "Muralhas da Mansão"
+              ]
+            },
+            {
+              "id": "leitis",
+              "texto": "Fale com a **Leitis** (o jogo indica Clearfell) para pegar uma [[Uncut Skill Gem]]",
+              "areas": [
+                "The Manor Ramparts",
+                "Muralhas da Mansão",
+                "Clearfell"
+              ]
+            },
+            {
+              "id": "mantimentos",
+              "texto": "Entregue os mantimentos (40/40) ao **Varric/Varek** (Os Mortos Inquietos)",
+              "areas": [
+                "Clearfell"
+              ],
+              "auto": false
+            },
+            {
+              "id": "freythorn",
+              "texto": "Volte a **Freythorn**: ative os 3 altares pequenos e o grande e mate o King in the Mists (+30 de Espírito)",
+              "areas": [
+                "Freythorn"
+              ]
+            },
+            {
+              "id": "charm",
+              "texto": "Escolha um Charm com o Finn ([[Ruby Charm|Rubi]], [[Sapphire Charm|Safira]] ou [[Topaz Charm|Topázio]])",
+              "areas": [
+                "Clearfell Encampment"
+              ]
+            },
+            {
+              "id": "alaude",
+              "texto": "Vá às **Glebas de Ogham**, pegue o alaúde numa casa da vila e entregue à Una (+2 pontos de set de armas)",
+              "areas": [
+                "Ogham Farmlands",
+                "Glebas de Ogham"
+              ]
+            },
+            {
+              "id": "winddancer",
+              "texto": "Ative a [[Wind Dancer]] com o Espírito novo"
+            },
+            {
+              "id": "candlemass",
+              "texto": "Entre na Mansão: leia o Psalm of Madness no 1º andar e mate o Candlemass (+20 de Vida)",
+              "areas": [
+                "Ogham Manor",
+                "Mansão de Ogham"
+              ]
+            },
+            {
+              "id": "geonor",
+              "texto": "Mate o **Conde Geonor** no último andar",
+              "areas": [
+                "Ogham Manor",
+                "Mansão de Ogham"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "permanentes",
+          "titulo": "Recompensas permanentes do Ato 1",
+          "tipo": "checklist",
+          "itens": [
+            {
+              "id": "beira",
+              "texto": "+10% de Resistência a Frio: mate a Beira em Clearfell e use a Head of the Winter Wolf",
+              "areas": [
+                "Clearfell"
+              ]
+            },
+            {
+              "id": "crowbell",
+              "texto": "+2 pontos de set de armas: mate o Crowbell nos Hunting Grounds (arena num fosso)",
+              "areas": [
+                "Hunting Grounds"
+              ]
+            },
+            {
+              "id": "kingmists",
+              "texto": "+30 de Espírito e uma [[Uncut Spirit Gem]]: King in the Mists, em Freythorn",
+              "areas": [
+                "Freythorn"
+              ]
+            },
+            {
+              "id": "una",
+              "texto": "+2 pontos de set de armas: alaúde da Una, nas Glebas de Ogham",
+              "areas": [
+                "Ogham Farmlands",
+                "Glebas de Ogham"
+              ]
+            },
+            {
+              "id": "candlemass",
+              "texto": "+20 de Vida máxima: Candlemass, no 1º andar da Mansão",
+              "areas": [
+                "Ogham Manor",
+                "Mansão de Ogham"
+              ]
+            },
+            {
+              "id": "renly",
+              "texto": "Bancada de Desmanche em todas as cidades: ferramentas do Renly, na Vila de Ogham",
+              "areas": [
+                "Ogham Village",
+                "Vila de Ogham"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rota",
+          "titulo": "Rota completa do Ato 1 (1.0)",
+          "tipo": "checklist",
+          "itens": [
+            {
+              "id": "riverbank",
+              "texto": "Riverbank: Bloated Miller e o baú com a primeira gema",
+              "areas": [
+                "The Riverbank"
+              ]
+            },
+            {
+              "id": "clearfell",
+              "texto": "Clearfell: Beira e o resgate do Varek (liga)",
+              "areas": [
+                "Clearfell"
+              ]
+            },
+            {
+              "id": "mudburrow",
+              "texto": "Mud Burrow (opcional): Devourer",
+              "areas": [
+                "Mud Burrow"
+              ]
+            },
+            {
+              "id": "grelwood1",
+              "texto": "Grelwood: Secrets in the Dark e Brambleghast",
+              "areas": [
+                "The Grelwood"
+              ]
+            },
+            {
+              "id": "redvale",
+              "texto": "Red Vale: 3 Obeliscos de Ferrugem e o Rust King",
+              "areas": [
+                "The Red Vale"
+              ]
+            },
+            {
+              "id": "grelwood2",
+              "texto": "Grelwood: cintos do Renly, 3 Selos Rúnicos e libertar o Hooded One",
+              "areas": [
+                "The Grelwood"
+              ]
+            },
+            {
+              "id": "grimtangle",
+              "texto": "Grim Tangle: The Mysterious Shade e o Rotten Druid (opcional)",
+              "areas": [
+                "The Grim Tangle"
+              ]
+            },
+            {
+              "id": "cemiterio1",
+              "texto": "Cemetery of the Eternals: Sorrow Among Stones",
+              "areas": [
+                "Cemetery of the Eternals"
+              ]
+            },
+            {
+              "id": "tumbas",
+              "texto": "Tomb of the Consort (Asinia) e Mausoleum of the Praetor (Draven)",
+              "areas": [
+                "Tomb of the Consort",
+                "Mausoleum of the Praetor"
+              ]
+            },
+            {
+              "id": "cemiterio2",
+              "texto": "Cemitério: Memorial Gate e Lachlann",
+              "areas": [
+                "Cemetery of the Eternals"
+              ]
+            },
+            {
+              "id": "hunting",
+              "texto": "Hunting Grounds: Crowbell",
+              "areas": [
+                "Hunting Grounds"
+              ]
+            },
+            {
+              "id": "freythorn",
+              "texto": "Freythorn: King in the Mists",
+              "areas": [
+                "Freythorn"
+              ]
+            },
+            {
+              "id": "farmlands",
+              "texto": "Glebas de Ogham: alaúde da Una",
+              "areas": [
+                "Ogham Farmlands",
+                "Glebas de Ogham"
+              ]
+            },
+            {
+              "id": "village",
+              "texto": "Vila de Ogham: Executioner, o prisioneiro e as ferramentas do Renly",
+              "areas": [
+                "Ogham Village",
+                "Vila de Ogham"
+              ]
+            },
+            {
+              "id": "ramparts",
+              "texto": "Muralhas da Mansão: Leitis e o Decreto do Conde",
+              "areas": [
+                "The Manor Ramparts",
+                "Muralhas da Mansão"
+              ]
+            },
+            {
+              "id": "manor",
+              "texto": "Mansão de Ogham: Candlemass e o Conde Geonor",
+              "areas": [
+                "Ogham Manor",
+                "Mansão de Ogham"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "leveling",
+          "titulo": "Leveling de gemas (Atos 1–2)",
+          "tipo": "checklist",
+          "nota": "O guia original só detalha os Atos 1–2 por escrito; para os Atos 2–4, o autor indica o vídeo.",
+          "itens": [
+            {
+              "id": "shroud",
+              "texto": "Pegue [[Shroud]] logo no começo"
+            },
+            {
+              "id": "viper",
+              "texto": "Pegue [[Viper Strike]] depois de falar com Renly"
+            },
+            {
+              "id": "contagion",
+              "texto": "Próxima gema: [[Contagion]], para espalhar o veneno"
+            },
+            {
+              "id": "ethereal",
+              "texto": "Próxima gema: [[Ethereal Knives]], para aplicar Impale em chefes e inimigos fortes"
+            },
+            {
+              "id": "bladeofnight",
+              "texto": "Opcional: [[Blade of Night]] (Engulf e Darkness)"
+            },
+            {
+              "id": "pounce",
+              "texto": "Opcional: [[Pounce]], para mobilidade"
+            }
+          ]
+        },
+        {
+          "id": "geonor",
+          "titulo": "Conde Geonor",
+          "tipo": "lista",
+          "areas": [
+            "Ogham Manor",
+            "Mansão de Ogham"
+          ],
+          "itens": [
+            "**Avalanche:** ele levanta duas paredes de gelo em cone e depois as quebra com um golpe. Role atravessando as paredes.",
+            "**Névoa:** ele some numa névoa que cobre a arena e aparecem monstros comuns. Mate-os para recarregar os frascos. No fim de cada fala, ele dá um bote.",
+            "**Fase 2:** volta como Putrid Wolf, com ataques mais largos.",
+            "Build: [[Blade of Night]] → [[Ethereal Knives]] (Impale) → [[Dagger Stab]]."
+          ]
+        },
+        {
+          "id": "dicas",
+          "titulo": "Dicas que economizam tempo",
+          "tipo": "lista",
+          "itens": [
+            "Use a Bancada de Desmanche (Salvage Bench) cedo, para ganhar Artificer's Shards e moedas de qualidade.",
+            "**Ctrl + clique** num local do mapa abre o menu de instâncias, onde dá para resetar a área.",
+            "Hardcore: cuidado com Brambleghast, Rotten Druid e Embattled Trove."
+          ]
+        }
+      ],
+      "codigos": {
+        "G1_town": "Clearfell Encampment",
+        "G1_1": "The Riverbank",
+        "G1_2": "Clearfell",
+        "G1_3": "Mud Burrow",
+        "G1_4": "The Grelwood",
+        "G1_5": "The Red Vale",
+        "G1_6": "The Grim Tangle",
+        "G1_7": "Cemetery of the Eternals",
+        "G1_8": "Mausoleum of the Praetor",
+        "G1_9": "Tomb of the Consort",
+        "G1_11": "Hunting Grounds",
+        "G1_12": "Freythorn",
+        "G1_13_1": "Ogham Farmlands",
+        "G1_13_2": "Ogham Village",
+        "G1_14": "The Manor Ramparts",
+        "G1_15": "Ogham Manor"
+      },
+      "codigos_supostos": [
+        "G1_15"
+      ]
+    },
+    {
+      "id": "ato2",
+      "nome": "Ato 2",
+      "cidade": [
+        "Ardura Caravan",
+        "A Caravana Ardura"
+      ],
+      "areas": [
+        "Ardura Caravan",
+        "A Caravana Ardura",
+        "Vastiri Outskirts",
+        "Arredores de Vastiri",
+        "Mawdun Quarry",
+        "Pedreira Mawdun",
+        "Mawdun Mine",
+        "Mina Mawdun",
+        "The Halani Gates",
+        "Os Portões Halani",
+        "Traitor's Passage",
+        "Estreito da Traidora",
+        "The Mastodon Badlands",
+        "Sertão dos Mastodontes",
+        "The Bone Pits",
+        "Os Fossos de Ossos",
+        "Keth",
+        "The Lost City",
+        "A Cidade Perdida",
+        "The Buried Shrines",
+        "Santuários Enterrados",
+        "The Valley of the Titans",
+        "Vale dos Titãs",
+        "Titan Grotto",
+        "A Gruta do Titã",
+        "Deshar",
+        "Path of Mourning",
+        "Caminho do Luto",
+        "Spires of Deshar",
+        "As Torres de Deshar",
+        "The Dreadnought",
+        "Couraçado",
+        "Dreadnought Vanguard",
+        "Lightless Passage",
+        "Passagem Obscurecida",
+        "The Well of Souls",
+        "O Poço das Almas",
+        "Trial of the Sekhemas",
+        "Provação das Sekhemas",
+        "Skull of the Titan",
+        "Crânio do Titã",
+        "Bandit Caravan",
+        "Caravana de Bandidos",
+        "Sacred Temple",
+        "Templo Sagrado",
+        "Arid Reservoir",
+        "Reservatório Árido",
+        "Serpent Clan Stronghold",
+        "Fortaleza do Clã da Serpente",
+        "Fortified Gate",
+        "Portão Fortificado"
+      ],
+      "secoes": [
+        {
+          "id": "rota",
+          "titulo": "Rota do Ato 2 (1.0) · áreas nível 16–31",
+          "tipo": "checklist",
+          "itens": [
+            {
+              "id": "vastiri-outskirts",
+              "texto": "**Arredores de Vastiri** (Vastiri Outskirts): Matar Rathbreaker e falar com Zarka ([[Uncut Skill Gem]]) · chefe: **Rathbreaker**",
+              "areas": [
+                "Vastiri Outskirts",
+                "Arredores de Vastiri"
+              ]
+            },
+            {
+              "id": "ardura-caravan",
+              "texto": "**A Caravana Ardura** (Ardura Caravan): Falar com o Hooded One e a Sekhema Asala para liberar o mapa do deserto",
+              "areas": [
+                "Ardura Caravan",
+                "A Caravana Ardura"
+              ]
+            },
+            {
+              "id": "mawdun-quarry",
+              "texto": "**Pedreira Mawdun** (Mawdun Quarry): Seguir para a Mawdun Mine; Faridun War Cache dá um Artificer's Orb",
+              "areas": [
+                "Mawdun Quarry",
+                "Pedreira Mawdun"
+              ]
+            },
+            {
+              "id": "mawdun-mine",
+              "texto": "**Mina Mawdun** (Mawdun Mine): Matar Rudja e libertar Risu · chefe: **Rudja, the Dread Engineer**",
+              "areas": [
+                "Mawdun Mine",
+                "Mina Mawdun"
+              ]
+            },
+            {
+              "id": "halani-gates",
+              "texto": "**Os Portões Halani** (The Halani Gates): Portão fechado por enquanto: voltar à caravana e falar com Risu e Asala",
+              "areas": [
+                "The Halani Gates",
+                "Os Portões Halani"
+              ]
+            },
+            {
+              "id": "traitors-passage",
+              "texto": "**Estreito da Traidora** (Traitor's Passage): Matar Balbala atrás da porta Ancient Passage para liberar o Trial of the Sekhemas (ascendência); Bell Chest dá [[Uncut Skill Gem]] · chefe: **Balbala**",
+              "areas": [
+                "Traitor's Passage",
+                "Estreito da Traidora"
+              ]
+            },
+            {
+              "id": "halani-gates-2",
+              "texto": "**Os Portões Halani** (The Halani Gates): Proteger Asala enquanto ela abre 3 alavancas; Jamanra recua para a tempestade de areia · chefe: **Jamanra, the Risen King**",
+              "areas": [
+                "The Halani Gates",
+                "Os Portões Halani"
+              ]
+            },
+            {
+              "id": "mastodon-badlands",
+              "texto": "**Sertão dos Mastodontes** (The Mastodon Badlands): Farmar monstros para a Sun Clan Relic",
+              "areas": [
+                "The Mastodon Badlands",
+                "Sertão dos Mastodontes"
+              ]
+            },
+            {
+              "id": "bone-pits",
+              "texto": "**Os Fossos de Ossos** (The Bone Pits): Matar Iktab e Ekbab · chefe: **Iktab e Ekbab**",
+              "areas": [
+                "The Bone Pits",
+                "Os Fossos de Ossos"
+              ]
+            },
+            {
+              "id": "keth",
+              "texto": "**Keth**: Farmar a Kabala Clan Relic e matar Kabala (+2 pontos de set) · chefe: **Kabala, Constrictor Queen (opcional)**",
+              "areas": [
+                "Keth"
+              ]
+            },
+            {
+              "id": "lost-city",
+              "texto": "**A Cidade Perdida** (The Lost City): Seguir para The Buried Shrines",
+              "areas": [
+                "The Lost City",
+                "A Cidade Perdida"
+              ]
+            },
+            {
+              "id": "buried-shrines",
+              "texto": "**Santuários Enterrados** (The Buried Shrines): Matar Azarian e pegar a Essence of Water · chefe: **Azarian**",
+              "areas": [
+                "The Buried Shrines",
+                "Santuários Enterrados"
+              ]
+            },
+            {
+              "id": "valley-of-the-titans",
+              "texto": "**Vale dos Titãs** (The Valley of the Titans): Colocar as duas relíquias no Relic Altar (+1 espaço de Charm) e ativar 3 Ancient Seals",
+              "areas": [
+                "The Valley of the Titans",
+                "Vale dos Titãs"
+              ]
+            },
+            {
+              "id": "titan-grotto",
+              "texto": "**A Gruta do Titã** (Titan Grotto): Matar Zalmarath e pegar o Flame Ruby; Zarka faz o Horn of the Vastiri · chefe: **Zalmarath**",
+              "areas": [
+                "Titan Grotto",
+                "A Gruta do Titã"
+              ]
+            },
+            {
+              "id": "halani-gates-3",
+              "texto": "**Os Portões Halani** (The Halani Gates): Tocar o Horn para limpar a tempestade e ir para Deshar",
+              "areas": [
+                "The Halani Gates",
+                "Os Portões Halani"
+              ]
+            },
+            {
+              "id": "deshar",
+              "texto": "**Deshar**: Pegar a Final Letter e entregar ao Shambrin na caravana (+2 pontos de set)",
+              "areas": [
+                "Deshar"
+              ]
+            },
+            {
+              "id": "path-of-mourning",
+              "texto": "**Caminho do Luto** (Path of Mourning): Seguir para Spires of Deshar",
+              "areas": [
+                "Path of Mourning",
+                "Caminho do Luto"
+              ]
+            },
+            {
+              "id": "spires-of-deshar",
+              "texto": "**As Torres de Deshar** (Spires of Deshar): Rezar no santuário das Sisters of Garukhan (+10% res. raio) e matar Tor Gul · chefe: **Tor Gul**",
+              "areas": [
+                "Spires of Deshar",
+                "As Torres de Deshar"
+              ]
+            },
+            {
+              "id": "dreadnought",
+              "texto": "**Couraçado** (The Dreadnought): Matar Jamanra e ir para o Sandswept Marsh (Ato 3) · chefe: **Jamanra, the Abomination**",
+              "areas": [
+                "The Dreadnought",
+                "Couraçado"
+              ]
+            }
+          ],
+          "nota": "Cidade: **A Caravana Ardura**. Rota de guias de terceiros (conquestcapped, metabot.gg, outputlag), não do autor da build: confira no jogo."
+        },
+        {
+          "id": "permanentes",
+          "titulo": "Recompensas permanentes do Ato 2",
+          "tipo": "checklist",
+          "itens": [
+            {
+              "id": "keth-1",
+              "texto": "+2 pontos de passiva de set de armas: Matar Kabala e usar o Book of Specialisation (Keth)",
+              "areas": [
+                "Keth"
+              ]
+            },
+            {
+              "id": "deshar-1",
+              "texto": "+2 pontos de passiva de set de armas: Entregar a Final Letter ao Shambrin na caravana (Deshar)",
+              "areas": [
+                "Deshar"
+              ]
+            },
+            {
+              "id": "spires-of-deshar-1",
+              "texto": "+10% Resistência a Raio: Rezar no santuário das Sisters of Garukhan (As Torres de Deshar)",
+              "areas": [
+                "Spires of Deshar",
+                "As Torres de Deshar"
+              ]
+            },
+            {
+              "id": "valley-of-the-titans-1",
+              "texto": "+1 espaço de Charm e 30% de cargas de Charm ou duração de Charm (à escolha, dá para trocar depois): Colocar as relíquias Sun Clan e Kabala Clan no Relic Altar (Vale dos Titãs)",
+              "areas": [
+                "The Valley of the Titans",
+                "Vale dos Titãs"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "extras",
+          "titulo": "Extras",
+          "tipo": "lista",
+          "itens": [
+            "Ninth Treasure of Keth: escolher joia Ruby, Emerald ou Sapphire",
+            "Elemental Offering: escolher anel Ruby, Sapphire ou Topaz",
+            "Djinn Barya de Balbala (Watchful Twins, Deshar) permite repetir o Trial, mas sem pontos extras de ascendência"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ato3",
+      "nome": "Ato 3",
+      "cidade": [
+        "Ziggurat Encampment",
+        "Acampamento Zigurate"
+      ],
+      "areas": [
+        "Ziggurat Encampment",
+        "Acampamento Zigurate",
+        "Sandswept Marsh",
+        "Pântano das Areias",
+        "Jungle Ruins",
+        "Ruínas da Selva",
+        "Venom Crypts",
+        "As Criptas Venenosas",
+        "Infested Barrens",
+        "Terras Infestadas",
+        "Azak Bog",
+        "O Charco Azak",
+        "Chimeral Wetlands",
+        "Pantanal Quimérico",
+        "Jiquani's Machinarium",
+        "Maquinário de Jiquani",
+        "Jiquani's Sanctum",
+        "Santuário de Jiquani",
+        "Matlan Waterways",
+        "As Hidrovias de Matlan",
+        "Drowned City",
+        "A Cidade Submersa",
+        "Molten Vault",
+        "O Cofre Derretido",
+        "Apex of Filth",
+        "Ápice da Imundície",
+        "Temple of Kopec",
+        "Templo de Kopec",
+        "Utzaal",
+        "Aggorat",
+        "The Black Chambers",
+        "As Câmaras Sombrias",
+        "Mystic Refuge",
+        "Refúgio Místico",
+        "The Trial of Chaos",
+        "A Provação do Caos",
+        "Azak Village",
+        "Aldeia Azak",
+        "Imperilled Encampment",
+        "Acampamento em Perigo",
+        "Menacing Ritual Site",
+        "Local de Ritual Ameaçador",
+        "Foreboding Village",
+        "Vilarejo Sinistro"
+      ],
+      "secoes": [
+        {
+          "id": "rota",
+          "titulo": "Rota do Ato 3 (1.0) · áreas nível 33–45",
+          "tipo": "checklist",
+          "itens": [
+            {
+              "id": "sandswept-marsh",
+              "texto": "**Pântano das Areias** (Sandswept Marsh): Atravessar até o Ziggurat; Rootdredge dá [[Uncut Skill Gem]]; Orok Campsite (matar Garkam e Ranbu) dá Lesser Jeweller's Orb · chefe: **Rootdredge (opcional)**",
+              "areas": [
+                "Sandswept Marsh",
+                "Pântano das Areias"
+              ]
+            },
+            {
+              "id": "ziggurat-encampment",
+              "texto": "**Acampamento Zigurate** (Ziggurat Encampment): Falar com Alva, Oswald e o Hooded One sobre baixar a água",
+              "areas": [
+                "Ziggurat Encampment",
+                "Acampamento Zigurate"
+              ]
+            },
+            {
+              "id": "jungle-ruins",
+              "texto": "**Ruínas da Selva** (Jungle Ruins): Invocar Alva; matar Mighty Silverfist (+2 pontos de set); entrada da Venom Crypts · chefe: **Mighty Silverfist (opcional)**",
+              "areas": [
+                "Jungle Ruins",
+                "Ruínas da Selva"
+              ]
+            },
+            {
+              "id": "venom-crypts",
+              "texto": "**As Criptas Venenosas** (Venom Crypts): Pegar o Corpse-snake Venom e levar ao Servi (escolha permanente)",
+              "areas": [
+                "Venom Crypts",
+                "As Criptas Venenosas"
+              ]
+            },
+            {
+              "id": "infested-barrens",
+              "texto": "**Terras Infestadas** (Infested Barrens): Área central: seguir para Chimeral Wetlands; entrada da Azak Bog",
+              "areas": [
+                "Infested Barrens",
+                "Terras Infestadas"
+              ]
+            },
+            {
+              "id": "azak-bog",
+              "texto": "**O Charco Azak** (Azak Bog): Matar Ignagduk e usar o Gemrot Skull (+30 de Espírito) · chefe: **Ignagduk, the Bog Witch (opcional)**",
+              "areas": [
+                "Azak Bog",
+                "O Charco Azak"
+              ]
+            },
+            {
+              "id": "chimeral-wetlands",
+              "texto": "**Pantanal Quimérico** (Chimeral Wetlands): Matar Xyclucian (dropa a chave do Trial of Chaos) e seguir ao Machinarium · chefe: **Xyclucian**",
+              "areas": [
+                "Chimeral Wetlands",
+                "Pantanal Quimérico"
+              ]
+            },
+            {
+              "id": "jiquanis-machinarium",
+              "texto": "**Maquinário de Jiquani** (Jiquani's Machinarium): Usar Small Soul Cores nas portas; sala escondida: Blackjaw (+10% res. fogo) · chefe: **Blackjaw, the Remnant (opcional)**",
+              "areas": [
+                "Jiquani's Machinarium",
+                "Maquinário de Jiquani"
+              ]
+            },
+            {
+              "id": "jiquanis-sanctum",
+              "texto": "**Santuário de Jiquani** (Jiquani's Sanctum): Colocar 2 Medium Soul Cores nos geradores e usar a Large Soul Core com Alva · chefe: **Zicoatl**",
+              "areas": [
+                "Jiquani's Sanctum",
+                "Santuário de Jiquani"
+              ]
+            },
+            {
+              "id": "jungle-ruins-2",
+              "texto": "**Ruínas da Selva** (Jungle Ruins): Usar o Stone Altar para subir as Matlan Waterways",
+              "areas": [
+                "Jungle Ruins",
+                "Ruínas da Selva"
+              ]
+            },
+            {
+              "id": "matlan-waterways",
+              "texto": "**As Hidrovias de Matlan** (Matlan Waterways): Pisar nas placas para drenar os canais, puxar a alavanca grande e falar com Alva",
+              "areas": [
+                "Matlan Waterways",
+                "As Hidrovias de Matlan"
+              ]
+            },
+            {
+              "id": "drowned-city",
+              "texto": "**A Cidade Submersa** (Drowned City): Evitar a esfera verde-água; entrada opcional da Molten Vault",
+              "areas": [
+                "Drowned City",
+                "A Cidade Submersa"
+              ]
+            },
+            {
+              "id": "molten-vault",
+              "texto": "**O Cofre Derretido** (Molten Vault): Matar Mektul e levar o Hammer of Kamasa ao Oswald (Forgemaster's Bench) · chefe: **Mektul, the Forgemaster (opcional)**",
+              "areas": [
+                "Molten Vault",
+                "O Cofre Derretido"
+              ]
+            },
+            {
+              "id": "apex-of-filth",
+              "texto": "**Ápice da Imundície** (Apex of Filth): Matar a Queen of Filth e levar o ídolo da Temple Door à Alva · chefe: **Queen of Filth**",
+              "areas": [
+                "Apex of Filth",
+                "Ápice da Imundície"
+              ]
+            },
+            {
+              "id": "temple-of-kopec",
+              "texto": "**Templo de Kopec** (Temple of Kopec): Matar Ketzuli no último andar e invocar Alva para abrir o portal do tempo · chefe: **Ketzuli**",
+              "areas": [
+                "Temple of Kopec",
+                "Templo de Kopec"
+              ]
+            },
+            {
+              "id": "utzaal",
+              "texto": "**Utzaal**: Matar Viper Napuatzi · chefe: **Viper Napuatzi**",
+              "areas": [
+                "Utzaal"
+              ]
+            },
+            {
+              "id": "aggorat",
+              "texto": "**Aggorat**: Pegar um Sacrificial Heart de inimigos Vaal e apunhalar no altar Blood Sacrifice (+2 pontos de set)",
+              "areas": [
+                "Aggorat"
+              ]
+            },
+            {
+              "id": "black-chambers",
+              "texto": "**As Câmaras Sombrias** (The Black Chambers): Matar Doryani no Testing Pit, falar com Doryani, Hooded One e Alva; ir para Kingsmarch (Ato 4) · chefe: **Doryani**",
+              "areas": [
+                "The Black Chambers",
+                "As Câmaras Sombrias"
+              ]
+            }
+          ],
+          "nota": "Cidade: **Acampamento Zigurate**. Rota de guias de terceiros (conquestcapped, metabot.gg, outputlag), não do autor da build: confira no jogo."
+        },
+        {
+          "id": "permanentes",
+          "titulo": "Recompensas permanentes do Ato 3",
+          "tipo": "checklist",
+          "itens": [
+            {
+              "id": "jungle-ruins-1",
+              "texto": "+2 pontos de passiva de set de armas: Matar Mighty Silverfist (Ruínas da Selva)",
+              "areas": [
+                "Jungle Ruins",
+                "Ruínas da Selva"
+              ]
+            },
+            {
+              "id": "venom-crypts-1",
+              "texto": "Escolha permanente: 25% Stun Threshold, 30% Elemental Ailment Threshold ou 25% Mana Regeneration Rate (+ Artificer's Orb): Levar o Corpse-snake Venom ao Servi (The Slithering Dead) (As Criptas Venenosas)",
+              "areas": [
+                "Venom Crypts",
+                "As Criptas Venenosas"
+              ]
+            },
+            {
+              "id": "azak-bog-1",
+              "texto": "+30 de Espírito e [[Uncut Spirit Gem]]: Matar Ignagduk e usar o Gemrot Skull (O Charco Azak)",
+              "areas": [
+                "Azak Bog",
+                "O Charco Azak"
+              ]
+            },
+            {
+              "id": "jiquanis-machinarium-1",
+              "texto": "+10% Resistência a Fogo: Pôr uma Small Soul Core no Stone Altar, matar Blackjaw e usar o Flame Core (Maquinário de Jiquani (sala escondida))",
+              "areas": [
+                "Jiquani's Machinarium",
+                "Maquinário de Jiquani"
+              ]
+            },
+            {
+              "id": "aggorat-1",
+              "texto": "+2 pontos de passiva de set de armas: Sacrificial Heart no altar Blood Sacrifice (Aggorat)",
+              "areas": [
+                "Aggorat"
+              ]
+            },
+            {
+              "id": "molten-vault-1",
+              "texto": "Forgemaster's Bench, [[Uncut Skill Gem]] e Artificer's Orb: Matar Mektul e levar o Hammer of Kamasa ao Oswald (O Cofre Derretido)",
+              "areas": [
+                "Molten Vault",
+                "O Cofre Derretido"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "extras",
+          "titulo": "Extras",
+          "tipo": "lista",
+          "itens": [
+            "Trial of Chaos (ascendência): Xyclucian dropa o Chimeral Inscribed Ultimatum, usado no Temple of Chaos",
+            "Gwendolyn Albright (Jungle Ruins): baú com luvas raras garantidas",
+            "Sebastian Carroway (Infested Barrens): baú com botas raras garantidas",
+            "Ignagduk's Ghastly Spear entregue ao Servi: um charm mágico à escolha"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ato4",
+      "nome": "Ato 4",
+      "cidade": [
+        "Kingsmarch"
+      ],
+      "areas": [
+        "Kingsmarch",
+        "Isle of Kin",
+        "Ilha da Família",
+        "Volcanic Warrens",
+        "Galerias Vulcânicas",
+        "Kedge Bay",
+        "Baía Ancoreta",
+        "Journey's End",
+        "Fim da Jornada",
+        "Abandoned Prison",
+        "Prisão Abandonada",
+        "Solitary Confinement",
+        "Confinamento Solitário",
+        "Whakapanu Island",
+        "Ilha Whakapanu",
+        "Singing Caverns",
+        "Cavernas Cantoras",
+        "Shrike Island",
+        "Ilha dos Peneireiros",
+        "Eye of Hinekora",
+        "Olho de Hinekora",
+        "Halls of the Dead",
+        "Salão dos Mortos",
+        "Arastas",
+        "The Excavation",
+        "A Excavação",
+        "Ngakanu",
+        "Heart of the Tribe",
+        "Coração da Tribo",
+        "Trial of the Ancestors",
+        "Provação dos Ancestrais",
+        "Plunders Point",
+        "Ponto dos Saqueadores",
+        "Kinfolk Bestiary",
+        "Bestiário do Clã da Família",
+        "Lost Men Ritual Site",
+        "Local de Ritual dos Perdidos",
+        "Raider Village",
+        "Vila dos Saqueadores",
+        "Embattled Tribe",
+        "Tribo Disputada"
+      ],
+      "secoes": [
+        {
+          "id": "rota",
+          "titulo": "Rota do Ato 4 (1.0) · áreas nível 46–53",
+          "tipo": "checklist",
+          "itens": [
+            {
+              "id": "isle-of-kin",
+              "texto": "**Ilha da Família** (Isle of Kin): Seguir para Volcanic Warrens; Blind Beast é opcional; pedaço do mapa de Plunder's Point · chefe: **Blind Beast (opcional)**",
+              "areas": [
+                "Isle of Kin",
+                "Ilha da Família"
+              ]
+            },
+            {
+              "id": "volcanic-warrens",
+              "texto": "**Galerias Vulcânicas** (Volcanic Warrens): Matar Krutog · chefe: **Krutog, Lord of Kin**",
+              "areas": [
+                "Volcanic Warrens",
+                "Galerias Vulcânicas"
+              ]
+            },
+            {
+              "id": "kedge-bay",
+              "texto": "**Baía Ancoreta** (Kedge Bay): Seguir para Journey's End; pedaço do mapa",
+              "areas": [
+                "Kedge Bay",
+                "Baía Ancoreta"
+              ]
+            },
+            {
+              "id": "journeys-end",
+              "texto": "**Fim da Jornada** (Journey's End): Matar Captain Hartlin e Omniphobia, libertar Freya e falar com Tujen (+2 pontos de set) · chefe: **Captain Hartlin / Omniphobia**",
+              "areas": [
+                "Journey's End",
+                "Fim da Jornada"
+              ]
+            },
+            {
+              "id": "abandoned-prison",
+              "texto": "**Prisão Abandonada** (Abandoned Prison): Na Capela, a Goddess of Justice dá 30% de recuperação de frasco de Vida ou Mana",
+              "areas": [
+                "Abandoned Prison",
+                "Prisão Abandonada"
+              ]
+            },
+            {
+              "id": "solitary-confinement",
+              "texto": "**Confinamento Solitário** (Solitary Confinement): Matar The Prisoner · chefe: **The Prisoner**",
+              "areas": [
+                "Solitary Confinement",
+                "Confinamento Solitário"
+              ]
+            },
+            {
+              "id": "whakapanu-island",
+              "texto": "**Ilha Whakapanu** (Whakapanu Island): Matar o Great White One e levar o Shark Fin à Kaimana (Kaom's ou Rakiata's Lesson); pedaço do mapa · chefe: **Great White One (opcional)**",
+              "areas": [
+                "Whakapanu Island",
+                "Ilha Whakapanu"
+              ]
+            },
+            {
+              "id": "singing-caverns",
+              "texto": "**Cavernas Cantoras** (Singing Caverns): Matar Diamora, libertar Matiki e falar com ele no navio · chefe: **Diamora**",
+              "areas": [
+                "Singing Caverns",
+                "Cavernas Cantoras"
+              ]
+            },
+            {
+              "id": "shrike-island",
+              "texto": "**Ilha dos Peneireiros** (Shrike Island): Matar o Scourge of the Skies; pedaço do mapa · chefe: **Scourge of the Skies**",
+              "areas": [
+                "Shrike Island",
+                "Ilha dos Peneireiros"
+              ]
+            },
+            {
+              "id": "eye-of-hinekora",
+              "texto": "**Olho de Hinekora** (Eye of Hinekora): Silent Hall perto do fim: +5% de Mana máxima",
+              "areas": [
+                "Eye of Hinekora",
+                "Olho de Hinekora"
+              ]
+            },
+            {
+              "id": "halls-of-the-dead",
+              "texto": "**Salão dos Mortos** (Halls of the Dead): Fazer os 3 Tests of Strength (tatuagens), matar Yama e entregar a Silver Coin à Navali (+2 pontos de set) · chefe: **Yama the White**",
+              "areas": [
+                "Halls of the Dead",
+                "Salão dos Mortos"
+              ]
+            },
+            {
+              "id": "arastas",
+              "texto": "**Arastas**: Matar Torvian · chefe: **Torvian, Hand of the Saviour**",
+              "areas": [
+                "Arastas"
+              ]
+            },
+            {
+              "id": "excavation",
+              "texto": "**A Excavação** (The Excavation): Matar Benedictus · chefe: **Benedictus, First Herald of Utopia**",
+              "areas": [
+                "The Excavation",
+                "A Excavação"
+              ]
+            },
+            {
+              "id": "ngakanu",
+              "texto": "**Ngakanu**: Seguir para Heart of the Tribe",
+              "areas": [
+                "Ngakanu"
+              ]
+            },
+            {
+              "id": "heart-of-the-tribe",
+              "texto": "**Coração da Tribo** (Heart of the Tribe): Matar Tavakai e seguir para o Ato 5 · chefe: **Tavakai, the Chieftain**",
+              "areas": [
+                "Heart of the Tribe",
+                "Coração da Tribo"
+              ]
+            }
+          ],
+          "nota": "Cidade: **Kingsmarch**. Rota de guias de terceiros (conquestcapped, metabot.gg, outputlag), não do autor da build: confira no jogo."
+        },
+        {
+          "id": "permanentes",
+          "titulo": "Recompensas permanentes do Ato 4",
+          "tipo": "checklist",
+          "itens": [
+            {
+              "id": "journeys-end-1",
+              "texto": "+2 pontos de passiva de set de armas e [[Uncut Skill Gem]]: Matar Omniphobia e falar com Tujen (Fim da Jornada)",
+              "areas": [
+                "Journey's End",
+                "Fim da Jornada"
+              ]
+            },
+            {
+              "id": "halls-of-the-dead-1",
+              "texto": "+2 pontos de passiva de set de armas: Trial of the Ancestors depois de Yama; entregar a Silver Coin à Navali (Salão dos Mortos)",
+              "areas": [
+                "Halls of the Dead",
+                "Salão dos Mortos"
+              ]
+            },
+            {
+              "id": "eye-of-hinekora-1",
+              "texto": "+5% de Mana máxima: Silent Hall, atrás de um checkpoint perto do fim (Olho de Hinekora)",
+              "areas": [
+                "Eye of Hinekora",
+                "Olho de Hinekora"
+              ]
+            },
+            {
+              "id": "halls-of-the-dead-2",
+              "texto": "Tatuagem de Tawhoa: +5 Destreza ou +5% res. raio (trocável): Test of Strength de Tawhoa (Salão dos Mortos)",
+              "areas": [
+                "Halls of the Dead",
+                "Salão dos Mortos"
+              ]
+            },
+            {
+              "id": "halls-of-the-dead-3",
+              "texto": "Tatuagem de Tasalio: +5 Inteligência ou +5% res. frio (trocável): Test of Strength de Tasalio (Salão dos Mortos)",
+              "areas": [
+                "Halls of the Dead",
+                "Salão dos Mortos"
+              ]
+            },
+            {
+              "id": "halls-of-the-dead-4",
+              "texto": "Tatuagem de Ngamahu: +5 Força ou +5% res. fogo (trocável): Test of Strength de Ngamahu (Salão dos Mortos)",
+              "areas": [
+                "Halls of the Dead",
+                "Salão dos Mortos"
+              ]
+            },
+            {
+              "id": "abandoned-prison-1",
+              "texto": "30% de recuperação de frasco de Vida ou Mana (trocável): Goddess of Justice (Prisão Abandonada, Capela)",
+              "areas": [
+                "Abandoned Prison",
+                "Prisão Abandonada"
+              ]
+            },
+            {
+              "id": "whakapanu-island-1",
+              "texto": "Kaom's Lesson (30% Armadura, Evasão e ES) ou Rakiata's Lesson (trocável): Matar o Great White One e levar o Shark Fin à Kaimana (Ilha Whakapanu)",
+              "areas": [
+                "Whakapanu Island",
+                "Ilha Whakapanu"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dica",
+          "titulo": "Dica da build",
+          "tipo": "lista",
+          "itens": [
+            "Nas tatuagens, a build (Destreza/Força) costuma preferir Destreza ou resistência que estiver faltando; dá para trocar depois."
+          ]
+        },
+        {
+          "id": "extras",
+          "titulo": "Extras",
+          "tipo": "lista",
+          "itens": [
+            "Plunder's Point (Expedition opcional): juntar os 4 pedaços do mapa (Isle of Kin, Kedge Bay, Whakapanu Island, Shrike Island) e levar ao Makoru"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ato5",
+      "nome": "Ato 5",
+      "cidade": [
+        "The Hideaway",
+        "O Refúgio"
+      ],
+      "areas": [
+        "The Hideaway",
+        "O Refúgio",
+        "Oriath Harbour",
+        "Porto de Oriath",
+        "Slums of Theopolis",
+        "Favelas de Teópolis",
+        "The Cisterns",
+        "As Cisternas",
+        "Plaza of Patrons",
+        "Esplanada dos Mecenas",
+        "Grand Arena",
+        "A Grande Arena",
+        "Eternal Pantheon",
+        "Panteão Eterno",
+        "Hallowed Tombs",
+        "As Tumbas Santificadas",
+        "Blighted Crypt",
+        "Cripta Infestada",
+        "Gardens of Cecilia",
+        "Jardins de Cecilia",
+        "Fallen Estates",
+        "Propriedades Caídas",
+        "Den of Pleasure",
+        "Antro dos Prazeres",
+        "Estate of the High Templar",
+        "Propriedade do Sumo Templário",
+        "The Undercroft",
+        "A Cripta Subterrânea",
+        "Cradle of the Nine",
+        "Berço dos Nove",
+        "Procession Hall",
+        "O Salão da Procissão",
+        "Noble Terraces",
+        "Esplanadas Nobres",
+        "Square of the Saviour",
+        "Praça do Salvador",
+        "Garrisoned Estate",
+        "Propriedade Guarnecida",
+        "Twilight Watchtower",
+        "Torre de Vigia do Crepúsculo",
+        "Enslavement Quarry",
+        "Pedreira de Escravização",
+        "Heretical Temple",
+        "Templo Herético"
+      ],
+      "secoes": [
+        {
+          "id": "rota",
+          "titulo": "Rota do Ato 5 (1.0) · áreas nível 54–60",
+          "tipo": "checklist",
+          "itens": [
+            {
+              "id": "oriath-harbour",
+              "texto": "**Porto de Oriath** (Oriath Harbour): Matar o Admiral raro (chave do baú da Fair Marylene), libertar Cedrus e matar Odyg · chefe: **Odyg, the Watch Sergeant**",
+              "areas": [
+                "Oriath Harbour",
+                "Porto de Oriath"
+              ]
+            },
+            {
+              "id": "hideaway",
+              "texto": "**O Refúgio** (The Hideaway): Falar com Cedrus, Hooded One e Elwynian (inicia Restoring the Supply)",
+              "areas": [
+                "The Hideaway",
+                "O Refúgio"
+              ]
+            },
+            {
+              "id": "slums-of-theopolis",
+              "texto": "**Favelas de Teópolis** (Slums of Theopolis): Achar a entrada das Cisterns (única área do ato sem waypoint) · chefe: **Ursea (opcional)**",
+              "areas": [
+                "Slums of Theopolis",
+                "Favelas de Teópolis"
+              ]
+            },
+            {
+              "id": "cisterns",
+              "texto": "**As Cisternas** (The Cisterns): Destruir os Roach Nests na roda d'água, abrir Rafe's Confession e matar o Vermin Lord · chefe: **The Vermin Lord**",
+              "areas": [
+                "The Cisterns",
+                "As Cisternas"
+              ]
+            },
+            {
+              "id": "plaza-of-patrons",
+              "texto": "**Esplanada dos Mecenas** (Plaza of Patrons): Invocar Cedrus para iniciar Dear Veronica; entrada da Grand Arena · chefe: **The Profane Colossus (opcional)**",
+              "areas": [
+                "Plaza of Patrons",
+                "Esplanada dos Mecenas"
+              ]
+            },
+            {
+              "id": "grand-arena",
+              "texto": "**A Grande Arena** (Grand Arena): Matar Thrax e levar Veronica de volta ao Hideaway (+2 pontos de set) · chefe: **Thrax, Cyclops of Trarthus (opcional)**",
+              "areas": [
+                "Grand Arena",
+                "A Grande Arena"
+              ]
+            },
+            {
+              "id": "eternal-pantheon",
+              "texto": "**Panteão Eterno** (Eternal Pantheon): Resolver o Ring of Statues e falar com Innocence com Cedrus e o Hooded One invocados · chefe: **Phanos (opcional)**",
+              "areas": [
+                "Eternal Pantheon",
+                "Panteão Eterno"
+              ]
+            },
+            {
+              "id": "hallowed-tombs",
+              "texto": "**As Tumbas Santificadas** (Hallowed Tombs): Caminho lateral para a Blighted Crypt · chefe: **Caelus (opcional)**",
+              "areas": [
+                "Hallowed Tombs",
+                "As Tumbas Santificadas"
+              ]
+            },
+            {
+              "id": "blighted-crypt",
+              "texto": "**Cripta Infestada** (Blighted Crypt): Invocar Elwynian, destruir o Heart of the Blight e usar o Gemcrust Skull (+40 de Espírito) · chefe: **Heart of the Blight (opcional)**",
+              "areas": [
+                "Blighted Crypt",
+                "Cripta Infestada"
+              ]
+            },
+            {
+              "id": "gardens-of-cecilia",
+              "texto": "**Jardins de Cecilia** (Gardens of Cecilia): Saquear o Hedge Maze e ir para as Fallen Estates",
+              "areas": [
+                "Gardens of Cecilia",
+                "Jardins de Cecilia"
+              ]
+            },
+            {
+              "id": "fallen-estates",
+              "texto": "**Propriedades Caídas** (Fallen Estates): Chegar ao portão e invocar Cedrus e Elwynian; entrada lateral do Den of Pleasure",
+              "areas": [
+                "Fallen Estates",
+                "Propriedades Caídas"
+              ]
+            },
+            {
+              "id": "den-of-pleasure",
+              "texto": "**Antro dos Prazeres** (Den of Pleasure): Matar Armando e ler o Book of Specialisation (+2 pontos de set) · chefe: **Armando, the Showman (opcional)**",
+              "areas": [
+                "Den of Pleasure",
+                "Antro dos Prazeres"
+              ]
+            },
+            {
+              "id": "estate-of-the-high-templar",
+              "texto": "**Propriedade do Sumo Templário** (Estate of the High Templar): Pôr os 4 bustos nos pedestais do Dining Hall e matar Siro · chefe: **Siro**",
+              "areas": [
+                "Estate of the High Templar",
+                "Propriedade do Sumo Templário"
+              ]
+            },
+            {
+              "id": "undercroft",
+              "texto": "**A Cripta Subterrânea** (The Undercroft): Achar a saída para o Cradle of the Nine",
+              "areas": [
+                "The Undercroft",
+                "A Cripta Subterrânea"
+              ]
+            },
+            {
+              "id": "cradle-of-the-nine",
+              "texto": "**Berço dos Nove** (Cradle of the Nine): Ver a cerimônia, falar com Essie e matar Paulius · chefe: **Paulius**",
+              "areas": [
+                "Cradle of the Nine",
+                "Berço dos Nove"
+              ]
+            },
+            {
+              "id": "procession-hall",
+              "texto": "**O Salão da Procissão** (Procession Hall): Matar Nero · chefe: **Nero**",
+              "areas": [
+                "Procession Hall",
+                "O Salão da Procissão"
+              ]
+            },
+            {
+              "id": "noble-terraces",
+              "texto": "**Esplanadas Nobres** (Noble Terraces): Matar Magnus e puxar a alavanca do Sea Gate · chefe: **Magnus**",
+              "areas": [
+                "Noble Terraces",
+                "Esplanadas Nobres"
+              ]
+            },
+            {
+              "id": "square-of-the-saviour",
+              "texto": "**Praça do Salvador** (Square of the Saviour): Matar Lumerius e terminar o ato · chefe: **Lumerius, the Saviour**",
+              "areas": [
+                "Square of the Saviour",
+                "Praça do Salvador"
+              ]
+            }
+          ],
+          "nota": "Cidade: **O Refúgio**. Rota de guias de terceiros (conquestcapped, metabot.gg, outputlag), não do autor da build: confira no jogo."
+        },
+        {
+          "id": "permanentes",
+          "titulo": "Recompensas permanentes do Ato 5",
+          "tipo": "checklist",
+          "itens": [
+            {
+              "id": "cisterns-1",
+              "texto": "5% de Vida máxima: Destruir os Roach Nests e beber o Mysterious Vial que o Elwynian dá no Hideaway (As Cisternas)",
+              "areas": [
+                "The Cisterns",
+                "As Cisternas"
+              ]
+            },
+            {
+              "id": "grand-arena-1",
+              "texto": "+2 pontos de passiva de set de armas: Matar Thrax, levar Veronica de volta e pegar o livro com Cedrus ou Elwynian (A Grande Arena)",
+              "areas": [
+                "Grand Arena",
+                "A Grande Arena"
+              ]
+            },
+            {
+              "id": "blighted-crypt-1",
+              "texto": "+40 de Espírito e [[Uncut Skill Gem]] (nível 14): Destruir o Heart of the Blight, usar o Gemcrust Skull e pegar a recompensa do Elwynian (Cripta Infestada)",
+              "areas": [
+                "Blighted Crypt",
+                "Cripta Infestada"
+              ]
+            },
+            {
+              "id": "den-of-pleasure-1",
+              "texto": "+2 pontos de passiva de set de armas e 5 Rogue's Markers: Matar Armando e ler o livro (Antro dos Prazeres)",
+              "areas": [
+                "Den of Pleasure",
+                "Antro dos Prazeres"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "meta",
+          "titulo": "Meta de nível",
+          "tipo": "lista",
+          "itens": [
+            "Chegue ao **Lumerius** (chefe final do ato) no nível **59–61**. O app avisa ao subir de nível se você estiver abaixo."
+          ]
+        },
+        {
+          "id": "dica",
+          "titulo": "Dica da build",
+          "tipo": "lista",
+          "itens": [
+            "Freythorn (30) + Azak Bog (30) + Blighted Crypt (40) = 100 de Espírito só de missões: dá para Grim Bargain (60) + uma gema de 30, sem contar equipamento. Confira o total no jogo."
+          ]
+        },
+        {
+          "id": "estatuas",
+          "titulo": "Puzzle das estátuas (Panteão Eterno)",
+          "tipo": "lista",
+          "itens": [
+            "8 estátuas em volta do baú; usar uma vira ela e as duas vizinhas. Objetivo: todos os cajados levantados. Três abaixadas seguidas: use a do meio. Uma abaixada: use-a, pule uma, use as duas seguintes, pule uma, use as duas seguintes (5 usos). Outros casos: resolva os grupos de três primeiro."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ato6",
+      "nome": "Ato 6",
+      "cidade": [
+        "All That Remains",
+        "Tudo o que Resta"
+      ],
+      "areas": [
+        "All That Remains",
+        "Tudo o que Resta",
+        "Corrupted Expanse",
+        "Extensão Corrompida",
+        "Asala's Dream",
+        "Sonho de Asala",
+        "Doryani's Dream",
+        "Sonho de Doryani",
+        "Tavakai's Dream",
+        "Sonho de Tavakai",
+        "Oriana's Dream",
+        "Sonho de Oriana",
+        "Domain of the Beast",
+        "Domínio da Besta",
+        "Nexus of Nightmare",
+        "Nexus do Pesadelo",
+        "The Ziggurat Refuge",
+        "O Refúgio Zigurate"
+      ],
+      "secoes": [
+        {
+          "id": "rota",
+          "titulo": "Rota do Ato 6 (1.0) · áreas nível 61–64",
+          "tipo": "checklist",
+          "itens": [
+            {
+              "id": "corrupted-expanse",
+              "texto": "**Extensão Corrompida** (Corrupted Expanse): Seguir para os sonhos",
+              "areas": [
+                "Corrupted Expanse",
+                "Extensão Corrompida"
+              ]
+            },
+            {
+              "id": "asalas-dream",
+              "texto": "**Sonho de Asala** (Asala's Dream): Matar Asala (fraca a fogo) · chefe: **Asala, the Divine Sekhema**",
+              "areas": [
+                "Asala's Dream",
+                "Sonho de Asala"
+              ]
+            },
+            {
+              "id": "doryanis-dream",
+              "texto": "**Sonho de Doryani** (Doryani's Dream): Matar Doryani (fraco a fogo) · chefe: **Doryani, the Prodigium**",
+              "areas": [
+                "Doryani's Dream",
+                "Sonho de Doryani"
+              ]
+            },
+            {
+              "id": "tavakais-dream",
+              "texto": "**Sonho de Tavakai** (Tavakai's Dream): Matar Tavakai · chefe: **Tavakai, the Ngakuramakoi**",
+              "areas": [
+                "Tavakai's Dream",
+                "Sonho de Tavakai"
+              ]
+            },
+            {
+              "id": "orianas-dream",
+              "texto": "**Sonho de Oriana** (Oriana's Dream): Matar Oriana (+2 pontos de set; o livro pode cair devagar, espere e confira a bolsa) · chefe: **Oriana, the Fractured**",
+              "areas": [
+                "Oriana's Dream",
+                "Sonho de Oriana"
+              ]
+            },
+            {
+              "id": "domain-of-the-beast",
+              "texto": "**Domínio da Besta** (Domain of the Beast): Seguir para o Nexus of Nightmare",
+              "areas": [
+                "Domain of the Beast",
+                "Domínio da Besta"
+              ]
+            },
+            {
+              "id": "nexus-of-nightmare",
+              "texto": "**Nexus do Pesadelo** (Nexus of Nightmare): Matar The Beast, chefe final da campanha (+2 pontos de set) · chefe: **The Beast**",
+              "areas": [
+                "Nexus of Nightmare",
+                "Nexus do Pesadelo"
+              ]
+            }
+          ],
+          "nota": "Cidade: **Tudo o que Resta**. Rota de guias de terceiros (conquestcapped, metabot.gg, outputlag), não do autor da build: confira no jogo."
+        },
+        {
+          "id": "permanentes",
+          "titulo": "Recompensas permanentes do Ato 6",
+          "tipo": "checklist",
+          "itens": [
+            {
+              "id": "orianas-dream-1",
+              "texto": "+2 pontos de passiva de set de armas: Matar Oriana e pegar o Book of Specialisation (Sonho de Oriana)",
+              "areas": [
+                "Oriana's Dream",
+                "Sonho de Oriana"
+              ]
+            },
+            {
+              "id": "nexus-of-nightmare-1",
+              "texto": "+2 pontos de passiva de set de armas: Matar The Beast e pegar o Book of Specialisation (Nexus do Pesadelo)",
+              "areas": [
+                "Nexus of Nightmare",
+                "Nexus do Pesadelo"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "meta",
+          "titulo": "Meta de nível",
+          "tipo": "lista",
+          "itens": [
+            "Chegue ao **The Beast** (chefe final do ato) no nível **64–65**. O app avisa ao subir de nível se você estiver abaixo."
+          ]
+        },
+        {
+          "id": "extras",
+          "titulo": "Extras",
+          "tipo": "lista",
+          "itens": [
+            "O Ato 6 não tem recompensa de Espírito, resistência ou Vida, e o Varric não tem missão aqui"
+          ]
+        }
+      ]
+    }
+  ],
+  "gemas": {
+    "habilidades": [
+      {
+        "nome": "Dagger Stab",
+        "suportes": [
+          "Concentrated Area",
+          "Brutality I"
+        ],
+        "set": "Set 2",
+        "descricao": "Golpeia com a adaga; ao emboscar, avança até o alvo.",
+        "funcao": "fecha o combo contra inimigos fortes e chefes."
+      },
+      {
+        "nome": "Viper Strike",
+        "suportes": [
+          "Magnified Area I",
+          "Brutality I",
+          "Deadly Poison I"
+        ],
+        "set": "Set 2",
+        "descricao": "Estocada que envenena; de longe, avança e ativa Explosão Virulenta.",
+        "funcao": "envenena os grupos (combo contra grupos)."
+      },
+      {
+        "nome": "Ethereal Knives",
+        "suportes": [
+          "Brutality I",
+          "Retreat I"
+        ],
+        "set": "Set 1",
+        "descricao": "Salta para trás e arremessa um leque de adagas que empalam.",
+        "funcao": "aplica Impale em inimigos fortes e chefes."
+      },
+      {
+        "nome": "Shroud",
+        "suportes": [
+          "Second Wind I",
+          "(espaço livre)"
+        ],
+        "descricao": "Avança até o alvo e entra em Furtividade, deixando uma Penumbra que cega.",
+        "funcao": "abre o combo contra grupos: entra em Furtividade para a próxima habilidade emboscar."
+      },
+      {
+        "nome": "Blade of Night",
+        "suportes": [],
+        "set": "Set 2",
+        "descricao": "Trespassa com a adaga e ativa Aperto da Escuridão; ao emboscar, atinge em área.",
+        "funcao": "abre o combo contra inimigos fortes e chefes."
+      },
+      {
+        "nome": "Jagged Edge",
+        "suportes": [
+          "Prolonged Duration I"
+        ],
+        "descricao": "Remover empalamentos reveste suas armas com fragmentos que dão dano físico."
+      },
+      {
+        "nome": "Contagion",
+        "suportes": [],
+        "descricao": "Penalidade de caos; se o inimigo morrer, espalha o veneno e as penalidades.",
+        "funcao": "espalha o veneno pelo grupo quando um inimigo envenenado morre."
+      },
+      {
+        "nome": "Whirling Blades",
+        "suportes": [],
+        "descricao": "Gira para a frente arremessando facas em espiral que empalam.",
+        "funcao": "aplica Impale na variante com Whirling Blades."
+      },
+      {
+        "nome": "Blade Vortex",
+        "suportes": [],
+        "descricao": "Canalizando, remove empalamentos ao redor e cria lâminas que orbitam você.",
+        "funcao": "puxa os Impales (explosões) e reaplica o veneno."
+      },
+      {
+        "nome": "Eclipse",
+        "suportes": [],
+        "descricao": "Com glória máxima, seus ataques contam como Furtividade enquanto durarem as Trevas.",
+        "funcao": "a partir do nível 52, faz os ataques contarem como Emboscada."
+      },
+      {
+        "nome": "Pounce",
+        "suportes": [],
+        "descricao": "Vira lobisomem e salta, causando dano em área onde cai."
+      }
+    ],
+    "suportes_info": {
+      "Concentrated Area": {
+        "descricao": "Área menor, mas dano em área maior."
+      },
+      "Brutality I": {
+        "descricao": "Mais dano físico, sem os outros tipos de dano."
+      },
+      "Magnified Area I": {
+        "descricao": "Área de efeito maior."
+      },
+      "Deadly Poison I": {
+        "descricao": "Menos dano no acerto, mas venenos mais fortes."
+      },
+      "Retreat I": {
+        "descricao": "Projéteis causam mais dano se você acertou corpo a corpo nos últimos 8 s."
+      },
+      "Second Wind I": {
+        "descricao": "Usos extras da recarga."
+      },
+      "Prolonged Duration I": {
+        "descricao": "Duração maior."
+      }
+    },
+    "nota_descricoes": "\"descricao\": resumo de 1 linha do texto oficial em português (poe2db). \"funcao\": para que serve na build, tirado da rotação e do resumo do guia. Edite à vontade.",
+    "nota_habilidades": "O guia não informa os suportes completos de Contagion, Whirling Blades, Blade Vortex, Eclipse e Pounce.",
+    "espirito": [
+      {
+        "nome": "Wind Dancer",
+        "custo": 30,
+        "texto": "evasão"
+      },
+      {
+        "nome": "Ghost Dance",
+        "custo": 30,
+        "texto": "escudo de energia"
+      },
+      {
+        "nome": "Grim Bargain",
+        "custo": 60,
+        "texto": "endgame. Use **Blade of Night** antes de ter espírito para ela."
+      }
+    ],
+    "overlay": [
+      "Viper Strike",
+      "Contagion",
+      "Ethereal Knives",
+      "Dagger Stab",
+      "Shroud",
+      "Blade of Night"
+    ],
+    "niveis": {
+      "Dagger Stab": 1,
+      "Viper Strike": 1,
+      "Ethereal Knives": 1,
+      "Shroud": 1,
+      "Contagion": 1,
+      "Blade of Night": 3,
+      "Pounce": 3,
+      "Jagged Edge": 4,
+      "Whirling Blades": 7,
+      "Blade Vortex": 11,
+      "Eclipse": 13,
+      "Concentrated Area": 1,
+      "Brutality I": 1,
+      "Magnified Area I": 1,
+      "Retreat I": 1,
+      "Prolonged Duration I": 1,
+      "Deadly Poison I": 2,
+      "Second Wind I": 2,
+      "Wind Dancer": 4,
+      "Ghost Dance": 4,
+      "Grim Bargain": 8
+    },
+    "nota_niveis": "Nível da gema não lapidada (Uncut Gem) necessária, segundo o poe2db. O aviso aparece quando você chega nesse nível."
+  },
+  "ascendencia": {
+    "ordem": [
+      {
+        "pontos": "1–2",
+        "nos": [
+          "Maligaro's Workshop"
+        ],
+        "texto": "Impales Espectrais e dano Caos em área",
+        "fixo": true
+      },
+      {
+        "pontos": "3–4",
+        "nos": [
+          "The Grand Heist",
+          "Maligaro's Perfection"
+        ],
+        "texto": "pegando Maligaro's Perfection",
+        "fixo": true
+      },
+      {
+        "pontos": "5–6",
+        "nos": [
+          "Stolen Sight"
+        ],
+        "texto": "precisão, evasão e crítico contra inimigos Cegos"
+      },
+      {
+        "pontos": "7–8",
+        "nos": [
+          "Cadigan's Forge",
+          "Runic Ward"
+        ],
+        "texto": "Runic Ward (o autor ainda está decidindo)"
+      }
+    ],
+    "alerta": "Se você não tiver como Cegar os inimigos com frequência, pegue Cadigan's Forge antes de Stolen Sight.",
+    "defesas": [
+      "Evasão ([[Wind Dancer]]), Deflexão, Escudo de Energia ([[Ghost Dance]]) e [[Runic Ward]]",
+      "Mais tarde: [[Chaos Inoculation]], que deixa a Vida em 1 e dá imunidade a Caos"
+    ]
+  },
+  "arvore": {
+    "pontos": "O planner mostra 123 pontos principais, mais 20 no Set 1 e 20 no Set 2.",
+    "dicas": [
+      "Priorize nós ofensivos e garanta atributos cedo.",
+      "Recompensas de missão dão pontos extras para o **segundo set de armas**: o planner mostra 123 pontos principais, mais 20 no Set 1 e 20 no Set 2.",
+      "O guia não lista os notáveis por nome. Importe o planner da Mobalytics no jogo/PoB para ver a árvore exata."
+    ],
+    "notaveis": [],
+    "pendente": "Notáveis e ordem da árvore não estão no guia original."
+  },
+  "equipamento": {
+    "grupos": [
+      {
+        "titulo": "Dano",
+        "itens": [
+          {
+            "texto": "Físico plano em anéis, arma e luvas",
+            "icones": [
+              "Ring",
+              "Dagger",
+              "Gloves"
+            ]
+          },
+          {
+            "texto": "% de dano Físico aumentado na arma",
+            "icones": [
+              "Dagger"
+            ]
+          },
+          {
+            "texto": "+níveis em habilidades Corpo a Corpo (luvas, arma ou amuleto)",
+            "icones": [
+              "Gloves",
+              "Dagger",
+              "Amulet"
+            ]
+          },
+          {
+            "texto": "Velocidade de movimento nas botas",
+            "icones": [
+              "Boots"
+            ]
+          }
+        ]
+      },
+      {
+        "titulo": "Defesa",
+        "itens": [
+          {
+            "texto": "Resistências: mantenha em 75% durante o leveling"
+          },
+          {
+            "texto": "Armadura e Vida; Força também dá Vida"
+          }
+        ]
+      },
+      {
+        "titulo": "Outros",
+        "itens": [
+          {
+            "texto": "Raridade de itens no início, para conseguir mais moedas e equipamentos"
+          },
+          {
+            "texto": "Talismã para mobilidade (esquiva da forma de lobisomem) ou use [[Pounce]]",
+            "icones": [
+              "Talisman"
+            ]
+          },
+          {
+            "texto": "Hardcore: escudo na mão secundária",
+            "icones": [
+              "Shield"
+            ]
+          },
+          {
+            "texto": "Amuletos de Carga (Charms): Safira, Topázio e Rubi",
+            "icones": [
+              "Sapphire Charm",
+              "Topaz Charm",
+              "Ruby Charm"
+            ]
+          },
+          {
+            "texto": "Frascos: Vida e Mana",
+            "icones": [
+              "Life Flask",
+              "Mana Flask"
+            ]
+          }
+        ]
+      }
+    ],
+    "nota": "O guia não cita únicos nem joias específicos."
+  },
+  "rotacao": {
+    "combos": [
+      {
+        "titulo": "Contra grupos",
+        "passos": [
+          "Shroud",
+          "Viper Strike",
+          "Contagion"
+        ]
+      },
+      {
+        "titulo": "Contra inimigos fortes e chefes",
+        "passos": [
+          "Blade of Night",
+          "Ethereal Knives",
+          "Dagger Stab"
+        ]
+      },
+      {
+        "titulo": "Variante com Whirling Blades",
+        "passos": [
+          "Shroud",
+          "Whirling Blades",
+          "Blade Vortex"
+        ],
+        "nota": "Nessa variante, Viper Strike cuida da área."
+      }
+    ],
+    "mecanica": [
+      "[[Viper Strike]] **envenena**.",
+      "[[Whirling Blades]] ou [[Ethereal Knives]] aplicam **Impale**.",
+      "Os Impales Espectrais adicionam dano Caos e explodem.",
+      "Puxar o Impale de um inimigo envenenado causa **outra explosão**.",
+      "[[Blade Vortex]] puxa os Impales e reaplica o veneno.",
+      "Dano Caos aplica Neurotoxina, que imobiliza."
+    ],
+    "alerta": "A mesma habilidade que aplica o Impale não consegue puxá-lo: acumule com uma e puxe com outra."
+  },
+  "novidades": {
+    "secoes": [
+      {
+        "titulo": "O que mudou e afeta esta build",
+        "itens": [
+          "**Veneno dura 4s** (antes eram 2s). Ficou melhor para o Viper Strike e o Contagion.",
+          "**Impale:** o limite de acúmulos caiu de 60 para 20, mas ficou bem mais fácil de aplicar. Não há mais Impale na árvore: ele vem das habilidades e da ascendência (Maligaro).",
+          "**Veneno e sangramento** saíram da árvore e agora vêm de habilidades, ascendência e equipamentos. Os suportes Poison I–III e Bleed foram removidos.",
+          "**Crítico ficou mais difícil:** quase todo crítico saiu da árvore, joias não rolam mais chance de crítico e luvas não rolam mais Critical Damage Bonus. Isso pesa pouco aqui, porque a build é de veneno e Caos.",
+          "**Charms:** agora são até 6 espaços (antes eram 3). Encha todos.",
+          "**Frascos:** os nós de frasco ficaram bem mais fortes (Mana cerca de 2,5×, Vida cerca de 2×). Pegue os que estiverem no seu caminho.",
+          "**Cargas** (Endurance, Frenzy e Power): os nós dão quase sempre só +1 de máximo.",
+          "**Tempo de ataque:** todas as habilidades usam Added Attack Time, e as recargas começam quando o efeito começa."
+        ]
+      },
+      {
+        "titulo": "Sistemas novos úteis",
+        "itens": [
+          "**Reciclar gemas:** o Hooded One troca uma gema de habilidade ou suporte por uma gema não lapidada do mesmo nível, pagando em ouro. Use isso quando trocar de habilidade.",
+          "**Respec grátis** para todos os personagens.",
+          "**Death Recap** (mostra do que você morreu), **Pausa Ativa** e troca livre entre mouse e controle.",
+          "Shift ao escolher o personagem entra direto na cidade."
+        ]
+      },
+      {
+        "titulo": "Campanha e endgame",
+        "itens": [
+          "A campanha agora tem **6 atos** (os Atos 5 e 6 são novos e terminam em Oriath). Os Interlúdios saíram.",
+          "O XP da campanha foi ajustado para você não ficar atrás do nível dos monstros.",
+          "Atlas novo, com 75 pontos. Esses pontos vêm só de mapas com fortaleza e de objetivos de missões."
+        ]
+      },
+      {
+        "titulo": "Liga Conquerors of Wraeclast",
+        "itens": [
+          "Você vira comandante: monta um exército, sitia castelos e disputa território com três facções. É o primeiro PvP do PoE 2.",
+          "Na campanha: resgate o **Varek** em Clearfell e junte os **mantimentos (supply caches)** que aparecem em toda área.",
+          "Completar 2, 4, 6 e 8 desafios libera peças do conjunto **Lordsworn**, exclusivo desta liga.",
+          "No Hardcore, se você morrer, o personagem vai para o Softcore."
+        ]
+      }
+    ],
+    "fontes": "Fontes: resumos das notas da 1.0 (ConquestCapped, Mobalytics, TheClick). Confira os números nas notas oficiais."
+  },
+  "faltando": [
+    "Nomes em português dos Atos 2–6: vieram do poe2db (pt) e ainda não foram vistos no seu Client.txt; confirme no jogo. O código G1_15 (Mansão de Ogham) é uma suposição: o ⚙ → Códigos de área mostra ✓ ou ⚠ quando você entrar lá.",
+    "Códigos do Client.txt do Ato 2 (o app aprende sozinho quando você entra na área; depois cole o resultado de ⚙ → Exportar códigos aprendidos. Até lá usa o prefixo G2_): A Caravana Ardura, Arredores de Vastiri, Pedreira Mawdun, Mina Mawdun, Os Portões Halani, Estreito da Traidora, Sertão dos Mastodontes, Os Fossos de Ossos, Keth, A Cidade Perdida, Santuários Enterrados, Vale dos Titãs, A Gruta do Titã, Deshar, Caminho do Luto, As Torres de Deshar, Couraçado.",
+    "Códigos do Client.txt do Ato 3 (o app aprende sozinho quando você entra na área; depois cole o resultado de ⚙ → Exportar códigos aprendidos. Até lá usa o prefixo G3_): Acampamento Zigurate, Pântano das Areias, Ruínas da Selva, As Criptas Venenosas, Terras Infestadas, O Charco Azak, Pantanal Quimérico, Maquinário de Jiquani, Santuário de Jiquani, As Hidrovias de Matlan, A Cidade Submersa, O Cofre Derretido, Ápice da Imundície, Templo de Kopec, Utzaal, Aggorat, As Câmaras Sombrias.",
+    "Códigos do Client.txt do Ato 4 (o app aprende sozinho quando você entra na área; depois cole o resultado de ⚙ → Exportar códigos aprendidos. Até lá usa o prefixo G4_): Kingsmarch, Ilha da Família, Galerias Vulcânicas, Baía Ancoreta, Fim da Jornada, Prisão Abandonada, Confinamento Solitário, Ilha Whakapanu, Cavernas Cantoras, Ilha dos Peneireiros, Olho de Hinekora, Salão dos Mortos, Arastas, A Excavação, Ngakanu, Coração da Tribo.",
+    "Códigos do Client.txt do Ato 5 (o app aprende sozinho quando você entra na área; depois cole o resultado de ⚙ → Exportar códigos aprendidos. Até lá usa o prefixo G5_): O Refúgio, Porto de Oriath, Favelas de Teópolis, As Cisternas, Esplanada dos Mecenas, A Grande Arena, Panteão Eterno, As Tumbas Santificadas, Cripta Infestada, Jardins de Cecilia, Propriedades Caídas, Antro dos Prazeres, Propriedade do Sumo Templário, A Cripta Subterrânea, Berço dos Nove, O Salão da Procissão, Esplanadas Nobres, Praça do Salvador.",
+    "Códigos do Client.txt do Ato 6 (o app aprende sozinho quando você entra na área; depois cole o resultado de ⚙ → Exportar códigos aprendidos. Até lá usa o prefixo G6_): Tudo o que Resta, Extensão Corrompida, Sonho de Asala, Sonho de Doryani, Sonho de Tavakai, Sonho de Oriana, Domínio da Besta, Nexus do Pesadelo.",
+    "Pesos dos itens: os valores iniciais são uma estimativa a partir das prioridades do guia; ajuste no app (aba Equipamento).",
+    "Rota dos Atos 2–6: veio de guias de terceiros (conquestcapped, metabot.gg, outputlag), não do autor da build; confira no jogo.",
+    "Suportes de Contagion, Whirling Blades, Blade Vortex, Eclipse, Pounce, Blade of Night e das gemas de espírito (Wind Dancer, Ghost Dance, Grim Bargain): o guia da Mobalytics não publica; estão só no vídeo do autor.",
+    "Segundo suporte do Shroud: no guia é um espaço vazio.",
+    "Variantes de gemas dos Atos 2-3 e 3-4: existem como abas no guia, mas sem lista de gemas.",
+    "Notáveis e ordem da árvore passiva: o guia mostra só a contagem de pontos.",
+    "Únicos e joias: o guia não cita.",
+    "Momento exato de Grim Bargain (troca com Ghost Dance/Wind Dancer) e de Chaos Inoculation: o guia diz só \"endgame\" e \"quando as outras defesas estiverem prontas\"."
+  ],
+  "pesosItens": {
+    "niveis": {
+      "muito_alto": 4,
+      "alto": 3,
+      "medio": 2,
+      "baixo": 1,
+      "zero": 0
+    },
+    "armas_principais": [
+      "adaga"
+    ],
+    "stats": {
+      "fis_plano": {
+        "rotulo": "dano físico plano",
+        "peso": "muito_alto",
+        "unidade": 5,
+        "espacos": [
+          "anel",
+          "luvas"
+        ]
+      },
+      "dps_fisico": {
+        "rotulo": "DPS físico",
+        "peso": "muito_alto",
+        "unidade": 10,
+        "espacos": [
+          "arma"
+        ]
+      },
+      "nivel_melee": {
+        "rotulo": "nível de hab. corpo a corpo",
+        "peso": "muito_alto",
+        "unidade": 1
+      },
+      "vel_mov": {
+        "rotulo": "velocidade de movimento",
+        "peso": "alto",
+        "unidade": 10,
+        "espacos": [
+          "botas"
+        ]
+      },
+      "res_fogo": {
+        "rotulo": "res. fogo",
+        "peso": "alto",
+        "unidade": 10,
+        "teto": 75
+      },
+      "res_frio": {
+        "rotulo": "res. frio",
+        "peso": "alto",
+        "unidade": 10,
+        "teto": 75
+      },
+      "res_raio": {
+        "rotulo": "res. raio",
+        "peso": "alto",
+        "unidade": 10,
+        "teto": 75
+      },
+      "res_caos": {
+        "rotulo": "res. caos",
+        "peso": "alto",
+        "unidade": 10,
+        "teto": 75
+      },
+      "vida": {
+        "rotulo": "vida",
+        "peso": "medio",
+        "unidade": 20
+      },
+      "armadura": {
+        "rotulo": "armadura",
+        "peso": "medio",
+        "unidade": 100
+      },
+      "evasao": {
+        "rotulo": "evasão",
+        "peso": "medio",
+        "unidade": 100
+      },
+      "forca": {
+        "rotulo": "força",
+        "peso": "medio",
+        "unidade": 10
+      },
+      "raridade": {
+        "rotulo": "raridade",
+        "peso": "medio",
+        "unidade": 10,
+        "apos_nivel": {
+          "nivel": 40,
+          "peso": "baixo"
+        }
+      }
+    },
+    "nota": "Na arma, o dano físico plano e o % de dano físico já entram no DPS físico (Dano Físico × Ataques por Segundo). Resistências só contam até o teto de 75%."
+  },
+  "metas_de_nivel": [
+    {
+      "ato": 5,
+      "chefe_final": "Lumerius",
+      "nivel_sugerido": "59-61"
+    },
+    {
+      "ato": 6,
+      "chefe_final": "The Beast",
+      "nivel_sugerido": "64-65"
+    }
+  ],
+  "npcs": [
+    {
+      "nomes": [
+        "Leitis"
+      ]
+    },
+    {
+      "nomes": [
+        "Una"
+      ]
+    },
+    {
+      "nomes": [
+        "Finn"
+      ]
+    },
+    {
+      "nomes": [
+        "Renly"
+      ]
+    },
+    {
+      "nomes": [
+        "Varric",
+        "Varek"
+      ]
+    },
+    {
+      "nomes": [
+        "Zarka"
+      ]
+    },
+    {
+      "nomes": [
+        "Asala",
+        "Sekhema Asala"
+      ],
+      "atos": [
+        2
+      ]
+    },
+    {
+      "nomes": [
+        "Risu"
+      ]
+    },
+    {
+      "nomes": [
+        "Shambrin"
+      ]
+    },
+    {
+      "nomes": [
+        "Alva"
+      ]
+    },
+    {
+      "nomes": [
+        "Oswald"
+      ]
+    },
+    {
+      "nomes": [
+        "Servi"
+      ]
+    },
+    {
+      "nomes": [
+        "Doryani"
+      ],
+      "atos": [
+        3
+      ]
+    },
+    {
+      "nomes": [
+        "Tujen"
+      ]
+    },
+    {
+      "nomes": [
+        "Navali"
+      ]
+    },
+    {
+      "nomes": [
+        "Kaimana"
+      ]
+    },
+    {
+      "nomes": [
+        "Matiki"
+      ]
+    },
+    {
+      "nomes": [
+        "Freya"
+      ]
+    },
+    {
+      "nomes": [
+        "Cedrus"
+      ]
+    },
+    {
+      "nomes": [
+        "Elwynian"
+      ]
+    },
+    {
+      "nomes": [
+        "Essie"
+      ]
+    },
+    {
+      "nomes": [
+        "Innocence",
+        "Inocência"
+      ]
+    },
+    {
+      "nomes": [
+        "Hooded One",
+        "Encapuzado",
+        "O Encapuzado"
+      ]
+    }
+  ],
+  "nota_npcs": "Falas destes NPCs no Client.txt marcam sozinhas (\"✓ automático\") o primeiro objetivo pendente do ato que cita o NPC, se você estiver na área do objetivo ou na cidade do ato. \"atos\" limita onde o NPC conta (ex.: Asala é chefe no Ato 6). Objetivo com \"auto\": false nunca é marcado por fala (ex.: entregar 40 mantimentos exige mais que falar)."
+}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PoE2 Build</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="full">
+  <header id="topo">
+    <div class="barra">
+      <select id="sel-build" aria-label="Build"></select>
+      <input id="busca" type="search" placeholder="Buscar (Ctrl+F)" autocomplete="off" spellcheck="false">
+      <span id="st-area" class="st"></span>
+      <button id="bt-overlay" class="so-desk" title="Modo overlay (Ctrl+Shift+O)">Overlay</button>
+      <button id="bt-aj" class="so-desk" data-aba="ajustes" title="Ajustes">⚙</button>
+    </div>
+    <nav id="abas" role="tablist"></nav>
+  </header>
+  <main id="conteudo"></main>
+</div>
+
+<div id="ov" hidden>
+  <div class="ov-barra" data-tauri-drag-region>
+    <span id="ov-area" data-tauri-drag-region></span>
+    <input id="ov-op" type="range" min="20" max="100" step="5" title="Opacidade">
+    <button id="ov-full" title="Janela completa (Ctrl+Shift+O)">⤢</button>
+    <button id="ov-x" title="Esconder (Ctrl+Shift+B)">✕</button>
+  </div>
+  <div id="ov-corpo"></div>
+  <div id="ov-grip" title="Redimensionar"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

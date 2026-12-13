@@ -1,0 +1,8 @@
+node_modules/
+src-tauri/gen/
+src-tauri/target/
+
+instalador/
+*.msi
+*.exe
+src-tauri/.cargo/
