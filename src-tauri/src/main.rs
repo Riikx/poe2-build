@@ -369,7 +369,23 @@ impl Core {
                 extra.insert(k.clone(), v.as_f64().unwrap_or(0.0));
             }
         }
-        itens::Contexto { nivel, atributos, extra, limite_pct: c["limite_pct"].as_f64().unwrap_or(10.0) }
+        let limite_pct = c["limite_pct"].as_f64().unwrap_or(10.0);
+        drop(c);
+        // resistências de recompensas de missão já marcadas nas checklists
+        let r = self.recompensas();
+        for k in ["res_fogo", "res_frio", "res_raio"] {
+            *extra.entry(k.to_string()).or_insert(0.0) += r[k]["obtido"].as_f64().unwrap_or(0.0);
+        }
+        itens::Contexto { nivel, atributos, extra, limite_pct }
+    }
+
+    fn recompensas(&self) -> Value {
+        let b = self.build_json.lock().unwrap().clone();
+        let id = b["id"].as_str().unwrap_or("").to_string();
+        let prog = self.progresso();
+        let checks: std::collections::HashSet<String> =
+            prog[&id]["checks"].as_object().map(|o| o.iter().filter(|(_, v)| v.as_bool() == Some(true)).map(|(k, _)| k.clone()).collect()).unwrap_or_default();
+        abas::recompensas(&b, &checks)
     }
 
     fn equipados(&self) -> HashMap<String, itens::Item> {
@@ -1035,6 +1051,15 @@ fn inventario_resumo(core: C) -> Value {
     abas::inventario(&b, &pesos, &core.equipados(), &core.contexto())
 }
 
+/// Recompensas permanentes; `checks` vem da tela (mais novo que o progresso.json salvo).
+#[tauri::command]
+fn recompensas(core: C, checks: Option<Vec<String>>) -> Value {
+    match checks {
+        Some(c) => abas::recompensas(&core.build_json.lock().unwrap().clone(), &c.into_iter().collect()),
+        None => core.recompensas(),
+    }
+}
+
 #[tauri::command]
 fn gemas_plano(core: C, pegas: Vec<String>) -> Value {
     let b = core.build_json.lock().unwrap().clone();
@@ -1346,6 +1371,7 @@ fn main() {
             apagar_calibracao,
             inventario_resumo,
             gemas_plano,
+            recompensas,
             reiniciar_sessao
         ])
         .run(tauri::generate_context!())
@@ -1385,7 +1411,7 @@ mod testes_build {
                         assert!(!it["texto"].as_str().unwrap().is_empty());
                         // nos atos 2–6 toda área de item também está na lista do ato (detecção)
                         if i > 0 {
-                            for a in it["areas"].as_array().unwrap() {
+                            for a in it["areas"].as_array().into_iter().flatten() {
                                 assert!(areas.contains(&norm(a.as_str().unwrap())), "área {} fora de {}", a, ato["id"]);
                             }
                         }

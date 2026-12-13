@@ -2,6 +2,69 @@
 
 O que mudou em cada versão do PoE2 Build. A mais nova fica em cima.
 
+## 1.5.0 — 13/12/2026
+
+### Interface nova
+- Menu na **lateral** em vez de abas: Agora, Atos 1–6 (com progresso), Gemas, Ascendência, Árvore, Equipamento e
+  Rotação. O item aberto fica com brilho dourado. Embaixo: versão do app e se o Client.txt está sendo lido.
+- **Barra de cima**: nome do app, seletor de build, local atual ("📍 área · nível · Ato N"), botão Overlay e ⚙.
+- Tema escuro com molduras douradas finas e cantos ornamentados. Títulos em **Cinzel** e textos em **Inter**,
+  as duas fontes embutidas no app (licença OFL em `ui/fonts/`), sem internet. Sem animações e sem blur.
+- Cores: verde = feito/bom, dourado = atual/destaque, vermelho = faltando/ruim, âmbar = atenção.
+- Todo texto vem da build ou da detecção. O que o guia não tem aparece como "não informado no guia".
+
+### Agora
+- Faixa **Próximo objetivo** com o objetivo da rota e o chefe.
+- **Missões do Ato**: ✓ feitas (as automáticas têm "desfazer"), ➜ agora, ○ próximas e ★ recompensas opcionais
+  ainda não pegas, com o prêmio.
+- **Faça agora**: próxima gema (Uncut Skill Gem, pelo plano de gemas), próximo ponto de ascendência (onde ganhar
+  → qual nó) e o espaço de equipamento mais fraco.
+- **Recompensas permanentes**, somadas pelas checklists: Espírito x/100, pontos de passiva de set x/24, pontos de
+  ascendência da campanha x/4, Vida máxima (+20 e 5%) e resistências de missão (frio, raio, fogo: 10% cada).
+- **Linha da campanha** (Ato 1–6 com %), **Gemas atuais** (suportes e para que serve), **Equipamento (resumo)**
+  com o boneco e as próximas melhorias.
+- **Alertas** só do que o app sabe: resistência abaixo de 75% (itens marcados + missões), nível abaixo do sugerido
+  para o chefe, Client.txt parado, nível suspeito e recompensa permanente esquecida na área que você acabou de
+  sair (com "peguei" e "ok").
+
+### Atos 1–6
+- Progresso dos 6 atos no topo. Cada ato mostra a rota e as listas, as **recompensas** com ícone por tipo
+  (Espírito, passiva, Vida, resistência, charm) e o **resumo da campanha** com o nível sugerido para o chefe
+  final (quando o guia informa).
+
+### Gemas
+- Etapas: Ato 1, Ato 2, Ato 3, Atos 3–4, Ato 5, Nível 52 e Endgame, com a etapa atual destacada.
+- Tabela com gema, suportes, set de armas e quando pegar (✓ quando a etapa já passou ou a gema foi pega).
+- Ao lado: barra de **Espírito** e as gemas de espírito que cabem. Embaixo: "Próxima mudança".
+- O guia só detalha por escrito os Atos 1–2. As outras etapas dizem isso, em vez de inventar.
+
+### Ascendência, Árvore, Equipamento, Rotação
+- **Ascendência**: ordem com ícones, alerta do Cadigan's Forge e um cartão de **pontos** ganhos pelas checklists.
+  Novos itens nas recompensas: Trial of the Sekhemas (Ato 2) e Trial of Chaos (Ato 3), +2 pontos cada.
+- **Árvore**: sem árvore falsa. Mostra "não informado no guia", as dicas e um espaço para importar do Path of
+  Building no futuro.
+- **Equipamento**: boneco no layout do inventário (Set I, mão secundária, Set II com adaga + talismã para o Pounce),
+  2 frascos e até 6 charms. Cada espaço mostra a nota e a cor. Passe o mouse para ver o que procurar e o que você
+  usa. Ao lado: resistências, próximas melhorias e o último item copiado.
+- **Rotação**: os três combos em sequência, o ciclo de dano explicado e o aviso do Impale.
+
+### Overlay
+- Mais simples: local, próximo objetivo, gemas atuais e um alerta, com a mesma moldura.
+
+### Outras mudanças
+- As resistências das recompensas de missão marcadas agora entram nas comparações de itens e no Equipamento.
+- Ícones novos (poe2db): capacete, peitoral e cinto.
+
+### Consumo (medido com perfil WebView2 isolado, 30 s parado)
+| | 1.4.0 | 1.5.0 |
+|---|---|---|
+| Overlay | 59–62 MB | 61–64 MB (dentro da variação) |
+| Janela completa, tela Agora | 64–65 MB | 74 MB |
+| CPU parado | ~0 | ~0 |
+
+A tela Agora mostra bem mais coisa ao mesmo tempo. As molduras foram refeitas para pesar menos (de 83 para 74 MB),
+mas o conteúdo extra custa cerca de 9 MB. As outras telas e o overlay ficam iguais à 1.4.0.
+
 ## 1.4.0 — 13/12/2026
 
 ### Novo: abas automáticas no overlay

@@ -7,8 +7,8 @@ O que mudou em cada versão: [CHANGELOG.md](CHANGELOG.md). Instaladores: aba **R
 
 ## Instalar
 
-1. Rode `instalador\PoE2 Build_1.4.0_x64-setup.exe` (instala só para o seu usuário, sem pedir administrador).
-   Se preferir, use o `instalador\PoE2 Build_1.4.0_x64_pt-BR.msi`.
+1. Rode `instalador\PoE2 Build_1.5.0_x64-setup.exe` (instala só para o seu usuário, sem pedir administrador).
+   Se preferir, use o `instalador\PoE2 Build_1.5.0_x64_pt-BR.msi`.
 2. Abra o **PoE2 Build** pelo menu Iniciar.
 3. Clique em **⚙** e escolha o `Client.txt` do jogo. O app sugere o caminho se encontrar
    (ex.: `D:\SteamLibrary\steamapps\common\Path of Exile 2\logs\Client.txt`).
@@ -27,6 +27,18 @@ O que mudou em cada versão: [CHANGELOG.md](CHANGELOG.md). Instaladores: aba **R
 | `Ctrl+F` | busca (na janela completa) |
 
 Para trocar, edite as chaves `atalho_*` em `%APPDATA%\com.poe2build.app\config.json` com o app fechado.
+
+## Telas
+
+- **Agora**: próximo objetivo, missões do ato, "faça agora" (gema, ascendência, equipamento), recompensas
+  permanentes somadas pelas checklists (Espírito, pontos de set, ascendência, Vida, resistências de missão),
+  linha da campanha, gemas atuais, resumo do equipamento e alertas.
+- **Atos 1–6**: progresso, rota, recompensas do ato e nível sugerido do chefe final.
+- **Gemas** (por etapa), **Ascendência**, **Árvore**, **Equipamento** (boneco no layout do inventário) e
+  **Rotação**.
+- Tudo vem da build ou da detecção. O que falta no guia aparece como "não informado no guia".
+- Fontes Cinzel e Inter embutidas (`ui/fonts/`, licença OFL). Para uma arte de fundo no topo da tela Agora,
+  ponha `ui/img/banner.webp` (menos de 150 KB) e troque `TEM_BANNER` para `true` em `ui/app.js`.
 
 ## O que o app acompanha pelo Client.txt
 
@@ -175,7 +187,11 @@ Formato resumido:
              "overlay": ["Lightning Arrow"],
              // opcional: "descricao" (1 linha) e "funcao" (para que serve) em cada habilidade,
              // e "suportes_info": { "Brutality I": { "descricao": "..." } } — aparecem na seta ▸ das Gemas atuais
-             "niveis": { "Lightning Arrow": 1, "Brutality I": 1 } },   // nível em que a gema libera
+             "niveis": { "Lightning Arrow": 1, "Brutality I": 1 },      // nível em que a gema libera
+             // etapas da tela Gemas: "atos" ou "nivel" dizem quando a etapa é a atual;
+             // "igual_a" repete outra etapa; "todas": true lista todas as habilidades
+             "etapas": [ { "id": "ato1", "titulo": "Ato 1", "atos": [1],
+                           "habilidades": [ { "nome": "Lightning Arrow", "quando": "logo no começo" } ] } ] },
   "ascendencia": { "ordem": [ { "pontos": "1–2", "nos": ["Nome do nó"], "texto": "...", "fixo": true } ], "alerta": "", "defesas": [] },
   "arvore": { "pontos": "", "dicas": [], "notaveis": [] },
   "equipamento": { "grupos": [ { "titulo": "Dano", "itens": [ { "texto": "...", "icones": ["Ring"] } ] } ] },

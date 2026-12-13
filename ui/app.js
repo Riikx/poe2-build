@@ -25,11 +25,12 @@ const invoke = (cmd, args) => (DESK ? T.core.invoke(cmd, args) : Promise.resolve
 const S = {
   est: null, b: null, bid: null, aba: 'agora', area: null, ato: null,
   icones: new Set(), modo: 'completo', indice: [], busca: '', alvo: null, logMsg: null,
-  sessao: null, itens: null, avisosNivel: [], ocr: null, codigos: null, exportCod: null, exportMsg: null, ovAba: 'agora', ovAnterior: 'agora', ovAuto: false, inv: null, gplano: null, gravando: null, calib: null,
+  sessao: null, itens: null, avisosNivel: [], ocr: null, codigos: null, exportCod: null, exportMsg: null, rec: null, etapa: null, perdidas: [], versao: '', ovAba: 'agora', ovAnterior: 'agora', ovAuto: false, inv: null, gplano: null, gravando: null, calib: null,
 };
 const prog = () => (S.est.progresso[S.bid] ||= { checks: {}, ato: null });
 const marcado = (k) => !!prog().checks[k];
 let tSalvar = 0;
+let tDados;
 function salvarProg() {
   clearTimeout(tSalvar);
   tSalvar = setTimeout(() => api.salvarProgresso(S.est.progresso), 300);
@@ -179,66 +180,229 @@ function gemasCompactas() {
 }
 const lista = (itens, pref, ordenada) => `<${ordenada ? 'ol' : 'ul'}>${(itens || []).map((t, i) => `<li id="k-${pref}-${i}">${fmt(t)}</li>`).join('')}</${ordenada ? 'ol' : 'ul'}>`;
 
-// ---------------------------------------------------------------- abas
+// ---------------------------------------------------------------- barra lateral
+const ehAto = (id) => (S.b?.atos || []).some((a) => a.id === id);
 function abas() {
-  const a = [['agora', 'Agora']];
-  for (const ato of S.b?.atos || []) a.push([ato.id, ato.nome]);
-  a.push(['gemas', 'Gemas'], ['asc', 'Ascendência'], ['arvore', 'Árvore'], ['equip', 'Equipamento'], ['rot', 'Rotação'], ['novas', 'Novidades 1.0']);
-  return a;
+  const [ok, tot] = (S.b?.atos || []).reduce((a, ato) => { const [o, t] = contar(ato); return [a[0] + o, a[1] + t]; }, [0, 0]);
+  const n = (S.b?.atos || []).length;
+  return [
+    ['agora', 'Agora', '<span class="gl">✦</span>'],
+    ['atos', `Atos 1–${n}`, '<span class="gl">❖</span>', `${ok}/${tot}`],
+    ['gemas', 'Gemas', `<span class="gl">${ico('Uncut Skill Gem', 'm')}</span>`],
+    ['asc', 'Ascendência', `<span class="gl">${ico(((S.b?.ascendencia?.ordem || [])[0]?.nos || ['?'])[0], 'm')}</span>`],
+    ['arvore', 'Árvore', `<span class="gl">${ico('Chaos Inoculation', 'm')}</span>`],
+    ['equip', 'Equipamento', `<span class="gl">${ico('Dagger', 'm')}</span>`],
+    ['rot', 'Rotação', `<span class="gl">${ico('Blade Vortex', 'm')}</span>`],
+  ];
 }
 function renderAbas() {
-  $('#abas').innerHTML = abas().map(([id, nome]) => {
-    let extra = '';
-    const ato = (S.b?.atos || []).find((x) => x.id === id);
-    if (ato) { const [ok, tot] = contar(ato); if (tot) extra = `<small>${ok}/${tot}</small>`; }
-    const vivo = id === S.ato && S.area ? ' vivo' : '';
-    return `<button role="tab" class="${vivo}" data-aba="${id}" aria-selected="${S.aba === id}">${esc(nome)}${extra}</button>`;
-  }).join('');
+  const sel = (id) => (id === 'atos' ? ehAto(S.aba) : S.aba === id);
+  $('#abas').innerHTML = abas().map(([id, nome, gl, extra]) => {
+    const vivo = id === 'atos' && S.area ? ' vivo' : '';
+    return `<button role="tab" class="${vivo}" data-aba="${id}" aria-selected="${sel(id)}">${gl}<span><span class="tx">${esc(nome)}</span>${extra ? `<small>${extra}</small>` : ''}</span></button>`;
+  }).join('') + `<button role="tab" class="sec" data-aba="novas" aria-selected="${S.aba === 'novas'}"><span class="gl">✧</span>Novidades 1.0</button>`;
+  const i = S.logMsg;
+  const log = !DESK ? '' : !S.est.config.client_txt ? '<span>○ detecção desligada</span>'
+    : i?.parado ? '<span class="at">● Client.txt parado</span>' : i && !i.ok ? '<span class="at">● Client.txt com erro</span>' : '<span class="on">● Lendo Client.txt</span>';
+  $('#rodape').innerHTML = `${S.versao ? 'v' + esc(S.versao) + ' · ' : ''}${log}`;
+}
+
+// ---------------------------------------------------------------- dados calculados no Rust
+async function atualizarDados() {
+  if (!DESK || !S.b) return;
+  const p = prog();
+  const checks = Object.keys(p.checks || {}).filter((k) => p.checks[k]);
+  try {
+    [S.rec, S.inv, S.gplano] = await Promise.all([
+      invoke('recompensas', { checks }), invoke('inventario_resumo'), invoke('gemas_plano', { pegas: p.gemas_pegas || [] }),
+    ]);
+  } catch (_) { /* sem build */ }
+}
+const NAO = '<span class="mut">não informado no guia</span>';
+const TEM_BANNER = false; // vira true quando ui/img/banner.webp existir
+const SO_PC = '<span class="mut">disponível no app do PC</span>';
+const numAto = (id) => Number(String(id || '').replace(/\D/g, '')) || 1;
+// "**Mina Mawdun** (Mawdun Mine): Matar Rudja · chefe: **Rudja**" -> local, ação, chefe
+function partesObjetivo(texto) {
+  const [alvo, chefe] = String(texto || '').split(/\s*·\s*chefe:\s*/);
+  const i = alvo.indexOf(': ');
+  return i > 0 && plain(alvo.slice(0, i)).length <= 45 ? { local: alvo.slice(0, i), acao: alvo.slice(i + 2), chefe: chefe || '' } : { local: '', acao: alvo, chefe: chefe || '' };
+}
+// "+30 de Espírito e uma [[Uncut Spirit Gem]]: King in the Mists, em Freythorn" -> prêmio e onde
+const premio = (t) => String(t || '').split(':')[0];
+const ondeRec = (it) => (it.areas || []).slice(-1)[0] || String(it.texto || '').split(':').slice(1).join(':').replace(/\(.*$/, '').trim();
+function tipoRec(t) {
+  if (/Espírito/.test(t)) return ['esp', '✦', 'Uncut Spirit Gem'];
+  if (/ascendência/.test(t)) return ['asc', '♛', null];
+  if (/set de armas/.test(t)) return ['pas', '✚', null];
+  if (/Vida/.test(t)) return ['vida', '♥', null];
+  if (/Resistência|res\./.test(t)) return ['res', '◈', null];
+  if (/Charm/.test(t)) return ['charm', '⬡', 'Ruby Charm'];
+  return ['out', '•', null];
+}
+function itensDoAto(ato, permanentes) {
+  const out = [];
+  for (const sec of ato?.secoes || []) {
+    if (sec.tipo !== 'checklist' || (sec.id === 'permanentes') !== !!permanentes) continue;
+    for (const it of sec.itens) out.push({ k: `${ato.id}/${sec.id}/${it.id}`, it, sec });
+  }
+  return out;
+}
+function barra(rot, ob, tot, cls = '', pct) {
+  const pc = pct != null ? Math.round(pct) : tot ? Math.min(100, Math.round((ob / tot) * 100)) : 0;
+  return `<div class="barra-r"><div class="l"><span>${rot}</span><span>${ob} / ${tot}</span></div><div class="trilho ${cls}"><i style="width:${pc}%"></i></div></div>`;
+}
+function alertas() {
+  const out = [];
+  const nv = nivelPersonagem();
+  if (S.logMsg?.parado) out.push({ c: 'rd', h: 'Este Client.txt não está sendo atualizado. <a href="#" data-acao="aba-ajustes">Ver ⚙</a>' });
+  if (nivelSuspeito()) out.push({ c: 'at', h: `${esc(AVISO_NIVEL)}` });
+  if (nv && S.b) { const m = metaDoAto(nv, null); if (m?.abaixo) out.push({ c: 'at', h: esc(m.meta) }); }
+  if (S.inv?.equipados) {
+    const baixas = S.inv.resistencias.filter((r) => r.abaixo && r.chave !== 'res_caos');
+    if (baixas.length) out.push({ c: 'rd', h: `Resistência abaixo de 75%: ${baixas.map((r) => `${esc(r.rotulo.replace(/^res\. /, ''))} ${Math.round(r.valor)}%`).join(', ')} <span class="mut">(itens marcados + missões)</span>` });
+  }
+  S.perdidas.forEach((p, i) => out.push({ c: 'at', h: `Você saiu de <b>${esc(p.area)}</b> sem marcar: ${fmt(premio(p.texto))}`
+    + ` <button class="mini" data-acao="perdida-peguei" data-i="${i}">peguei</button> <button class="mini" data-acao="perdida-ok" data-i="${i}">ok</button>` }));
+  return out;
+}
+// próximo ponto de ascendência: primeiro grupo da ordem ainda não ganho + onde ganhar
+function proximoAsc() {
+  const ord = S.b.ascendencia?.ordem || [];
+  const ob = S.rec?.asc?.obtido || 0;
+  const grupo = ord.find((o) => (Number(String(o.pontos).split(/\D+/).filter(Boolean).pop()) || 0) > ob);
+  const it = (S.rec?.asc?.itens || []).find((x) => !x.feito);
+  const onde = it ? (it.texto.match(/Trial of (the )?[A-Z][a-z]+/) || [premio(it.texto)])[0] : 'Trials do endgame';
+  return grupo ? { onde, nos: grupo.nos || [], pontos: grupo.pontos } : null;
 }
 
 const R = {};
 R.agora = () => {
   const { ato, aqui, resto, prox } = proximos();
-  const a = S.area;
-  let h = `<h1>${esc(S.b.nome)}</h1><div class="mut">${esc(S.b.subtitulo || '')}${S.b.url ? ` · <a href="${esc(S.b.url)}" target="_blank" rel="noreferrer">guia original</a>` : ''}</div>`;
-  h += `<p>${fmt(S.b.resumo || '')}</p>`;
-  h += avisosNivelHtml();
-  h += ocrHtml();
-  if (a) {
-    const nv = nivelPersonagem();
-    if (nivelSuspeito()) h += `<div class="mut aviso-suspeito" data-acao="aba-ajustes">⚠ ${AVISO_NIVEL}</div>`;
-    h += `<div class="card status">${nv ? `Você está no <b>nível ${nv}</b>` : 'Você está'} em <b>${esc(a.area)}</b>`
-      + `${a.nivel ? ` <span class="mut">(área nível ${a.nivel}, ${esc(ato?.nome || '')})</span>` : ''}`
-      + `${prox ? `, próximo objetivo: ${fmt(prox.it.texto)}` : '.'}</div>`;
-  } else if (DESK && !S.est.config.client_txt) {
-    h += `<div class="card pend">Detecção automática de área desligada. <button data-acao="aba-ajustes">Escolher Client.txt</button></div>`;
-  } else if (DESK) {
-    h += `<div class="card pend">Aguardando você entrar numa área no jogo…</div>`;
+  const [titulo, sub] = String(S.b.nome || '').split(/\s+—\s+/);
+  let h = `<div class="banner painel ouro${TEM_BANNER ? ' arte' : ''}"><h1>${esc(titulo)}</h1>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}`
+    + `<div class="res">${fmt(S.b.resumo || '')}</div><div class="mut" style="position:relative">${esc(S.b.subtitulo || '')}${S.b.url ? ` · <a href="${esc(S.b.url)}" target="_blank" rel="noreferrer">guia original</a>` : ''}</div></div>`;
+  h += avisosNivelHtml() + ocrHtml();
+  if (DESK && !S.est.config.client_txt) h += `<div class="card pend">Detecção automática de área desligada. <button data-acao="aba-ajustes">Escolher Client.txt</button></div>`;
+  // próximo objetivo
+  if (prox) {
+    const o = partesObjetivo(prox.it.texto);
+    h += `<div class="objetivo painel ouro"><div class="ex">!</div><div><div class="ob1">Próximo objetivo${o.local ? ': ' + fmt(o.local) : ''}</div>`
+      + `<div class="ob2">${fmt(o.acao)}</div>${o.chefe ? `<div class="ob3">chefe: ${fmt(o.chefe)}</div>` : ''}</div></div>`;
+  } else h += `<div class="objetivo painel"><div class="ex">✓</div><div class="ob2">${ato?.pendente ? esc(ato.pendente) : 'Tudo marcado neste ato.'}</div></div>`;
+
+  // missões do ato
+  const todos = itensDoAto(ato, false);
+  const ip = prox ? todos.findIndex((x) => x.k === prox.k) : todos.length;
+  const feitos = todos.slice(0, Math.max(0, ip)).filter((x) => marcado(x.k)).slice(-2);
+  const depois = todos.slice(ip + 1).filter((x) => !marcado(x.k)).slice(0, 3);
+  const opc = itensDoAto(ato, true).filter((x) => !marcado(x.k)).slice(0, 2);
+  const lin = (x, est) => {
+    const au = prog().auto?.[x.k];
+    const t = est === 'opc' ? `${esc(ondeRec(x.it))}: ${fmt(premio(x.it.texto))}` : fmt(partesObjetivo(x.it.texto).local || x.it.texto);
+    const sim = { feito: '✓', atual: '➜', prox: '○', opc: '★' }[est];
+    return `<label class="mis ${est}" title="${esc(plain(x.it.texto))}"><input type="checkbox" hidden data-k="${esc(x.k)}"${marcado(x.k) ? ' checked' : ''}>`
+      + `<span class="est">${sim}</span><span class="tx">${t}</span>`
+      + (au ? `<span class="auto">automático <button class="mini" data-acao="desfazer-auto" data-k="${esc(x.k)}">desfazer</button></span>` : '')
+      + '</label>';
+  };
+  let mis = feitos.map((x) => lin(x, 'feito')).join('') + (prox ? lin(prox, 'atual') : '') + depois.map((x) => lin(x, 'prox')).join('') + opc.map((x) => lin(x, 'opc')).join('');
+  if (aqui.filter((p) => p !== prox).length) mis += `<div class="mut" style="margin-top:6px">📍 Também nesta área: ${aqui.filter((p) => p !== prox).map((p) => fmt(partesObjetivo(p.it.texto).local || p.it.texto)).join(' · ')}</div>`;
+
+  // faça agora
+  let faca = '';
+  const u = S.gplano?.uncut?.skill;
+  faca += `<div class="faca">${ico(u ? u.nome : 'Uncut Skill Gem', 'm')}<div><div class="k">Próxima gema (Uncut Skill Gem)</div><div class="v">${u ? `<b>${esc(u.nome)}</b>${u.liberada ? '' : ` <span class="mut">(libera no nível ${u.nivel})</span>`}` : DESK ? 'todas já pegas' : SO_PC}</div></div></div>`;
+  const pa = DESK ? proximoAsc() : null;
+  faca += `<div class="faca">${ico(pa?.nos[0] || 'Maligaro\'s Workshop', 'm')}<div><div class="k">Ascendência (pontos ${esc(pa?.pontos || '—')})</div><div class="v">${pa ? `${esc(pa.onde)} → <b>${pa.nos.map(esc).join(' / ')}</b>` : DESK ? 'todos os pontos da ordem já ganhos' : SO_PC}</div></div></div>`;
+  const m0 = S.inv?.melhorias?.[0];
+  faca += `<div class="faca">${ico(m0?.icone || 'Ring', 'm')}<div><div class="k">Equipamento</div><div class="v">${m0 ? `<b>${esc(m0.nome)}</b>: ${esc(m0.motivo)}${m0.procure?.length ? ` <span class="mut">· procure ${esc(m0.procure[0])}</span>` : ''}` : SO_PC}</div></div></div>`;
+
+  // recompensas permanentes
+  const r = S.rec;
+  let rec = SO_PC;
+  if (r) {
+    rec = barra('Espírito de missões', r.espirito.obtido, r.espirito.total, 'azul')
+      + barra('Pontos de passiva de set', r.set.obtido, r.set.total, 'ouro')
+      + barra('Pontos de ascendência (campanha)', r.asc.obtido, r.asc.total, 'ouro')
+      + `<div class="barra-r"><div class="l"><span>Vida máxima</span><span>+${r.vida.obtido} / +${r.vida.total} · ${r.vida_pct.obtido}% / ${r.vida_pct.total}%</span></div></div>`
+      + ['res_frio', 'res_raio', 'res_fogo'].map((k) => barra(`Res. ${{ res_frio: 'frio', res_raio: 'raio', res_fogo: 'fogo' }[k]} (missão)`, r[k].obtido + '%', r[k].total + '%', '', r[k].total ? (r[k].obtido / r[k].total) * 100 : 0)).join('');
   }
-  h += '<h2>Próximo objetivo</h2>';
-  h += prox ? `<div class="card destaque">${ck(prox.k, prox.it)}<div class="mut">${esc(prox.sec.titulo)}</div></div>`
-    : `<div class="card pend">${ato?.pendente ? esc(ato.pendente) : 'Tudo marcado neste ato. 🎉'}</div>`;
-  const aquiResto = aqui.filter((p) => p !== prox);
-  if (aquiResto.length) h += `<h2>Também nesta área</h2><div class="card">${aquiResto.map((p) => ck(p.k, p.it)).join('')}</div>`;
-  const sel = `<select id="sel-ato">${(S.b.atos || []).map((x) => `<option value="${x.id}"${x.id === ato?.id ? ' selected' : ''}>${esc(x.nome)}</option>`).join('')}</select>`;
-  const prox5 = resto.filter((p) => p !== prox).slice(0, 6);
-  h += `<h2>Próximos passos ${sel}</h2>`;
-  h += prox5.length ? `<div class="card">${prox5.map((p) => ck(p.k, p.it)).join('')}</div>` : `<div class="card pend">Nada pendente aqui.</div>`;
-  h += `<h2>Gemas atuais</h2><div class="card">${gemasCompactas()}</div>`;
-  h += sessaoHtml();
-  if ((S.b.faltando || []).length) h += `<details class="card"><summary>Dados que faltam nesta build (${S.b.faltando.length})</summary>${lista(S.b.faltando, 'falta')}</details>`;
+
+  // linha da campanha
+  const na = numAto(S.ato);
+  const camp = (S.b.atos || []).map((a, i) => {
+    const [ok, tot] = contar(a);
+    const st = i + 1 < na ? 'feito' : i + 1 === na ? 'atual' : i + 1 === na + 1 ? 'prox' : '';
+    const sim = { feito: '✓', atual: '➜', prox: '○' }[st] || '·';
+    const rot = { feito: 'passou', atual: 'em andamento', prox: 'próximo' }[st] || '';
+    return `<div class="camp ${st}" data-aba="${a.id}" style="cursor:pointer"><span class="est">${sim}</span><span class="tx">${esc(a.nome)}${rot ? ` <span class="mut">– ${rot}</span>` : ''}</span><span class="pc">${tot ? Math.round((ok / tot) * 100) : 0}%</span></div>`;
+  }).join('');
+
+  h += `<div class="grade g-agora1">`
+    + `<div class="painel"><div class="tit">Missões do ${esc(ato?.nome || '')}<span class="dir">${(() => { const [o, t] = contar(ato); return `${o}/${t}`; })()}</span></div>${mis || '<div class="mut">Nada pendente.</div>'}</div>`
+    + `<div class="painel"><div class="tit">Faça agora</div>${faca}</div>`
+    + `<div class="painel"><div class="tit">Recompensas permanentes</div>${rec}</div>`
+    + `<div class="painel"><div class="tit">Linha da campanha</div>${camp}</div></div>`;
+
+  // gemas atuais + equipamento + alertas
+  const g = S.b.gemas || {};
+  const atuais = (g.overlay || (g.habilidades || []).map((x) => x.nome)).map((n) => (g.habilidades || []).find((x) => x.nome === n) || { nome: n, suportes: [] });
+  const gem = atuais.map((x) => {
+    const sups = (x.suportes || []).filter((s) => !/^\(/.test(s));
+    return `<div class="ga">${ico(x.nome, 'm')}<span class="nm">${esc(x.nome)}</span>`
+      + `<span class="sp">${sups.length ? sups.map((s) => `<span class="inl">${ico(s, 'xs')}${esc(s)}</span>`).join(' ') : NAO}</span>`
+      + `<span class="fn">${x.funcao ? esc(x.funcao) : NAO}</span></div>`;
+  }).join('');
+  const al = alertas();
+  h += `<div class="grade g-agora2">`
+    + `<div class="painel"><div class="tit">Gemas atuais<button class="mini dir" data-aba="gemas">ver todas (${(g.habilidades || []).length})</button></div>${gem}</div>`
+    + `<div class="painel"><div class="tit">Equipamento (resumo)<button class="mini dir" data-aba="equip">abrir</button></div>${S.inv ? `<div class="eq-mini">${bonecoHtml(true)}<div>${melhoriasHtml()}</div></div>` : SO_PC}</div>`
+    + `<div class="painel alertas${al.length ? '' : ' ok'}"><div class="tit">${al.length ? '⚠ Atenção' : 'Alertas'}</div>`
+    + (al.length ? al.map((a) => `<div class="al ${a.c}"><span class="ic-a">${a.c === 'rd' ? '!' : '⚠'}</span><span class="tx">${a.h}</span></div>`).join('') : '<div class="mut">Nada a avisar agora.</div>')
+    + '</div></div>';
+  h += `<div class="grade g-2"><div>${sessaoHtml()}</div><div>${(S.b.faltando || []).length ? `<h2>Dados que faltam</h2><details class="card"><summary>Nesta build (${S.b.faltando.length})</summary>${lista(S.b.faltando, 'falta')}</details>` : ''}</div></div>`;
   return h;
 };
+
+// ---------------------------------------------------------------- Atos 1–6
 function renderAto(ato) {
-  let h = `<h1>${esc(ato.nome)}</h1>`;
-  if (ato.pendente) h += `<div class="card pend">${esc(ato.pendente)}</div>`;
+  const atual = numAto(S.ato);
+  let h = '<div class="painel ouro"><div class="tit">Progresso dos Atos</div><div class="stepper">';
+  h += (S.b.atos || []).map((a, i) => {
+    const [ok, tot] = contar(a);
+    const st = i + 1 < atual ? 'feito' : i + 1 === atual ? 'atual' : '';
+    const pc = tot ? Math.round((ok / tot) * 100) : 0;
+    return `<button class="passo-a ${st}${a.id === ato.id ? ' sel' : ''}" data-aba="${a.id}" title="${esc(a.nome)}: ${ok}/${tot}"><span class="bola">${pc === 100 ? '✓' : st === 'atual' ? '◆' : i + 1}</span><span class="n">${esc(a.nome)}</span><span class="p">${pc}%</span></button>`;
+  }).join('');
+  h += '</div></div>';
+  // rota e listas à esquerda; recompensas e resumo à direita
+  let esq = '';
   for (const sec of ato.secoes || []) {
-    h += `<h2>${esc(sec.titulo)}</h2>`;
-    if (sec.tipo === 'checklist') h += `<div class="card">${sec.itens.map((it) => ck(`${ato.id}/${sec.id}/${it.id}`, it)).join('')}</div>`;
-    else h += `<div class="card">${lista(sec.itens, `${ato.id}-${sec.id}`, sec.tipo === 'ordenada')}</div>`;
-    if (sec.nota) h += `<p class="mut">${fmt(sec.nota)}</p>`;
+    if (sec.id === 'permanentes') continue;
+    esq += `<div class="painel" style="margin-bottom:14px"><div class="tit">${esc(sec.titulo)}</div>`;
+    if (sec.tipo === 'checklist') esq += sec.itens.map((it) => ck(`${ato.id}/${sec.id}/${it.id}`, it)).join('');
+    else esq += lista(sec.itens, `${ato.id}-${sec.id}`, sec.tipo === 'ordenada');
+    if (sec.nota) esq += `<p class="mut">${fmt(sec.nota)}</p>`;
+    esq += '</div>';
   }
-  if (!(ato.secoes || []).length && (ato.areas || []).length) h += `<p class="mut">Áreas usadas na detecção: ${ato.areas.map(esc).join(' · ')}</p>`;
+  if (ato.pendente) esq = `<div class="card pend">${esc(ato.pendente)}</div>` + esq;
+  const perm = itensDoAto(ato, true);
+  let dir = `<div class="painel ouro" style="margin-bottom:14px"><div class="tit">Recompensas do ${esc(ato.nome)}</div>`;
+  dir += perm.length ? '<div class="recs">' + perm.map((x) => {
+    const [c, sim, icn] = tipoRec(premio(x.it.texto));
+    const f = marcado(x.k);
+    return `<label class="rec-i${f ? ' feito' : ''}" id="k-${esc(x.k.replace(/\//g, '-'))}" title="${esc(plain(x.it.texto))}"><input type="checkbox" data-k="${esc(x.k)}"${f ? ' checked' : ''}>`
+      + `${icn ? ico(icn, 'm') : `<span class="sim ${c}">${sim}</span>`}<span class="tx">${fmt(premio(x.it.texto))}<div class="mut">${esc(ondeRec(x.it))}</div></span></label>`;
+  }).join('') + '</div>' : `<div class="mut">Este ato não tem recompensas permanentes na build.</div>`;
+  dir += '</div>';
+  const meta = (S.b.metas_de_nivel || []).find((m) => m.ato === numAto(ato.id));
+  const pr = pendentes(ato)[0];
+  dir += `<div class="painel"><div class="tit">Resumo da campanha</div>`
+    + `<div class="faca"><div><div class="k">Ato atual</div><div class="v ouro-t">${esc(atoPorId(S.ato)?.nome || '')}</div></div></div>`
+    + `<div class="faca"><div><div class="k">Objetivo (${esc(ato.nome)})</div><div class="v">${pr ? fmt(partesObjetivo(pr.it.texto).acao) : 'tudo marcado'}</div></div></div>`
+    + `<div class="faca"><div><div class="k">Nível sugerido para o chefe final</div><div class="v">${meta ? `<b>${esc(meta.chefe_final)}</b>: nível ${esc(meta.nivel_sugerido)}` : NAO}</div></div></div></div>`;
+  h += `<div class="grade g-2"><div>${esq}</div><div>${dir}</div></div>`;
   return h;
 }
 // ---------------------------------------------------------------- nível, sessão, OCR
@@ -394,55 +558,182 @@ async function salvarPesos(novos) {
   render();
 }
 
+// ---------------------------------------------------------------- Gemas por etapa
+function etapaAtual() {
+  const nv = nivelPersonagem() || 0;
+  const et = S.b.gemas?.etapas || [];
+  const n = et.find((e) => e.nivel && nv >= e.nivel && !e.todas);
+  if (n) return n.id;
+  const a = numAto(S.ato);
+  return (et.find((e) => (e.atos || []).includes(a)) || et[0] || {}).id;
+}
+function linhasEtapa(e) {
+  const g = S.b.gemas || {};
+  const et = g.etapas || [];
+  if (e.igual_a) e = { ...(et.find((x) => x.id === e.igual_a) || {}), ...e, habilidades: (et.find((x) => x.id === e.igual_a) || {}).habilidades };
+  if (e.todas) return (g.habilidades || []).map((h) => ({ nome: h.nome, quando: `libera no nível ${(g.niveis || {})[h.nome] ?? '?'}` }));
+  return e.habilidades || [];
+}
 R.gemas = () => {
   const g = S.b.gemas || {};
-  let h = `<h2>Habilidades e suportes</h2>${(g.habilidades || []).map(gemaLinha).join('')}`;
+  const et = g.etapas || [];
+  const atual = etapaAtual();
+  const sel = et.find((e) => e.id === (S.etapa || atual)) || et[0];
+  const ia = et.findIndex((e) => e.id === atual), is = et.indexOf(sel);
+  const pegas = prog().gemas_pegas || [];
+  let h = '<div class="painel ouro"><div class="tit">Plano de gemas por etapa</div>';
+  h += `<div class="etapas" role="tablist">${et.map((e) => `<button role="tab" data-acao="etapa" data-v="${e.id}" aria-selected="${e === sel}" class="${e.id === atual ? 'atual' : ''}">${esc(e.titulo)}</button>`).join('')}</div>`;
+  const linhas = sel ? linhasEtapa(sel) : [];
+  const abertas = gemasAbertas();
+  if (linhas.length) {
+    h += '<table class="tg"><tr><th>#</th><th>Gema</th><th>Suportes</th><th>Set de armas</th><th>Quando pegar</th></tr>';
+    h += linhas.map((l, i) => {
+      const hb = (g.habilidades || []).find((x) => x.nome === l.nome) || { nome: l.nome, suportes: [] };
+      const sups = hb.suportes || [];
+      const ok = is < ia || pegas.includes(l.nome);
+      const ab = abertas.includes(l.nome);
+      const nv = nivelPersonagem() || 0;
+      return `<tr><td class="n">${i + 1}</td><td><div class="gm">${ico(l.nome, 'm')}<span>${esc(l.nome)}</span><button class="mini" data-acao="gema-det" data-g="${esc(l.nome)}" aria-expanded="${ab}" title="Detalhes">${ab ? '▾' : '▸'}</button></div></td>`
+        + `<td><div class="sps">${sups.length ? sups.map((s) => /^\(/.test(s) ? '<span class="mut">— vazio</span>' : `<span class="inl${((g.niveis || {})[s] || 0) > nv ? ' bloq' : ''}">${ico(s, 'xs')}${esc(s)}</span>`).join('') : NAO}</div></td>`
+        + `<td>${hb.set ? `<span class="badge ouro">${esc(hb.set)}</span>` : NAO}</td>`
+        + `<td class="q${ok ? ' ok' : ''}">${esc(l.quando || '')}${ok ? ' ✓' : ''}</td></tr>`
+        + (ab ? `<tr><td></td><td colspan="4">${gemaDetalhe(hb)}</td></tr>` : '');
+    }).join('') + '</table>';
+  } else h += `<div class="card pend">${sel?.nota ? esc(sel.nota) : 'não informado no guia'}</div>`;
+  if (linhas.length && sel?.nota) h += `<p class="mut">${esc(sel.nota)}</p>`;
   if (g.nota_habilidades) h += `<p class="mut">${fmt(g.nota_habilidades)}</p>`;
-  if ((g.espirito || []).length) {
-    h += '<h2>Gemas de Espírito</h2>' + g.espirito.map((e, i) => `<div class="card gema" id="k-esp-${i}"><div class="nome">${ico(e.nome, 'g')}<div><strong>${esc(e.nome)}</strong>`
-      + `${e.custo ? `<span class="badge verde">${e.custo} espírito</span>` : ''}<div>${fmt(e.texto || '')}</div></div></div>`
-      + `${(e.suportes || []).length ? `<div class="links"><span class="elo"></span>${e.suportes.map((s) => `<span class="sup">${ico(s, 's')}<span>${esc(s)}</span></span>`).join('')}</div>` : ''}</div>`).join('');
+  // próxima mudança: a primeira etapa com conteúdo depois da atual
+  const novas = (e) => linhasEtapa(e).filter((l) => !linhasEtapa(et[ia] || {}).some((x) => x.nome === l.nome));
+  const prox = et.slice(ia + 1).find((e) => novas(e).length);
+  if (prox) {
+    const ns = novas(prox);
+    h += `<div class="rodape-g"><span class="i">ⓘ</span><span><b class="ouro-t">Próxima mudança:</b> ${esc(prox.titulo)} — ${ns.length ? ns.map((l) => `<span class="inl">${ico(l.nome, 'xs')}${esc(l.nome)}</span>${l.quando ? ` <span class="mut">(${esc(l.quando)})</span>` : ''}`).join(', ') : 'mesmas gemas'}</span></div>`;
   }
-  return h;
+  h += '</div>';
+  // lateral: Espírito
+  const esp = S.rec?.espirito;
+  let lat = `<div class="painel ouro"><div class="tit">Espírito</div>${esp ? barra(`${ico('Uncut Spirit Gem', 'xs')} de missões`, esp.obtido, esp.total, 'azul') : SO_PC}`;
+  lat += (g.espirito || []).map((e) => {
+    const cabe = esp && e.custo <= esp.obtido;
+    return `<div class="faca">${ico(e.nome, 'm')}<div><div class="v"><b>${esc(e.nome)}</b> <span class="badge">${e.custo || '?'} espírito</span></div>`
+      + `<div class="k">${esp ? (cabe ? '<span class="ok-t">cabe agora</span>' : `cabe com ${e.custo} <span class="mut">(você tem ${esp.obtido})</span>`) : ''} · ${fmt(e.texto || '')}</div></div></div>`;
+  }).join('');
+  lat += '</div>';
+  return `<div class="grade g-2" style="margin-top:0"><div>${h}</div><div>${lat}</div></div>`;
 };
+// ---------------------------------------------------------------- Ascendência
 R.asc = () => {
   const a = S.b.ascendencia || {};
-  let h = `<h2>Ordem da ascendência${S.b.classe_ascendencia ? ` · ${esc(S.b.classe_ascendencia)}` : ''}</h2>`;
-  h += (a.ordem || []).map((o, i) => `<div class="card asc" id="k-asc-${i}"><div class="pts">Pontos ${esc(o.pontos)}</div>`
-    + `<div class="nos">${(o.nos || []).map((n) => ico(n, 'n')).join('')}</div>`
-    + `<div><b>${(o.nos || []).map(esc).join(' → ')}</b>${o.fixo ? '<span class="badge ouro">fixo</span>' : ''}<div class="mut">${fmt(o.texto || '')}</div></div></div>`).join('');
-  if (a.alerta) h += `<div class="card alerta">⚠ ${fmt(a.alerta)}</div>`;
-  if ((a.defesas || []).length) h += `<h2>Defesas</h2><div class="card">${lista(a.defesas, 'def')}</div>`;
-  return h;
+  const ob = S.rec?.asc?.obtido || 0;
+  let esq = `<div class="painel ouro"><div class="tit">Ascendência${S.b.classe_ascendencia ? ` · Trilha: ${esc(S.b.classe_ascendencia)}` : ''}</div>`;
+  esq += (a.ordem || []).map((o, i) => {
+    const ate = Number(String(o.pontos).split(/\D+/).filter(Boolean).pop()) || 0;
+    const ganho = S.rec && ate <= ob;
+    return `<div class="asc-ord${ganho ? ' ganho' : ''}" id="k-asc-${i}"><div class="pts">${ganho ? '✓ ' : ''}Pontos ${esc(o.pontos)}</div><div class="nos">${(o.nos || []).map((n) => ico(n, 'n')).join('')}</div>`
+      + `<div><b>${(o.nos || []).map(esc).join(' → ')}</b>${o.fixo ? '<span class="badge ouro">fixo</span>' : ''}<div class="mut">${fmt(o.texto || '')}</div></div></div>`;
+  }).join('');
+  if (a.alerta) esq += `<div class="al" style="margin-top:8px"><span class="ic-a">⚠</span><span class="tx">${fmt(a.alerta)}</span></div>`;
+  esq += '</div>';
+  if ((a.defesas || []).length) esq += `<div class="painel" style="margin-top:14px"><div class="tit">Defesas</div>${lista(a.defesas, 'def')}</div>`;
+  let dir = '<div class="painel ouro"><div class="tit">Pontos</div>';
+  if (S.rec) {
+    dir += `<div class="pts-grande">${ob} <span class="mut" style="font-size:16px">de ${S.rec.asc.total} na campanha</span></div>`;
+    dir += S.rec.asc.itens.map((x) => `<div class="pt-l"><span class="${x.feito ? 'ok-t' : 'mut'}">${x.feito ? '✓' : '○'}</span><span>${fmt(x.texto.split(':').slice(1).join(':').trim() || x.texto)} <span class="mut">(Ato ${x.ato}, +${x.valor})</span></span></div>`).join('');
+    dir += '<div class="pt-l"><span class="mut">○</span><span>O resto vem no endgame (Trials).</span></div>';
+    const pa = proximoAsc();
+    if (pa) dir += `<div class="tit" style="margin-top:12px">Próximos nós</div><div class="faca">${pa.nos.map((n) => ico(n, 'm')).join('')}<div><div class="v"><b>${pa.nos.map(esc).join(' / ')}</b></div><div class="k">pontos ${esc(pa.pontos)} · ${esc(pa.onde)}</div></div></div>`;
+    dir += '<p class="mut">Marque os Trials nas recompensas do Ato 2 e do Ato 3.</p>';
+  } else dir += SO_PC;
+  dir += '</div>';
+  return `<div class="grade g-2" style="margin-top:0"><div>${esq}</div><div>${dir}</div></div>`;
 };
+// ---------------------------------------------------------------- Árvore (sem desenho falso)
 R.arvore = () => {
   const a = S.b.arvore || {};
-  let h = '<h2>Árvore passiva</h2>';
-  if (a.pontos) h += `<div class="card">${fmt(a.pontos)}</div>`;
-  if ((a.dicas || []).length) h += `<h2>Dicas</h2><div class="card">${lista(a.dicas, 'arv')}</div>`;
-  h += '<h2>Notáveis</h2>';
-  h += (a.notaveis || []).length
-    ? `<div class="card">${a.notaveis.map((n) => `<div class="lin">${ico(typeof n === 'string' ? n : n.nome, 'n')}<span>${fmt(typeof n === 'string' ? n : `**${n.nome}** ${n.texto || ''}`)}</span></div>`).join('')}</div>`
-    : `<div class="card pend">${esc(a.pendente || 'Não informados.')}</div>`;
-  return h;
+  let esq = '<div class="painel ouro"><div class="tit">Árvore passiva</div>';
+  esq += '<div class="tit" style="font-size:14px">Nós e notáveis, em ordem</div>';
+  esq += (a.notaveis || []).length ? a.notaveis.map((n) => `<div class="lin">${ico(typeof n === 'string' ? n : n.nome, 'n')}<span>${fmt(typeof n === 'string' ? n : `**${n.nome}** ${n.texto || ''}`)}</span></div>`).join('')
+    : `<div class="card pend">não informado no guia${a.pendente ? ` <span class="mut">— ${esc(a.pendente)}</span>` : ''}</div>`;
+  if (a.pontos) esq += `<p>${fmt(a.pontos)}</p>`;
+  esq += '</div>';
+  let dir = `<div class="painel"><div class="tit">Dicas gerais</div>${(a.dicas || []).length ? lista(a.dicas, 'arv') : NAO}</div>`;
+  dir += '<div class="painel" style="margin-top:14px"><div class="tit">Importar do Path of Building</div>'
+    + '<textarea class="pob" disabled placeholder="Em breve: cole aqui o código do Path of Building para ver os notáveis na ordem."></textarea>'
+    + '<p class="mut">Espaço preparado. Ainda não lê o código.</p></div>';
+  return `<div class="grade g-2" style="margin-top:0"><div>${esq}</div><div>${dir}</div></div>`;
 };
+// ---------------------------------------------------------------- Equipamento
+// boneco no layout do inventário: [coluna, linha, largura, altura]
+const POS_SLOT = { arma: [1, 1, 1, 3], elmo: [3, 1, 1, 1], amuleto: [4, 1, 1, 1], mao2: [5, 1, 1, 3], anel1: [2, 2, 1, 1], corpo: [3, 2, 1, 2], anel2: [4, 2, 1, 1], luvas: [2, 4, 1, 1], cinto: [3, 4, 1, 1], botas: [4, 4, 1, 1], set2: [1, 4, 1, 1] };
+function dicaSlot(l) {
+  const it = l.item;
+  return `<div class="dica-slot"><div class="t">${esc(l.nome)}</div>`
+    + (l.comparavel ? `<div>Você usa: ${it ? `<b>${esc(it.nome || it.base)}</b> (nota ${String(l.nota).replace('.', ',')})` : '<span class="mut">nada marcado (Ctrl+C e Ctrl+Shift+E)</span>'}</div>`
+      + `<div>Procure: ${l.procure.length ? l.procure.map(esc).join(', ') : NAO}</div><div>Base sugerida: ${NAO}</div>` : '<div class="mut">o Ctrl+C não compara este espaço</div>')
+    + (l.dicas || []).map((d) => `<div class="mut">• ${fmt(d)}</div>`).join('') + '</div>';
+}
+function bonecoHtml(mini) {
+  const v = S.inv;
+  if (!v) return SO_PC;
+  const notas = v.linhas.filter((l) => l.nota != null).map((l) => l.nota);
+  const max = Math.max(1, ...notas);
+  const cls = (l) => (l.fraco ? 'ruim' : l.item ? (l.nota >= max * 0.6 ? 'bom' : 'med') : l.comparavel ? 'vazio' : 'extra');
+  let h = `<div class="boneco${mini ? ' mini' : ''}">`;
+  for (const l of v.linhas) {
+    const pos = POS_SLOT[l.id];
+    if (!pos) continue;
+    const icone = l.id === 'set2' ? `${ico('Dagger', 'xs')}${ico('Talisman', 'xs')}` : ico(l.icone, 'm');
+    h += `<div class="slot ${cls(l)}" tabindex="0" style="grid-column:${pos[0]} / span ${pos[2]};grid-row:${pos[1]} / span ${pos[3]}" aria-label="${esc(l.nome)}"${mini ? ` title="${esc(l.nome)}"` : ''}>${icone}`
+      + `<span class="nt">${l.nota != null ? String(l.nota).replace('.', ',') : l.id === 'set2' ? 'Set II' : '—'}</span>${mini ? '' : dicaSlot(l)}</div>`;
+  }
+  h += '</div>';
+  if (!mini) {
+    const fr = v.linhas.find((l) => l.id === 'frascos'), ch = v.linhas.find((l) => l.id === 'charms');
+    h += '<div class="boneco-pe">'
+      + ['Life Flask', 'Mana Flask'].map((n) => `<div class="slot extra" tabindex="0">${ico(n, 'm')}${dicaSlot({ ...fr, nome: n === 'Life Flask' ? 'Frasco de Vida' : 'Frasco de Mana' })}</div>`).join('')
+      + '<span class="sep"></span>'
+      + [0, 1, 2, 3, 4, 5].map((i) => { const n = ['Sapphire Charm', 'Topaz Charm', 'Ruby Charm'][i]; return `<div class="slot ${n ? 'extra' : 'vazio'}" tabindex="0">${n ? ico(n, 'm') : ''}${dicaSlot({ ...ch, nome: n || 'Charm (espaço extra)' })}</div>`; }).join('')
+      + '</div><p class="mut" style="text-align:center">2 frascos e até 6 charms. Passe o mouse num espaço para ver o que procurar.</p>';
+  }
+  return h;
+}
+function resistHtml() {
+  const v = S.inv;
+  if (!v) return SO_PC;
+  return '<div class="tit" style="font-size:14px;margin-top:0">Resistências</div>' + v.resistencias.filter((r) => r.chave !== 'res_caos').map((r) => {
+    const pc = Math.min(100, Math.round((r.valor / r.teto) * 100));
+    return `<div class="barra-r"><div class="l"><span>${esc(r.rotulo.replace(/^res\. /, ''))}</span><span class="${r.abaixo ? 'rd-t' : 'ok-t'}">${Math.round(r.valor)}% / ${r.teto}%</span></div><div class="trilho"><i style="width:${pc}%;${r.abaixo ? 'background:linear-gradient(#ff8a7a,#a3271b)' : ''}"></i></div></div>`;
+  }).join('') + '<div class="mut">itens marcados + recompensas de missão + ajustes do ⚙</div>';
+}
+function melhoriasHtml() {
+  const m = S.inv?.melhorias || [];
+  return '<div class="tit" style="font-size:14px">Próximas melhorias</div>' + (m.length ? m.map((x, i) => `<div class="faca"><span class="badge ouro" style="margin:0">${i + 1}</span>${ico(x.icone, 'xs')}<div><div class="v">${esc(x.nome)} <span class="mut">(${esc(x.motivo)})</span></div>${x.procure?.length ? `<div class="k">procure: ${x.procure.map(esc).join(', ')}</div>` : ''}</div></div>`).join('') : '<div class="mut">nada a sugerir</div>');
+}
 R.equip = () => {
   const e = S.b.equipamento || {};
-  let h = '<h2>Atributos por prioridade</h2>';
-  h += (e.grupos || []).map((g, gi) => `<div class="card"><b>${esc(g.titulo)}</b>${(g.itens || []).map((it, i) => `<div class="lin" id="k-eq-${gi}-${i}">`
+  let esq = `<div class="painel ouro"><div class="tit">Equipamento</div>${bonecoHtml(false)}</div>`;
+  let dir = `<div class="painel ouro">${resistHtml()}${melhoriasHtml()}`;
+  const u = S.itens?.ultimo;
+  dir += `<div class="tit" style="font-size:14px">Último item copiado</div>${u ? `<div class="faca"><span class="badge">${esc(u.resultado.simbolo)}</span><div><div class="v">${esc(u.item.nome)}</div><div class="k">${esc(u.resultado.titulo)}</div></div></div>` : '<div class="mut">nenhum ainda (Ctrl+C num item no jogo)</div>'}</div>`;
+  let h = `<div class="grade g-2" style="margin-top:0"><div>${esq}</div><div>${dir}</div></div>`;
+  h += '<h2>Atributos por prioridade</h2><div class="grade g-3" style="margin-top:0">';
+  h += (e.grupos || []).map((g, gi) => `<div class="painel"><div class="tit">${esc(g.titulo)}</div>${(g.itens || []).map((it, i) => `<div class="lin" id="k-eq-${gi}-${i}">`
     + `<span class="ics">${(it.icones || []).map((n) => ico(n, 'm')).join('')}</span><span>${fmt(it.texto)}</span></div>`).join('')}</div>`).join('');
+  h += '</div>';
   if (e.nota) h += `<p class="mut">${fmt(e.nota)}</p>`;
   if (DESK) h += itensHtml();
   return h;
 };
+// ---------------------------------------------------------------- Rotação
 R.rot = () => {
   const r = S.b.rotacao || {};
-  let h = '';
-  (r.combos || []).forEach((c, i) => {
-    h += `<h2 id="k-rc-${i}">${esc(c.titulo)}</h2><div class="flow">${c.passos.map((p) => `<span class="passo">${ico(p, 'm')}${esc(p)}</span>`).join('<i>→</i>')}</div>`;
-    if (c.nota) h += `<p class="mut">${fmt(c.nota)}</p>`;
-  });
-  if ((r.mecanica || []).length) h += `<h2>Como o dano funciona</h2><div class="card">${lista(r.mecanica, 'rm', true)}${r.alerta ? `<p class="alerta">${fmt(r.alerta)}</p>` : ''}</div>`;
+  let h = '<div class="grade g-3" style="margin-top:0">';
+  h += (r.combos || []).map((c, i) => `<div class="painel ouro" id="k-rc-${i}"><div class="tit">${esc(c.titulo)}</div>`
+    + `<div class="flow">${c.passos.map((p, j) => `<span class="par">${j ? '<i>→</i>' : ''}<span class="passo"><span class="badge ouro" style="margin:0 2px">${j + 1}</span>${ico(p, 'm')}${esc(p)}</span></span>`).join('')}</div>`
+    + `${c.nota ? `<p class="mut">${fmt(c.nota)}</p>` : ''}</div>`).join('');
+  h += '</div>';
+  if ((r.mecanica || []).length) h += `<div class="painel" style="margin-top:14px"><div class="tit">O ciclo de dano</div><ol class="ciclo">${r.mecanica.map((t, i) => `<li id="k-rm-${i}"><span>${fmt(t)}</span></li>`).join('')}</ol></div>`;
+  if (r.alerta) h += `<div class="painel alertas" style="margin-top:14px"><div class="al"><span class="ic-a">⚠</span><span class="tx">${fmt(r.alerta)}</span></div></div>`;
   return h;
 };
 R.novas = () => {
@@ -542,6 +833,7 @@ function render() {
   if (S.busca.length >= 2) h = renderBusca();
   else if (R[S.aba]) h = R[S.aba]();
   else { const ato = (S.b.atos || []).find((a) => a.id === S.aba); h = ato ? renderAto(ato) : R.agora(); }
+  if (S.aba === 'novas' || S.aba === 'ajustes') h = `<div class="painel">${h}</div>`;
   el.innerHTML = `<section>${h}</section>`;
   if (S.alvo) {
     const t = document.getElementById(S.alvo);
@@ -563,11 +855,13 @@ function renderOverlay() {
   let h = avisosNivelHtml();
   const o = S.ocr;
   if (o) h += `<div class="mut">${o.lendo ? 'Lendo a tela…' : o.erro ? '⚠ ' + esc(o.erro) : `Tela: ${o.marcados.length} objetivo(s) marcado(s)`}</div>`;
-  h += '<h3>Próximo passo</h3>';
-  h += prox ? `<div class="card destaque">${ck(prox.k, prox.it)}</div>` : `<div class="mut">${esc(ato?.pendente || 'Nada pendente neste ato.')}</div>`;
+  h += '<h3>Próximo objetivo</h3>';
+  h += prox ? `<div class="ov-obj">${ck(prox.k, prox.it)}</div>` : `<div class="mut">${esc(ato?.pendente || 'Nada pendente neste ato.')}</div>`;
   const mais = [...aqui, ...resto].filter((p) => p !== prox).slice(0, 2);
   if (mais.length) h += mais.map((p) => ck(p.k, p.it)).join('');
   h += `<h3>Gemas atuais</h3>${gemasCompactas()}`;
+  const al = alertas()[0];
+  if (al) h += `<div class="ov-al">⚠ ${al.h}</div>`;
   $('#ov-corpo').innerHTML = h;
 }
 // ---------------------------------------------------------------- abas automáticas do overlay
@@ -698,14 +992,16 @@ function atualizarStatus() {
   st.title = '';
   if (S.area) {
     const susp = nivelSuspeito(), parado = S.logMsg?.parado;
-    st.textContent = `📍 ${S.area.area}${nv ? ' · nível ' + nv + (susp ? ' ⚠' : '') : ''}${m ? ' · ☠ ' + m : ''}${parado ? ' · ⚠ Client.txt parado' : ''}`;
-    st.className = 'st on' + (susp || parado ? ' suspeito' : '');
+    st.textContent = `📍 ${S.area.area}${nv ? ' · nível ' + nv + (susp ? ' ⚠' : '') : ''} · ${atoPorId(S.ato)?.nome || ''}${m ? ' · ☠ ' + m : ''}${parado ? ' · ⚠ Client.txt parado' : ''}`;
+    st.className = 'chip-local on' + (susp || parado ? ' suspeito' : '');
     st.title = [susp && AVISO_NIVEL, parado && 'este Client.txt não está sendo atualizado (veja ⚙)'].filter(Boolean).join('\n');
   }
-  else if (S.logMsg && !S.logMsg.ok) { st.textContent = '⚠ Client.txt'; st.className = 'st'; st.title = S.logMsg.msg; }
-  else { st.textContent = DESK ? (S.est.config.client_txt ? 'Aguardando área…' : 'Detecção desligada') : ''; st.className = 'st'; }
+  else if (S.logMsg && !S.logMsg.ok) { st.textContent = '⚠ Client.txt'; st.className = 'chip-local suspeito'; st.title = S.logMsg.msg; }
+  else { st.textContent = DESK ? (S.est.config.client_txt ? '📍 Aguardando área…' : '📍 Detecção desligada') : '📍'; st.className = 'chip-local'; }
+  if (S.b) renderAbas();
 }
 function abrir(aba, alvo) {
+  if (aba === 'atos') aba = S.ato || (S.b?.atos || [])[0]?.id;
   S.aba = aba; S.alvo = alvo || null;
   if (S.busca) { S.busca = ''; $('#busca').value = ''; }
   cfg({ aba });
@@ -724,6 +1020,13 @@ function aplicarModo(m) {
 // ---------------------------------------------------------------- eventos de dados
 function onArea(ev, silencioso) {
   if (!ev || !ev.area) return;
+  const antes = S.area;
+  if (antes && S.b && norm(antes.area) !== norm(ev.area) && !silencioso) {
+    for (const ato of S.b.atos || []) for (const x of itensDoAto(ato, true)) {
+      if (itemNaArea(x.it, antes) && !marcado(x.k) && !S.perdidas.some((p) => p.k === x.k)) S.perdidas.push({ k: x.k, texto: x.it.texto, area: antes.area });
+    }
+    S.perdidas = S.perdidas.slice(-3);
+  }
   S.area = ev;
   const a = atoDaArea(ev);
   if (a && a !== S.ato) { S.ato = a; prog().ato = a; salvarProg(); }
@@ -750,6 +1053,7 @@ async function carregarBuild(id) {
   montarIndice();
   cfg({ build: id });
   if (DESK) S.itens = await invoke('definir_build', { id });
+  await atualizarDados();
   document.title = `${S.b.nome} — PoE2 Build`;
   if (S.modo === 'overlay') renderOverlay(); else render();
 }
@@ -874,13 +1178,15 @@ function marcar(k, v) {
   else if (prog().auto?.[k]) desfazerAuto(k);
   else delete prog().checks[k];
   salvarProg();
-  if (S.modo === 'overlay') renderOverlay();
-  else if (S.aba === 'agora') render();
-  else {
-    const l = document.getElementById('k-' + k.replace(/\//g, '-'));
-    l?.classList.toggle('feito', v);
-    renderAbas();
-  }
+  S.perdidas = S.perdidas.filter((p) => p.k !== k);
+  if (S.modo === 'overlay') { renderOverlay(); return; }
+  const l = document.getElementById('k-' + k.replace(/\//g, '-'));
+  l?.classList.toggle('feito', v);
+  renderAbas();
+  // recompensas e plano dependem das marcas: recalcula e redesenha (sem perder a rolagem)
+  // espera o progresso ser salvo (300 ms) para o Rust ver as marcas nas resistências
+  clearTimeout(tDados);
+  tDados = setTimeout(() => atualizarDados().then(() => { const c = $('#conteudo'), y = c.scrollTop; render(); c.scrollTop = y; }), 400);
 }
 document.addEventListener('change', (e) => {
   const t = e.target;
@@ -960,7 +1266,10 @@ document.addEventListener('click', async (e) => {
       S.est.config.client_txt = null; S.area = null; S.logMsg = null; render(); break;
     case 'overlay': invoke('definir_modo', { modo: 'overlay' }); break;
     case 'ov-aba': trocarAbaOverlay(b.dataset.v, false); break;
-    case 'gema-pega': alternarGemaPega(b.dataset.g); break;
+    case 'etapa': S.etapa = b.dataset.v; render(); break;
+    case 'perdida-ok': e.preventDefault(); S.perdidas.splice(+b.dataset.i, 1); if (S.modo === 'overlay') renderOverlay(); else render(); break;
+    case 'perdida-peguei': { e.preventDefault(); const p = S.perdidas[+b.dataset.i]; if (p) marcar(p.k, true); break; }
+    case 'gema-pega': alternarGemaPega(b.dataset.g); atualizarDados().then(() => { if (S.modo !== 'overlay') render(); }); break;
     case 'gravar-tecla': S.gravando = S.gravando === b.dataset.p ? null : b.dataset.p; render(); break;
     case 'calibrar':
       await invoke('calibrar_painel', { painel: b.dataset.p });
@@ -1022,6 +1331,7 @@ $('#ov-grip').addEventListener('mousedown', (e) => {
     return;
   }
   if (!DESK) { $('#bt-overlay').hidden = true; $('#bt-aj').hidden = true; }
+  else try { S.versao = await T.app.getVersion(); } catch (_) { /* sem versão */ }
   const c = S.est.config;
   S.aba = c.aba || 'agora';
   if (!DESK && S.aba === 'ajustes') S.aba = 'agora';
@@ -1040,13 +1350,13 @@ $('#ov-grip').addEventListener('mousedown', (e) => {
       S.logMsg = e.payload;
       if (S.aba === 'ajustes' && S.modo !== 'overlay') render(); else atualizarStatus();
     });
-    T.event.listen('nivel', (e) => { onNivel(e.payload); if (S.ovAba === 'gemas' || S.ovAba === 'inventario') carregarAba(); });
+    T.event.listen('nivel', (e) => { onNivel(e.payload); atualizarDados().then(() => { if (S.modo === 'overlay') { if (S.ovAba !== 'agora') carregarAba(); } else if (['agora', 'gemas'].includes(S.aba)) render(); }); });
     T.event.listen('personagens', (e) => { S.personagens = e.payload; if (S.aba === 'ajustes' && S.modo !== 'overlay') render(); });
     T.event.listen('sessao', (e) => {
       S.sessao = e.payload;
       if (S.modo === 'overlay') renderOverlay(); else if (S.aba === 'agora') render(); else atualizarStatus();
     });
-    T.event.listen('itens', (e) => { onItens(e.payload); if (S.ovAba === 'inventario') carregarAba(); });
+    T.event.listen('itens', (e) => { onItens(e.payload); atualizarDados().then(() => { if (S.modo === 'overlay') { if (S.ovAba === 'inventario') carregarAba(); } else if (['agora', 'equip'].includes(S.aba)) render(); }); });
     T.event.listen('painel', (e) => trocarAbaOverlay(e.payload.painel, true));
     T.event.listen('calibracao', (e) => {
       const c = e.payload;

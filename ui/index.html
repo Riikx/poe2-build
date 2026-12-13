@@ -9,16 +9,20 @@
 <body>
 <div id="full">
   <header id="topo">
-    <div class="barra">
-      <select id="sel-build" aria-label="Build"></select>
-      <input id="busca" type="search" placeholder="Buscar (Ctrl+F)" autocomplete="off" spellcheck="false">
-      <span id="st-area" class="st"></span>
-      <button id="bt-overlay" class="so-desk" title="Modo overlay (Ctrl+Shift+O)">Overlay</button>
-      <button id="bt-aj" class="so-desk" data-aba="ajustes" title="Ajustes">⚙</button>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 40 40" width="38" height="38"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="20" cy="20" r="11"/><circle cx="20" cy="20" r="4.5"/></g><g fill="currentColor"><path d="M20 1l2.4 14.6L20 20l-2.4-4.4z"/><path d="M20 39l-2.4-14.6L20 20l2.4 4.4z"/><path d="M1 20l14.6-2.4L20 20l-4.4 2.4z"/><path d="M39 20l-14.6 2.4L20 20l4.4-2.4z"/></g></svg>
     </div>
-    <nav id="abas" role="tablist"></nav>
+    <div class="marca"><div class="nome-app">PoE2 Build</div><div class="lema">Seu companheiro em Wraeclast</div></div>
+    <select id="sel-build" aria-label="Build"></select>
+    <div id="st-area" class="chip-local" role="status"></div>
+    <input id="busca" type="search" placeholder="Buscar (Ctrl+F)" autocomplete="off" spellcheck="false" aria-label="Buscar na build">
+    <button id="bt-overlay" class="so-desk bt-topo" title="Modo overlay (Ctrl+Shift+O)">▣ Overlay</button>
+    <button id="bt-aj" class="so-desk bt-topo bt-ic" data-aba="ajustes" title="Ajustes" aria-label="Ajustes">⚙</button>
   </header>
-  <main id="conteudo"></main>
+  <div id="corpo">
+    <nav id="lateral" aria-label="Seções"><div id="abas" role="tablist"></div><div id="rodape"></div></nav>
+    <main id="conteudo"></main>
+  </div>
 </div>
 
 <div id="ov" hidden>

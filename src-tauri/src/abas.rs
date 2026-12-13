@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 
 /// (id, nome, ícone, espaço usado nos pesos)
-const LINHAS: [(&str, &str, &str, &str); 12] = [
+const LINHAS: [(&str, &str, &str, &str); 13] = [
     ("arma", "Arma", "Dagger", "arma"),
     ("mao2", "Mão secundária", "Shield", "mao2"),
     ("elmo", "Capacete", "Helmet", "elmo"),
@@ -16,6 +16,7 @@ const LINHAS: [(&str, &str, &str, &str); 12] = [
     ("anel2", "Anel 2", "Ring", "anel"),
     ("amuleto", "Amuleto", "Amulet", "amuleto"),
     ("cinto", "Cinto", "Belt", "cinto"),
+    ("set2", "Set II", "Talisman", ""),
     ("charms", "Charms", "Ruby Charm", ""),
     ("frascos", "Frascos", "Life Flask", ""),
 ];
@@ -58,12 +59,20 @@ pub fn procure(espaco: &str, p: &Pesos, eq: &HashMap<String, Item>, ctx: &Contex
     cand.into_iter().take(3).map(|c| c.3).collect()
 }
 
-/// Dica da build para espaços que o Ctrl+C não compara (charms e frascos).
+/// Dicas da build (seção equipamento) que citam algum destes ícones.
+fn dicas(build: &Value, icones: &[&str]) -> Vec<String> {
+    build["equipamento"]["grupos"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .flat_map(|g| g["itens"].as_array().into_iter().flatten())
+        .filter(|it| it["icones"].as_array().is_some_and(|ic| ic.iter().any(|x| icones.contains(&x.as_str().unwrap_or("")))))
+        .filter_map(|it| it["texto"].as_str().map(String::from))
+        .collect()
+}
+
 fn dica(build: &Value, icones: &[&str]) -> Option<String> {
-    build["equipamento"]["grupos"].as_array()?.iter().flat_map(|g| g["itens"].as_array().into_iter().flatten()).find_map(|it| {
-        let ic = it["icones"].as_array()?;
-        ic.iter().any(|x| icones.contains(&x.as_str().unwrap_or(""))).then(|| it["texto"].as_str().map(String::from)).flatten()
-    })
+    dicas(build, icones).into_iter().next()
 }
 
 pub fn inventario(build: &Value, p: &Pesos, eq: &HashMap<String, Item>, ctx: &Contexto) -> Value {
@@ -71,8 +80,12 @@ pub fn inventario(build: &Value, p: &Pesos, eq: &HashMap<String, Item>, ctx: &Co
     let mut notas: Vec<(String, f64)> = Vec::new();
     for (id, nome, icone, espaco) in LINHAS {
         if espaco.is_empty() {
-            let ics: &[&str] = if id == "charms" { &["Ruby Charm", "Sapphire Charm", "Topaz Charm"] } else { &["Life Flask", "Mana Flask"] };
-            linhas.push(json!({"id": id, "nome": nome, "icone": icone, "item": null, "nota": null, "procure": [], "dica": dica(build, ics), "comparavel": false}));
+            let ics: &[&str] = match id {
+                "charms" => &["Ruby Charm", "Sapphire Charm", "Topaz Charm"],
+                "set2" => &["Talisman"],
+                _ => &["Life Flask", "Mana Flask"],
+            };
+            linhas.push(json!({"id": id, "nome": nome, "icone": icone, "item": null, "nota": null, "procure": [], "dica": dica(build, ics), "dicas": dicas(build, ics), "comparavel": false}));
             continue;
         }
         let it = eq.get(id);
@@ -84,6 +97,7 @@ pub fn inventario(build: &Value, p: &Pesos, eq: &HashMap<String, Item>, ctx: &Co
             "id": id, "nome": nome, "icone": icone,
             "item": it.map(|i| json!({"nome": i.nome, "base": i.base, "raridade": i.raridade})),
             "nota": nota, "procure": procure(espaco, p, eq, ctx), "comparavel": true,
+            "dicas": dicas(build, &[icone]),
         }));
     }
     // espaço mais fraco: a menor nota entre os equipados (só quando há o que comparar)
@@ -100,7 +114,82 @@ pub fn inventario(build: &Value, p: &Pesos, eq: &HashMap<String, Item>, ctx: &Co
             json!({"chave": s.chave, "rotulo": s.rotulo, "valor": v, "teto": t, "abaixo": v < t})
         })
         .collect();
-    json!({"linhas": linhas, "fraco": fraco, "resistencias": res, "equipados": eq.len()})
+    // próximas melhorias: o mais fraco, depois espaços vazios (na ordem do boneco), depois as menores notas
+    let mut melhorias: Vec<Value> = Vec::new();
+    let comp: Vec<&Value> = linhas.iter().filter(|l| l["comparavel"] == true).collect();
+    let mut add = |l: &Value, motivo: &str| {
+        if melhorias.len() < 3 && !melhorias.iter().any(|m| m["id"] == l["id"]) {
+            melhorias.push(json!({"id": l["id"], "nome": l["nome"], "icone": l["icone"], "motivo": motivo, "procure": l["procure"], "nota": l["nota"]}));
+        }
+    };
+    if let Some(f) = comp.iter().find(|l| l["fraco"] == true) {
+        add(f, "mais fraco");
+    }
+    for l in comp.iter().filter(|l| l["item"].is_null()) {
+        add(l, "sem item marcado");
+    }
+    let mut cheios: Vec<&&Value> = comp.iter().filter(|l| !l["item"].is_null()).collect();
+    cheios.sort_by(|a, b| a["nota"].as_f64().unwrap_or(0.0).total_cmp(&b["nota"].as_f64().unwrap_or(0.0)));
+    for l in cheios {
+        add(l, "nota baixa");
+    }
+    json!({"linhas": linhas, "fraco": fraco, "resistencias": res, "equipados": eq.len(), "melhorias": melhorias})
+}
+
+// ------------------------------------------------------------------ recompensas permanentes
+
+/// (chave, rótulo, frases que vêm logo depois do número, é porcentagem)
+const RECOMPENSAS: [(&str, &str, &[&str], bool); 9] = [
+    ("espirito", "Espírito", &["de Espírito"], false),
+    ("set", "Pontos de passiva de set de armas", &["pontos de passiva de set de armas", "pontos de set de armas"], false),
+    ("asc", "Pontos de ascendência", &["pontos de ascendência"], false),
+    ("vida", "Vida máxima", &["de Vida máxima"], false),
+    ("vida_pct", "Vida máxima (%)", &["de Vida máxima"], true),
+    ("mana_pct", "Mana máxima (%)", &["de Mana máxima"], true),
+    ("res_frio", "Resistência a Frio", &["Resistência a Frio"], true),
+    ("res_raio", "Resistência a Raio", &["Resistência a Raio"], true),
+    ("res_fogo", "Resistência a Fogo", &["Resistência a Fogo"], true),
+];
+
+/// Número logo antes de `frase` na parte da recompensa (antes do ":"): "+30 de Espírito" -> 30.
+fn valor(texto: &str, frase: &str, pct: bool) -> Option<f64> {
+    let premio = texto.split(':').next().unwrap_or(texto);
+    let i = premio.find(frase)?;
+    let antes = premio[..i].trim_end();
+    let antes = antes.strip_suffix(" de").unwrap_or(antes).trim_end();
+    let tem_pct = antes.ends_with('%');
+    if tem_pct != pct {
+        return None;
+    }
+    let antes = antes.trim_end_matches('%');
+    let dig: String = antes.chars().rev().take_while(|c| c.is_ascii_digit()).collect::<Vec<_>>().into_iter().rev().collect();
+    dig.parse().ok()
+}
+
+/// Soma as recompensas permanentes das checklists (seções "permanentes" de cada ato).
+pub fn recompensas(build: &Value, checks: &HashSet<String>) -> Value {
+    let mut out = serde_json::Map::new();
+    for (chave, rotulo, frases, pct) in RECOMPENSAS {
+        let mut itens = Vec::new();
+        let (mut obtido, mut total) = (0.0, 0.0);
+        for (ai, ato) in build["atos"].as_array().into_iter().flatten().enumerate() {
+            for sec in ato["secoes"].as_array().into_iter().flatten().filter(|s| s["id"] == "permanentes") {
+                for it in sec["itens"].as_array().into_iter().flatten() {
+                    let t = it["texto"].as_str().unwrap_or("");
+                    let Some(v) = frases.iter().find_map(|f| valor(t, f, pct)) else { continue };
+                    let k = format!("{}/{}/{}", ato["id"].as_str().unwrap_or(""), sec["id"].as_str().unwrap_or(""), it["id"].as_str().unwrap_or(""));
+                    let feito = checks.contains(&k);
+                    total += v;
+                    if feito {
+                        obtido += v;
+                    }
+                    itens.push(json!({"k": k, "ato": ai + 1, "texto": t, "valor": v, "feito": feito, "areas": it["areas"]}));
+                }
+            }
+        }
+        out.insert(chave.into(), json!({"rotulo": rotulo, "obtido": obtido, "total": total, "pct": pct, "itens": itens}));
+    }
+    Value::Object(out)
 }
 
 // ------------------------------------------------------------------ gemas
@@ -182,6 +271,62 @@ pub fn plano_gemas(build: &Value, nivel: u64, pegas: &HashSet<String>) -> Value 
 mod testes {
     use super::*;
 
+    #[test]
+    fn recompensas_somam_pelas_checklists() {
+        let b = build();
+        let nada = recompensas(&b, &HashSet::new());
+        assert_eq!(nada["espirito"]["total"], 100.0, "Freythorn 30 + Azak Bog 30 + Cripta 40");
+        assert_eq!(nada["espirito"]["obtido"], 0.0);
+        assert_eq!(nada["set"]["total"], 24.0, "2 por recompensa, 2 por ato");
+        assert_eq!(nada["asc"]["total"], 4.0, "Sekhemas + Chaos");
+        assert_eq!(nada["vida"]["total"], 20.0);
+        assert_eq!(nada["vida_pct"]["total"], 5.0);
+        assert_eq!(nada["res_frio"]["total"], 10.0);
+        assert_eq!(nada["res_raio"]["total"], 10.0, "a tatuagem (escolha) não entra");
+        assert_eq!(nada["res_fogo"]["total"], 10.0);
+        let feitos: HashSet<String> = ["ato1/permanentes/kingmists", "ato1/permanentes/beira", "ato1/permanentes/una"].iter().map(|s| s.to_string()).collect();
+        let r = recompensas(&b, &feitos);
+        assert_eq!(r["espirito"]["obtido"], 30.0);
+        assert_eq!(r["res_frio"]["obtido"], 10.0);
+        assert_eq!(r["set"]["obtido"], 2.0);
+    }
+
+    #[test]
+    fn etapas_de_gemas_citam_gemas_da_build() {
+        let b = build();
+        let hab: HashSet<&str> = b["gemas"]["habilidades"].as_array().unwrap().iter().map(|h| h["nome"].as_str().unwrap()).collect();
+        let esp: HashSet<&str> = b["gemas"]["espirito"].as_array().unwrap().iter().map(|h| h["nome"].as_str().unwrap()).collect();
+        let et = b["gemas"]["etapas"].as_array().unwrap();
+        let ids: Vec<&str> = et.iter().map(|e| e["id"].as_str().unwrap()).collect();
+        assert_eq!(ids, ["ato1", "ato2", "ato3", "ato34", "ato5", "nivel52", "endgame"]);
+        for e in et {
+            for h in e["habilidades"].as_array().into_iter().flatten() {
+                assert!(hab.contains(h["nome"].as_str().unwrap()), "{h}");
+            }
+            for n in e["espirito"].as_array().into_iter().flatten() {
+                assert!(esp.contains(n.as_str().unwrap()), "{n}");
+            }
+            if let Some(i) = e["igual_a"].as_str() {
+                assert!(ids.contains(&i));
+            }
+        }
+    }
+
+    #[test]
+    fn melhorias_e_set2() {
+        let b = build();
+        let p = Pesos::de_json(&b["pesosItens"]);
+        let ctx = Contexto { nivel: 14, ..Default::default() };
+        let v = inventario(&b, &p, &HashMap::new(), &ctx);
+        let m = v["melhorias"].as_array().unwrap();
+        assert_eq!(m.len(), 3);
+        assert_eq!(m[0]["motivo"], "sem item marcado");
+        let s2 = v["linhas"].as_array().unwrap().iter().find(|l| l["id"] == "set2").unwrap();
+        assert!(s2["dica"].as_str().unwrap().contains("Talism"));
+        let anel = v["linhas"].as_array().unwrap().iter().find(|l| l["id"] == "anel1").unwrap();
+        assert!(!anel["dicas"].as_array().unwrap().is_empty(), "dicas da build para anel");
+    }
+
     fn build() -> Value {
         serde_json::from_str(include_str!("../../builds/shadow-adagas.json")).unwrap()
     }
@@ -225,7 +370,7 @@ mod testes {
         let v = inventario(&b, &p, &eq, &ctx);
         assert_eq!(v["fraco"], "botas");
         let linhas = v["linhas"].as_array().unwrap();
-        assert_eq!(linhas.len(), 12);
+        assert_eq!(linhas.len(), 13);
         let botas = linhas.iter().find(|l| l["id"] == "botas").unwrap();
         assert_eq!(botas["fraco"], true);
         assert!(botas["item"].is_object());

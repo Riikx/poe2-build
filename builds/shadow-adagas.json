@@ -158,6 +158,18 @@
     },
     "Uncut Spirit Gem": {
       "tipo": "item"
+    },
+    "Helmet": {
+      "tipo": "item",
+      "pagina": "Helmets"
+    },
+    "Body Armour": {
+      "tipo": "item",
+      "pagina": "Body_Armours"
+    },
+    "Belt": {
+      "tipo": "item",
+      "pagina": "Belts"
     }
   },
   "atos": [
@@ -785,6 +797,10 @@
                 "The Valley of the Titans",
                 "Vale dos Titãs"
               ]
+            },
+            {
+              "id": "trial-sekhemas",
+              "texto": "+2 pontos de ascendência: completar o Trial of the Sekhemas pela primeira vez (liberado no Estreito da Traidora)"
             }
           ]
         },
@@ -1055,6 +1071,10 @@
                 "Molten Vault",
                 "O Cofre Derretido"
               ]
+            },
+            {
+              "id": "trial-chaos",
+              "texto": "+2 pontos de ascendência: completar o Trial of Chaos pela primeira vez (chave do Xyclucian, no Temple of Chaos)"
             }
           ]
         },
@@ -1900,9 +1920,117 @@
       "Ghost Dance": 4,
       "Grim Bargain": 8
     },
-    "ordem_leveling": ["Shroud", "Viper Strike", "Contagion", "Ethereal Knives", "Blade of Night", "Pounce", "Dagger Stab", "Jagged Edge", "Whirling Blades", "Blade Vortex", "Eclipse"],
+    "ordem_leveling": [
+      "Shroud",
+      "Viper Strike",
+      "Contagion",
+      "Ethereal Knives",
+      "Blade of Night",
+      "Pounce",
+      "Dagger Stab",
+      "Jagged Edge",
+      "Whirling Blades",
+      "Blade Vortex",
+      "Eclipse"
+    ],
     "nota_ordem": "Ordem de montar as habilidades no leveling (seção Leveling de gemas do Ato 1, depois por nível). A aba Gemas do overlay usa esta ordem para dizer onde usar a próxima Uncut Gem.",
-    "nota_niveis": "Nível da gema não lapidada (Uncut Gem) necessária, segundo o poe2db. O aviso aparece quando você chega nesse nível."
+    "nota_niveis": "Nível da gema não lapidada (Uncut Gem) necessária, segundo o poe2db. O aviso aparece quando você chega nesse nível.",
+    "etapas": [
+      {
+        "id": "ato1",
+        "titulo": "Ato 1",
+        "atos": [
+          1
+        ],
+        "habilidades": [
+          {
+            "nome": "Shroud",
+            "quando": "logo no começo"
+          },
+          {
+            "nome": "Viper Strike",
+            "quando": "depois de falar com Renly"
+          },
+          {
+            "nome": "Contagion",
+            "quando": "próxima gema, para espalhar o veneno"
+          },
+          {
+            "nome": "Ethereal Knives",
+            "quando": "próxima gema, para Impale em chefes"
+          },
+          {
+            "nome": "Blade of Night",
+            "quando": "opcional (Engulf e Darkness)"
+          },
+          {
+            "nome": "Pounce",
+            "quando": "opcional, para mobilidade"
+          },
+          {
+            "nome": "Dagger Stab",
+            "quando": "combo do Conde Geonor"
+          }
+        ],
+        "nota": "Seção “Leveling de gemas (Atos 1–2)” do guia; o combo do Conde Geonor usa Blade of Night → Ethereal Knives → Dagger Stab."
+      },
+      {
+        "id": "ato2",
+        "titulo": "Ato 2",
+        "atos": [
+          2
+        ],
+        "igual_a": "ato1",
+        "nota": "O guia trata os Atos 1–2 juntos: continue com as gemas do Ato 1."
+      },
+      {
+        "id": "ato3",
+        "titulo": "Ato 3",
+        "atos": [
+          3
+        ],
+        "nota": "não informado no guia (o guia detalha por escrito só os Atos 1–2; para os Atos 2–4 o autor indica o vídeo)"
+      },
+      {
+        "id": "ato34",
+        "titulo": "Atos 3–4",
+        "atos": [
+          4
+        ],
+        "nota": "não informado no guia (o guia detalha por escrito só os Atos 1–2; para os Atos 2–4 o autor indica o vídeo)"
+      },
+      {
+        "id": "ato5",
+        "titulo": "Ato 5",
+        "atos": [
+          5,
+          6
+        ],
+        "nota": "não informado no guia"
+      },
+      {
+        "id": "nivel52",
+        "titulo": "Nível 52",
+        "nivel": 52,
+        "habilidades": [
+          {
+            "nome": "Eclipse",
+            "quando": "nível 52: faz os ataques contarem como Emboscada"
+          }
+        ],
+        "nota": "Do resumo do guia."
+      },
+      {
+        "id": "endgame",
+        "titulo": "Endgame",
+        "todas": true,
+        "espirito": [
+          "Grim Bargain"
+        ],
+        "nota": "Montagem final do guia. Grim Bargain (60 de Espírito) é para o endgame; mais tarde, Chaos Inoculation."
+      }
+    ],
+    "nota_etapas": "Etapas da aba Gemas. Só o que o guia diz; o resto aparece como “não informado no guia”. “igual_a” repete outra etapa e “todas” usa a lista completa de habilidades."
   },
   "ascendencia": {
     "ordem": [
@@ -2170,7 +2298,11 @@
         "rotulo": "nível de hab. corpo a corpo",
         "peso": "muito_alto",
         "unidade": 1,
-        "espacos": ["luvas", "arma", "amuleto"]
+        "espacos": [
+          "luvas",
+          "arma",
+          "amuleto"
+        ]
       },
       "vel_mov": {
         "rotulo": "velocidade de movimento",
