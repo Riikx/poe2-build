@@ -218,6 +218,7 @@
  "faca.todas_pegas": "all taken",
  "faltam": "Missing data",
  "faltam.nesta": "In this build ({n})",
+ "faltam.sem_traducao": "Texts without an English translation: {n} (shown in Portuguese)",
  "fechar": "Close",
  "gema.para_que_serve": "Role in the build:",
  "gema.sem_descricao": "no description",

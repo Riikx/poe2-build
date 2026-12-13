@@ -54,7 +54,7 @@ pub fn marcar(build: &Value, pb: &mut Value, area: &Value, falante: &str, agora:
             if pb["checks"][&k].as_bool() == Some(true) || pb["auto_nao"][&k].as_bool() == Some(true) {
                 continue;
             }
-            if it["auto"] == false || !cita(it["texto"].as_str().unwrap_or(""), &nomes) {
+            if it["auto"] == false || !cita(crate::i18n::texto_pt(&it["texto"]), &nomes) {
                 continue;
             }
             let na_area = it["areas"].as_array().into_iter().flatten().filter_map(|a| a.as_str()).any(|a| aqui.contains(&norm(a)));

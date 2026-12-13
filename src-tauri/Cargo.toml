@@ -1,6 +1,6 @@
 [package]
 name = "poe2-build"
-version = "1.6.0"
+version = "1.6.1"
 description = "Consulta leve de builds de Path of Exile 2"
 edition = "2021"
 

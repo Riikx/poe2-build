@@ -65,6 +65,31 @@ async function carregarIdioma() {
   for (const el of document.querySelectorAll('[data-t-title]')) el.title = t(el.dataset.tTitle);
   for (const el of document.querySelectorAll('[data-t-ph]')) el.placeholder = t(el.dataset.tPh);
 }
+// Textos da build: { "pt": "...", "en": "..." }. Só o modo English usa "en"; os outros, "pt".
+// Texto sem "en" aparece em PT e conta em S.semTraducao (vai para "Dados que faltam").
+const ehTexto = (v) => v && typeof v === 'object' && !Array.isArray(v) && typeof v.pt === 'string' && Object.keys(v).every((k) => k === 'pt' || k === 'en');
+const tx = (v, en = uiEn()) => (ehTexto(v) ? (en && v.en ? v.en : v.pt) : v);
+function localizar(v, en, falta) {
+  if (Array.isArray(v)) return v.map((x) => localizar(x, en, falta));
+  if (ehTexto(v)) { if (!v.en && falta) falta.push(v.pt); return tx(v, en); }
+  if (!v || typeof v !== 'object') return v;
+  const o = {};
+  for (const [k, x] of Object.entries(v)) {
+    if (k === 'nomes') { o[k] = x; continue; }
+    o[k] = localizar(x, en, falta);
+    if (ehTexto(x)) o[k + '$'] = x; // o original (PT e EN) fica ao lado, para OCR e busca
+  }
+  return o;
+}
+function aplicarBuild() {
+  const falta = [];
+  S.b = localizar(S.raw, uiEn(), falta);
+  S.semTraducao = uiEn() ? falta : [];
+  if (S.semTraducao.length) (S.b.faltando ||= []).push(t('faltam.sem_traducao', { n: S.semTraducao.length }));
+}
+// os dois idiomas de um texto da build (OCR e busca)
+const txAmbos = (v) => (ehTexto(v) ? [v.pt, v.en || ''].join(' ') : String(v ?? ''));
+
 // forma PT ou EN de um nome -> chave em inglês (montado ao carregar a build)
 let FORMAS = new Map();
 function montarFormas() {
@@ -72,20 +97,37 @@ function montarFormas() {
   for (const [en, n] of Object.entries(S.b?.nomes || {})) { FORMAS.set(norm(en), en); FORMAS.set(norm(n.pt), en); }
 }
 // nome do jogo no modo escolhido (aceita o nome em PT ou EN)
-function nj(nome) {
+// {{Nome|plural}} usa pt_plural/en_plural (sem plural oficial, fica o singular)
+function partesNome(nome, plural) {
   const en = S.b?.nomes?.[nome] ? nome : FORMAS.get(norm(nome));
   const n = en && S.b.nomes[en];
+  if (!n) return null;
+  return { pt: (plural && n.pt_plural) || n.pt, en: (plural && n.en_plural) || n.en };
+}
+function nj(nome, plural) {
+  const n = partesNome(nome, plural);
   if (!n) return String(nome ?? '');
   const m = modoIdioma();
   if (m === 'pt') return n.pt;
   if (m === 'misto_trad') return n.pt !== n.en ? `${n.pt} (${n.en})` : n.en;
   return n.en;
 }
+// "Nome|plural" -> [nome, plural]
+const marca = (s) => { const [n, f] = String(s).split('|'); return [n.trim(), (f || '').trim() === 'plural']; };
+// nas tabelas de gemas: no modo misto com tradução, o inglês vai numa segunda linha menor
+function njHtml(nome) {
+  const n = partesNome(nome);
+  if (modoIdioma() === 'misto_trad' && n && n.pt !== n.en) return `<span class="nm2">${esc(n.pt)}<small class="nm-en">${esc(n.en)}</small></span>`;
+  return esc(nj(nome));
+}
+// gancho só para o teste de ponta a ponta (tests/idioma-e2e.mjs dispara o evento "poe2-teste")
+document.addEventListener('poe2-teste', () => { window.__POE2_TESTE__ = { fmt: (x) => fmt(x), nj: (n, p) => nj(n, p), S }; }, { once: true });
+
 // os dois nomes (para a busca)
-const njAmbos = (nome) => { const n = S.b?.nomes?.[nome]; return n ? (n.pt !== n.en ? `${n.pt} ${n.en}` : n.en) : nome; };
+const njAmbos = (nome, plural) => { const n = partesNome(nome, plural); return n ? (n.pt !== n.en ? `${n.pt} ${n.en}` : n.en) : nome; };
 const temNome = (n) => !!S.b?.nomes?.[n];
 const plain = (s, ambos) => String(s || '').replace(/\*\*/g, '')
-  .replace(/\{\{([^}]+)\}\}/g, (m, n) => (ambos ? njAmbos(n) : nj(n)))
+  .replace(/\{\{([^}]+)\}\}/g, (m, x) => { const [n, pl] = marca(x); return ambos ? njAmbos(n, pl) : nj(n, pl); })
   .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, n, l) => (ambos ? njAmbos(n) + (l ? ' ' + l : '') : temNome(n) ? nj(n) : l || n));
 
 function ico(nome, tam = 'm') {
@@ -108,7 +150,7 @@ function fmt(s) {
   let x = String(s ?? '').replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, n, l) => {
     n = n.trim();
     return guardar(`<span class="inl">${ico(n, 'xs')}<b>${esc(temNome(n) ? nj(n) : l || n)}</b></span>`);
-  }).replace(/\{\{([^}]+)\}\}/g, (m, n) => guardar(esc(nj(n))));
+  }).replace(/\{\{([^}]+)\}\}/g, (m, x) => { const [n, pl] = marca(x); return guardar(esc(nj(n, pl))); });
   x = esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   return x.replace(/\u0001(\d+)\u0001/g, (m, i) => tokens[+i]);
 }
@@ -219,7 +261,7 @@ function gemasCompactas() {
     .map((x) => {
       const ab = abertas.includes(x.nome);
       return `<div class="ov-gema${ab ? ' aberta' : ''}">${ico(x.nome, 'm')}${(x.suportes || []).filter((s) => !/^\(/.test(s)).map((s) => ico(s, 'xs')).join('')}`
-        + `<span class="nm">${esc(nj(x.nome))}</span><button class="seta-g" data-acao="gema-det" data-g="${esc(x.nome)}" aria-expanded="${ab}" title="${t(ab ? 'detalhes.fechar' : 'detalhes.ver')}">${ab ? '▾' : '▸'}</button></div>`
+        + `<span class="nm">${njHtml(x.nome)}</span><button class="seta-g" data-acao="gema-det" data-g="${esc(x.nome)}" aria-expanded="${ab}" title="${t(ab ? 'detalhes.fechar' : 'detalhes.ver')}">${ab ? '▾' : '▸'}</button></div>`
         + (ab ? gemaDetalhe(x) : '');
     }).join('');
 }
@@ -258,9 +300,10 @@ async function atualizarDados() {
   const p = prog();
   const checks = Object.keys(p.checks || {}).filter((k) => p.checks[k]);
   try {
-    [S.rec, S.inv, S.gplano] = await Promise.all([
+    // textos da build vêm do Rust com PT e EN: escolhe o do idioma aqui
+    [S.rec, S.inv, S.gplano] = (await Promise.all([
       invoke('recompensas', { checks }), invoke('inventario_resumo'), invoke('gemas_plano', { pegas: p.gemas_pegas || [] }),
-    ]);
+    ])).map((x) => localizar(x, uiEn()));
   } catch (_) { /* sem build */ }
 }
 const NAO = () => `<span class="mut">${t('nao_informado')}</span>`;
@@ -270,7 +313,7 @@ const numAto = (id) => Number(String(id || '').replace(/\D/g, '')) || 1;
 const atoNome = (a) => (a ? t('ato', { n: numAto(a.id) }) : '');
 // "**Mina Mawdun** (Mawdun Mine): Matar Rudja · chefe: **Rudja**" -> local, ação, chefe
 function partesObjetivo(texto) {
-  const [alvo, chefe] = String(texto || '').split(/\s*·\s*chefe:\s*/);
+  const [alvo, chefe] = String(texto || '').split(/\s*·\s*(?:chefe|boss):\s*/);
   const i = alvo.indexOf(': ');
   return i > 0 && plain(alvo.slice(0, i)).length <= 45 ? { local: alvo.slice(0, i), acao: alvo.slice(i + 2), chefe: chefe || '' } : { local: '', acao: alvo, chefe: chefe || '' };
 }
@@ -278,11 +321,12 @@ function partesObjetivo(texto) {
 const premio = (t) => String(t || '').split(':')[0];
 const ondeRec = (it) => { const a = (it.areas || [])[0]; return a ? nj(a) : plain(String(it.texto || '').split(':').slice(1).join(':').replace(/\(.*$/, '').trim()); };
 function tipoRec(t) {
-  if (/Espírito/.test(t)) return ['esp', '✦', 'Uncut Spirit Gem'];
-  if (/ascendência/.test(t)) return ['asc', '♛', null];
-  if (/set de armas/.test(t)) return ['pas', '✚', null];
-  if (/Vida/.test(t)) return ['vida', '♥', null];
-  if (/Resistência|res\./.test(t)) return ['res', '◈', null];
+  // texto da build em PT ou EN
+  if (/Espírito|Spirit/.test(t)) return ['esp', '✦', 'Uncut Spirit Gem'];
+  if (/ascendência|ascendancy/i.test(t)) return ['asc', '♛', null];
+  if (/set de armas|weapon set/.test(t)) return ['pas', '✚', null];
+  if (/Vida|Life/.test(t)) return ['vida', '♥', null];
+  if (/Resistência|Resistance|res\./.test(t)) return ['res', '◈', null];
   if (/Charm/.test(t)) return ['charm', '⬡', 'Ruby Charm'];
   return ['out', '•', null];
 }
@@ -396,8 +440,8 @@ R.agora = () => {
   const atuais = (g.overlay || (g.habilidades || []).map((x) => x.nome)).map((n) => (g.habilidades || []).find((x) => x.nome === n) || { nome: n, suportes: [] });
   const gem = atuais.map((x) => {
     const sups = (x.suportes || []).filter((s) => !/^\(/.test(s));
-    return `<div class="ga">${ico(x.nome, 'm')}<span class="nm">${esc(nj(x.nome))}</span>`
-      + `<span class="sp">${sups.length ? sups.map((s) => `<span class="inl">${ico(s, 'xs')}${esc(nj(s))}</span>`).join(' ') : NAO()}</span>`
+    return `<div class="ga">${ico(x.nome, 'm')}<span class="nm">${njHtml(x.nome)}</span>`
+      + `<span class="sp">${sups.length ? sups.map((s) => `<span class="inl">${ico(s, 'xs')}${njHtml(s)}</span>`).join(' ') : NAO()}</span>`
       + `<span class="fn">${x.funcao ? fmt(x.funcao) : NAO()}</span></div>`;
   }).join('');
   const al = alertas();
@@ -530,7 +574,7 @@ function aplicarOcr(linhas) {
   const feito = /(conclu|complet|recompensa|reward|done|finaliz)/;
   const marcados = [];
   for (const p of pendentes(ato)) {
-    const toks = [...new Set(norm(plain(p.it.texto)).split(' ').filter((w) => w.length >= 5 && !PALAVRAS_FRACAS.has(w)))];
+    const toks = [...new Set(norm(plain(txAmbos(p.it.texto$ || p.it.texto), true)).split(' ').filter((w) => w.length >= 5 && !PALAVRAS_FRACAS.has(w)))];
     if (!toks.length) continue;
     for (const l of ls) {
       if (!feito.test(l)) continue;
@@ -595,7 +639,7 @@ function itensHtml() {
   h += Object.entries(P.stats || {}).map(([k, st]) => `<tr><td>${esc(rotuloStat(k, st))}${st.teto ? ` <span class="mut">(${t('pesos.ate', { n: st.teto })})</span>` : ''}${st.apos_nivel ? ` <span class="mut">(${t('pesos.apos', { peso: esc(nomePeso(st.apos_nivel.peso)), n: st.apos_nivel.nivel })})</span>` : ''}</td>`
     + `<td><select data-peso="${k}">${Object.keys(P.niveis || Object.fromEntries(PESOS.map((x) => [x, 1]))).map((n) => `<option value="${n}"${n === st.peso ? ' selected' : ''}>${esc(nomePeso(n))}</option>`).join('')}</select></td>`
     + `<td><input type="number" min="0.1" step="any" data-unidade="${k}" value="${st.unidade}"></td><td class="mut">${esc((st.espacos || ['todos']).map((x) => tOu('espaco.' + x, x)).join(', '))}</td></tr>`).join('');
-  h += `</table>${P.nota ? `<p class="mut">${esc(P.nota)}</p>` : ''}<p class="mut">${t('pesos.arma', { armas: esc((P.armas_principais || []).map((x) => tOu('arma.' + x, x)).join(', ') || t('qualquer')) })}</p></div>`;
+  h += `</table>${P.nota ? `<p class="mut">${esc(tx(P.nota))}</p>` : ''}<p class="mut">${t('pesos.arma', { armas: esc((P.armas_principais || []).map((x) => tOu('arma.' + x, x)).join(', ') || t('qualquer')) })}</p></div>`;
   return h;
 }
 function onItens(v) {
@@ -643,8 +687,8 @@ R.gemas = () => {
       const ok = is < ia || pegas.includes(l.nome);
       const ab = abertas.includes(l.nome);
       const nv = nivelPersonagem() || 0;
-      return `<tr><td class="n">${i + 1}</td><td><div class="gm">${ico(l.nome, 'm')}<span>${esc(nj(l.nome))}</span><button class="mini" data-acao="gema-det" data-g="${esc(l.nome)}" aria-expanded="${ab}" title="${t('detalhes.ver')}">${ab ? '▾' : '▸'}</button></div></td>`
-        + `<td><div class="sps">${sups.length ? sups.map((s) => /^\(/.test(s) ? `<span class="mut">— ${t('vazio')}</span>` : `<span class="inl${((g.niveis || {})[s] || 0) > nv ? ' bloq' : ''}">${ico(s, 'xs')}${esc(nj(s))}</span>`).join('') : NAO()}</div></td>`
+      return `<tr><td class="n">${i + 1}</td><td><div class="gm">${ico(l.nome, 'm')}<span>${njHtml(l.nome)}</span><button class="mini" data-acao="gema-det" data-g="${esc(l.nome)}" aria-expanded="${ab}" title="${t('detalhes.ver')}">${ab ? '▾' : '▸'}</button></div></td>`
+        + `<td><div class="sps">${sups.length ? sups.map((s) => /^\(/.test(s) ? `<span class="mut">— ${t('vazio')}</span>` : `<span class="inl${((g.niveis || {})[s] || 0) > nv ? ' bloq' : ''}">${ico(s, 'xs')}${njHtml(s)}</span>`).join('') : NAO()}</div></td>`
         + `<td>${hb.set ? `<span class="badge ouro">${esc(hb.set)}</span>` : NAO()}</td>`
         + `<td class="q${ok ? ' ok' : ''}">${fmt(l.quando || '')}${ok ? ' ✓' : ''}</td></tr>`
         + (ab ? `<tr><td></td><td colspan="4">${gemaDetalhe(hb)}</td></tr>` : '');
@@ -665,7 +709,7 @@ R.gemas = () => {
   let lat = `<div class="painel ouro"><div class="tit">${t('espirito')}</div>${esp ? barra(`${ico('Uncut Spirit Gem', 'xs')} ${t('espirito.missoes')}`, esp.obtido, esp.total, 'azul') : SO_PC()}`;
   lat += (g.espirito || []).map((e) => {
     const cabe = esp && e.custo <= esp.obtido;
-    return `<div class="faca">${ico(e.nome, 'm')}<div><div class="v"><b>${esc(nj(e.nome))}</b> <span class="badge">${t('espirito.custo', { n: e.custo || '?' })}</span></div>`
+    return `<div class="faca">${ico(e.nome, 'm')}<div><div class="v"><b>${njHtml(e.nome)}</b> <span class="badge">${t('espirito.custo', { n: e.custo || '?' })}</span></div>`
       + `<div class="k">${esp ? (cabe ? `<span class="ok-t">${t('espirito.cabe')}</span>` : `${t('espirito.cabe_com', { n: e.custo })} <span class="mut">(${t('espirito.tem', { n: esp.obtido })})</span>`) : ''} · ${fmt(e.texto || '')}</div></div></div>`;
   }).join('');
   lat += '</div>';
@@ -688,7 +732,7 @@ R.asc = () => {
   let dir = `<div class="painel ouro"><div class="tit">${t('asc.pontos_tit')}</div>`;
   if (S.rec) {
     dir += `<div class="pts-grande">${ob} <span class="mut" style="font-size:16px">${t('asc.de_campanha', { n: S.rec.asc.total })}</span></div>`;
-    dir += S.rec.asc.itens.map((x) => `<div class="pt-l"><span class="${x.feito ? 'ok-t' : 'mut'}">${x.feito ? '✓' : '○'}</span><span>${fmt(x.texto.split(':').slice(1).join(':').trim() || x.texto)} <span class="mut">(${t('ato', { n: x.ato })}, +${x.valor})</span></span></div>`).join('');
+    dir += S.rec.asc.itens.map((x) => `<div class="pt-l"><span class="${x.feito ? 'ok-t' : 'mut'}">${x.feito ? '✓' : '○'}</span><span>${fmt(tx(x.texto).split(':').slice(1).join(':').trim() || tx(x.texto))} <span class="mut">(${t('ato', { n: x.ato })}, +${x.valor})</span></span></div>`).join('');
     dir += `<div class="pt-l"><span class="mut">○</span><span>${t('asc.resto')}</span></div>`;
     const pa = proximoAsc();
     if (pa) dir += `<div class="tit" style="margin-top:12px">${t('asc.proximos')}</div><div class="faca">${pa.nos.map((n) => ico(n, 'm')).join('')}<div><div class="v"><b>${pa.nos.map((n) => esc(nj(n))).join(' / ')}</b></div><div class="k">${t('asc.pontos', { p: esc(pa.pontos) })} · ${esc(pa.onde)}</div></div></div>`;
@@ -720,7 +764,7 @@ function dicaSlot(l) {
   return `<div class="dica-slot"><div class="t">${esc(l.nome)}</div>`
     + (l.comparavel ? `<div>${t('slot.usa')} ${it ? `<b>${esc(it.nome || it.base)}</b> (${t('slot.nota', { n: numero(l.nota) })})` : `<span class="mut">${t('slot.nada')}</span>`}</div>`
       + `<div>${t('slot.procure')} ${l.procure.length ? l.procure.map(esc).join(', ') : NAO()}</div><div>${t('slot.base')} ${NAO()}</div>` : `<div class="mut">${t('slot.nao_compara')}</div>`)
-    + (l.dicas || []).map((d) => `<div class="mut">• ${fmt(d)}</div>`).join('') + '</div>';
+    + (l.dicas || []).map((d) => `<div class="mut">• ${fmt(tx(d))}</div>`).join('') + '</div>';
 }
 const numero = (n) => (uiEn() ? String(n) : String(n).replace('.', ','));
 function bonecoHtml(mini) {
@@ -852,25 +896,31 @@ R.ajustes = () => {
 
 // ---------------------------------------------------------------- busca
 function montarIndice() {
+  // um índice por idioma do texto da build; mostra o do idioma atual e busca nos dois
+  const pt = indiceDe(localizar(S.raw || S.b, false)), en = indiceDe(localizar(S.raw || S.b, true));
+  const atual = uiEn() ? en : pt, outro = uiEn() ? pt : en;
+  S.indice = atual.map((e, i) => ({ ...e, n: e.n + ' ' + (outro[i]?.n || '') }));
+}
+function indiceDe(B) {
   const idx = [];
   // o texto mostrado segue o idioma; o índice guarda os nomes do jogo em PT e EN
   const add = (aba, id, texto, onde) => idx.push({ aba, id, texto: plain(texto), n: norm(plain(texto, true) + ' ' + plain(texto)), onde: plain(onde) });
   const nm = (n) => `{{${n}}}`;
-  for (const ato of S.b.atos || []) for (const sec of ato.secoes || []) (sec.itens || []).forEach((it, i) => {
+  for (const ato of B.atos || []) for (const sec of ato.secoes || []) (sec.itens || []).forEach((it, i) => {
     if (sec.tipo === 'checklist') add(ato.id, `k-${ato.id}-${sec.id}-${it.id}`, it.texto, `${atoNome(ato)} · ${sec.titulo}`);
     else add(ato.id, `k-${ato.id}-${sec.id}-${i}`, it, `${atoNome(ato)} · ${sec.titulo}`);
   });
-  const g = S.b.gemas || {};
+  const g = B.gemas || {};
   (g.habilidades || []).forEach((x, i) => add('gemas', `k-gema-${i}`, `${nm(x.nome)}: ${(x.suportes || []).map(nm).join(', ')}`, t('aba.gemas')));
   (g.espirito || []).forEach((x, i) => add('gemas', `k-esp-${i}`, `${nm(x.nome)} (${x.custo || ''}): ${x.texto || ''}`, `${t('aba.gemas')} · ${t('espirito')}`));
-  ((S.b.ascendencia || {}).ordem || []).forEach((o, i) => add('asc', `k-asc-${i}`, `${(o.nos || []).map(nm).join(', ')} — ${o.texto || ''}`, t('aba.asc')));
-  ((S.b.ascendencia || {}).defesas || []).forEach((x, i) => add('asc', `k-def-${i}`, x, `${t('aba.asc')} · ${t('asc.defesas')}`));
-  ((S.b.arvore || {}).dicas || []).forEach((x, i) => add('arvore', `k-arv-${i}`, x, t('aba.arvore')));
-  ((S.b.equipamento || {}).grupos || []).forEach((gr, gi) => (gr.itens || []).forEach((it, i) => add('equip', `k-eq-${gi}-${i}`, it.texto, `${t('aba.equip')} · ${gr.titulo}`)));
-  ((S.b.rotacao || {}).combos || []).forEach((c, i) => add('rot', `k-rc-${i}`, `${c.titulo}: ${c.passos.map(nm).join(' → ')}`, t('aba.rot')));
-  ((S.b.rotacao || {}).mecanica || []).forEach((x, i) => add('rot', `k-rm-${i}`, x, `${t('aba.rot')} · ${t('rot.ciclo')}`));
-  ((S.b.novidades || {}).secoes || []).forEach((s, si) => (s.itens || []).forEach((x, i) => add('novas', `k-nv-${si}-${i}`, x, `${t('aba.novas')} · ${s.titulo}`)));
-  S.indice = idx;
+  ((B.ascendencia || {}).ordem || []).forEach((o, i) => add('asc', `k-asc-${i}`, `${(o.nos || []).map(nm).join(', ')} — ${o.texto || ''}`, t('aba.asc')));
+  ((B.ascendencia || {}).defesas || []).forEach((x, i) => add('asc', `k-def-${i}`, x, `${t('aba.asc')} · ${t('asc.defesas')}`));
+  ((B.arvore || {}).dicas || []).forEach((x, i) => add('arvore', `k-arv-${i}`, x, t('aba.arvore')));
+  ((B.equipamento || {}).grupos || []).forEach((gr, gi) => (gr.itens || []).forEach((it, i) => add('equip', `k-eq-${gi}-${i}`, it.texto, `${t('aba.equip')} · ${gr.titulo}`)));
+  ((B.rotacao || {}).combos || []).forEach((c, i) => add('rot', `k-rc-${i}`, `${c.titulo}: ${c.passos.map(nm).join(' → ')}`, t('aba.rot')));
+  ((B.rotacao || {}).mecanica || []).forEach((x, i) => add('rot', `k-rm-${i}`, x, `${t('aba.rot')} · ${t('rot.ciclo')}`));
+  ((B.novidades || {}).secoes || []).forEach((s, si) => (s.itens || []).forEach((x, i) => add('novas', `k-nv-${si}-${i}`, x, `${t('aba.novas')} · ${s.titulo}`)));
+  return idx;
 }
 function renderBusca() {
   const termos = norm(S.busca).split(' ').filter(Boolean);
@@ -944,7 +994,7 @@ function trocarAbaOverlay(aba, auto) {
 async function carregarAba() {
   if (S.modo !== 'overlay') return;
   try {
-    if (S.ovAba === 'inventario') S.inv = await invoke('inventario_resumo');
+    if (S.ovAba === 'inventario') S.inv = localizar(await invoke('inventario_resumo'), uiEn());
     if (S.ovAba === 'gemas') S.gplano = await invoke('gemas_plano', { pegas: prog().gemas_pegas || [] });
   } catch (_) { /* sem build carregada */ }
   renderOverlay();
@@ -964,7 +1014,7 @@ function inventarioHtml(v) {
     h += `<div class="inv-l${l.fraco ? ' fraco' : ''}">${ico(l.icone, 'm')}<div class="inv-t"><div><b>${esc(l.nome)}</b>`;
     if (it) h += ` <span class="inv-item">${esc(it.nome || it.base)}</span> <span class="badge${l.fraco ? ' verm' : ''}">${t('slot.nota', { n: numero(l.nota) })}</span>${l.fraco ? ` <span class="fraco-t">${t('inv.mais_fraco')}</span>` : ''}`;
     h += '</div>';
-    if (!l.comparavel) h += `<div class="mut">${l.dica ? fmt(l.dica) + ' · ' : ''}${t('slot.nao_compara')}</div>`;
+    if (!l.comparavel) h += `<div class="mut">${l.dica ? fmt(tx(l.dica)) + ' · ' : ''}${t('slot.nao_compara')}</div>`;
     else if (!it) h += `<div class="mut">${t('inv.marque')}</div>`;
     if (l.procure.length) h += `<div class="inv-p">${t('procure')}: ${l.procure.map(esc).join(', ')}</div>`;
     h += '</div></div>';
@@ -989,10 +1039,10 @@ function gemasPlanoHtml(v) {
   h += '</div>';
   const linha = (e) => {
     const ab = abertas.includes(e.nome);
-    let r = `<div class="ov-gema gp${ab ? ' aberta' : ''}">${ico(e.nome, 'm')}<span class="nm">${esc(nj(e.nome))}</span>${e.set ? `<span class="badge">${esc(e.set)}</span>` : ''}${pegas.includes(e.nome) ? `<span class="ok" title="${t('gp.ja_peguei')}">✓</span>` : ''}`
+    let r = `<div class="ov-gema gp${ab ? ' aberta' : ''}">${ico(e.nome, 'm')}<span class="nm">${njHtml(e.nome)}</span>${e.set ? `<span class="badge">${esc(e.set)}</span>` : ''}${pegas.includes(e.nome) ? `<span class="ok" title="${t('gp.ja_peguei')}">✓</span>` : ''}`
       + `<button class="seta-g" data-acao="gema-det" data-g="${esc(e.nome)}" aria-expanded="${ab}" title="${t(ab ? 'detalhes.fechar' : 'detalhes.ver')}">${ab ? '▾' : '▸'}</button></div>`;
     r += '<div class="gp-s">' + (e.suportes.length ? e.suportes.map((s) => s.vazio ? `<span class="mut">— ${t('vazio')}</span>`
-      : `<span class="${s.liberada ? '' : 'bloq'}">→ ${ico(s.nome, 'xs')}${esc(nj(s.nome))}${s.liberada ? '' : ` <small>${t('nv')} ${s.nivel}</small>`}</span>`).join('') : `<span class="mut">${t('gema.sem_suportes')}</span>`) + '</div>';
+      : `<span class="${s.liberada ? '' : 'bloq'}">→ ${ico(s.nome, 'xs')}${njHtml(s.nome)}${s.liberada ? '' : ` <small>${t('nv')} ${s.nivel}</small>`}</span>`).join('') : `<span class="mut">${t('gema.sem_suportes')}</span>`) + '</div>';
     return r + (ab ? gemaDetalhe(hab(e.nome)) : '');
   };
   const g = v.grupos;
@@ -1099,7 +1149,8 @@ function onArea(ev, silencioso) {
 
 async function carregarBuild(id) {
   try {
-    S.b = JSON.parse(await api.build(id));
+    S.raw = JSON.parse(await api.build(id));
+    aplicarBuild();
   } catch (e) {
     $('#conteudo').innerHTML = `<div class="card alerta">${t('build.erro', { id: esc(id), erro: esc(e.message || e) })}</div>`;
     return;
@@ -1249,6 +1300,7 @@ function marcar(k, v) {
 async function trocarIdioma(m) {
   cfg({ idioma: m });
   await carregarIdioma();
+  if (S.raw) aplicarBuild();
   preencherBuilds();
   montarIndice();
   if (DESK) {

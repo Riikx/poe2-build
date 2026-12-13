@@ -218,6 +218,7 @@
  "faca.todas_pegas": "todas já pegas",
  "faltam": "Dados que faltam",
  "faltam.nesta": "Nesta build ({n})",
+ "faltam.sem_traducao": "Textos sem tradução para o inglês: {n} (aparecem em português)",
  "fechar": "Fechar",
  "gema.para_que_serve": "Para que serve na build:",
  "gema.sem_descricao": "sem descrição",

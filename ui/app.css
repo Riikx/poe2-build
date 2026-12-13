@@ -196,6 +196,9 @@ li { margin: 5px 0; }
 .ga .nm { color: var(--ink); font-weight: 600; }
 .ga .sp { font-size: 13px; color: #cfc4a8; }
 .ga .fn { font-size: 12px; color: var(--ouro); }
+/* misto com tradução: nome em inglês numa segunda linha, menor e mais clara */
+.nm2 { display: inline-flex; flex-direction: column; line-height: 1.2; vertical-align: middle; }
+.nm-en { font-size: .78em; font-weight: 400; color: #9c927f; }
 @media (max-width: 1100px) { .ga { grid-template-columns: auto 1fr; } .ga .sp, .ga .fn { grid-column: 2; } }
 
 /* alertas */

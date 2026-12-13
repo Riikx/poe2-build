@@ -84,6 +84,10 @@ const MODOS = {
   misto: { ui: PT, area: 'Ogham Farmlands', naoArea: 'Glebas de Ogham' },
   misto_trad: { ui: PT, area: 'Glebas de Ogham (Ogham Farmlands)', naoArea: null },
 };
+// texto do guia (1.6.1): inglês só no modo English
+const GUIA = { pt: 'Entregue os mantimentos (40/40)', en: 'Hand in the supplies (40/40)' };
+// concordância (1.6.1): o nome vem depois de "o chefe", nunca de "o" sozinho
+const CHEFE = { pt: 'mate o chefe Rei nas Brumas', en: 'kill the boss King in the Mists', misto: 'mate o chefe King in the Mists', misto_trad: 'mate o chefe Rei nas Brumas (King in the Mists)' };
 
 try {
   // ---- conecta no WebView2
@@ -99,6 +103,9 @@ try {
   if (!(await ate(`document.querySelector('#conteudo')?.innerText.length > 200`, 15000))) {
     throw new Error('a interface não carregou: ' + (await ev(`location.href + ' | ' + document.body.innerText.slice(0, 300)`).catch((e) => e.message)));
   }
+
+  // liga o gancho de teste da página (fmt/nj)
+  await ev(`document.dispatchEvent(new Event('poe2-teste'))`);
 
   // ---- seta: avalia um item antes de trocar o idioma
   await ev(`window.__TAURI__.core.invoke('avaliar_item', { texto: ${JSON.stringify(BOTAS)} })`);
@@ -118,9 +125,30 @@ try {
     const a1 = await texto();
     confere(a1.includes(x.area), `nome do jogo no ato 1: "${x.area}"`);
     if (x.naoArea) confere(!a1.includes(x.naoArea), `sem "${x.naoArea}"`);
+    // texto do guia no idioma
+    const g = m === 'en' ? GUIA.en : GUIA.pt, ng = m === 'en' ? GUIA.pt : GUIA.en;
+    confere(a1.includes(g) && !a1.includes(ng), `texto do guia: "${g}"`);
+    confere(a1.includes(CHEFE[m]), `concordância: "${CHEFE[m]}"`);
+    // plural: sem plural oficial fica o singular; com pt_plural/en_plural usa o plural
+    const pl = await ev(`(() => { const H = window.__POE2_TESTE__, n = H.S.b.nomes['Small Soul Core'];
+      const sem = H.fmt('{{Small Soul Core|plural}}');
+      n.pt_plural = 'PLURAL-PT'; n.en_plural = 'PLURAL-EN';
+      const com = H.fmt('{{Small Soul Core|plural}}'), um = H.fmt('{{Small Soul Core}}');
+      delete n.pt_plural; delete n.en_plural;
+      return { sem, com, um, x2: H.fmt('{{Medium Soul Core}} x2') }; })()`);
+    const esperado = { pt: ["Núcleo d'Alma Pequeno", 'PLURAL-PT'], en: ['Small Soul Core', 'PLURAL-EN'], misto: ['Small Soul Core', 'PLURAL-EN'], misto_trad: ["Núcleo d'Alma Pequeno (Small Soul Core)", 'PLURAL-PT (PLURAL-EN)'] }[m];
+    const des = (h) => h.replace(/&#39;/g, "'");
+    confere(des(pl.sem) === esperado[0] && des(pl.um) === esperado[0], `plural sem nome oficial = singular: "${des(pl.sem)}"`);
+    confere(pl.com === esperado[1], `plural com nome oficial: "${pl.com}"`);
+    confere(/x2$/.test(pl.x2), `quantidade: "${des(pl.x2)}"`);
+    // gemas: no misto com tradução, o inglês vai numa segunda linha
+    await abrir('gemas');
+    const seg = await ev(`document.querySelectorAll('#conteudo .nm-en').length`);
+    confere(m === 'misto_trad' ? seg > 5 : seg === 0, `segunda linha nas gemas: ${seg}`);
+    if (m === 'misto_trad') await print('gemas-misto_trad.png');
 
     // busca nos dois idiomas
-    for (const q of ['Glebas de Ogham', 'Ogham Farmlands', 'Golpe da Víbora', 'Viper Strike']) {
+    for (const q of ['Glebas de Ogham', 'Ogham Farmlands', 'Golpe da Víbora', 'Viper Strike', 'mantimentos', 'supplies']) {
       await ev(`(() => { const b = document.querySelector('#busca'); b.value = ${JSON.stringify(q)}; b.dispatchEvent(new Event('input', { bubbles: true })); })()`);
       await espera(500);
       const n = await ev(`document.querySelectorAll('#conteudo .res').length`);

@@ -2,6 +2,57 @@
 
 O que mudou em cada versão do PoE2 Build. A mais nova fica em cima.
 
+## 1.6.1 — 13/12/2026
+
+Correção dos 3 limites do idioma da 1.6.0.
+
+### Texto do guia em inglês
+- Os 330 textos da build (objetivos, rotas, recompensas, dicas, rotação, "para que serve", notas, novidades e
+  "faltando") agora são `{ "pt": "...", "en": "..." }`, todos traduzidos para o inglês com os mesmos `{{Nome}}`.
+- O modo English usa o "en"; Português, Misto e Misto com tradução usam o "pt".
+- Texto sem "en" aparece em português e é contado em "Dados que faltam" (hoje: nenhum).
+- O Rust continua interpretando o texto pelo português (recompensas somadas, falas de NPC). O OCR procura as missões
+  nos dois idiomas, porque o jogo pode estar em PT ou EN.
+
+### Concordância
+- Nenhum nome do jogo fica mais logo depois de artigo ou de preposição com artigo ("a chave do Provação do Caos").
+  64 textos em português foram reescritos: o nome vem depois de dois-pontos, de travessão, de um substantivo
+  ("o chefe {{King in the Mists}}", "o NPC {{Hooded One}}") ou sem artigo. Lista completa em
+  `docs/concordancia-1.6.1.md`.
+
+### Plurais
+- `{{Nome|plural}}` usa `pt_plural`/`en_plural` de `"nomes"`. Sem plural, mostra o singular.
+- O poe2db não tem plural oficial dos Soul Cores, então o texto usa o singular com a quantidade:
+  "{{Medium Soul Core}} x2" (antes "2 Medium Soul Cores") e "Usar {{Small Soul Core}} nas portas" (antes
+  "Small Soul Cores", em inglês em todos os modos). "Medium Soul Core" entrou em `"nomes"` (Núcleo d'Alma Mediano).
+
+### Tabela de gemas
+- No modo Misto com tradução, o nome em inglês vai numa segunda linha, menor e mais clara, em vez de entre
+  parênteses (Agora, Gemas e overlay). A tabela não fica mais apertada.
+
+### Correções
+- A tela Agora usava o texto de recompensa vindo do Rust como texto simples; agora escolhe o idioma antes.
+- "· boss:" é reconhecido como "· chefe:" no objetivo; os ícones de recompensa reconhecem PT e EN.
+
+### Testes
+- Rust (59): todo texto com PT e EN e os mesmos nomes marcados; nenhum artigo antes de nome em PT; plurais só com
+  nome oficial e nenhum plural "solto" de nome do jogo.
+- `tests/idioma-e2e.mjs` (77 verificações): texto do guia no idioma, concordância na tela ("mate o chefe Rei nas
+  Brumas"), plural com e sem nome oficial, segunda linha nas gemas, busca por "mantimentos" e "supplies" em todos
+  os modos, além do que já testava.
+- Prints dos 4 modos em `docs/prints/`.
+
+### Consumo (release, 30 s parado, alternando as versões)
+| | 1.6.0 | 1.6.1 |
+|---|---|---|
+| Janela completa, Agora | 74–77 MB | 73–79 MB |
+| Overlay | 62–65 MB | 65 MB |
+| Renderer (página) | 24 MB | 23–29 MB |
+| CPU parado | ~0 | ~0 |
+
+A build ficou maior (cada texto tem PT e EN). Na página isso aparece às vezes como +3 a 5 MB, que somem na medição
+seguinte (coleta de lixo); a menor medição da 1.6.1 foi abaixo da 1.6.0.
+
 ## 1.6.0 — 13/12/2026
 
 ### Idioma (⚙ → Idioma)

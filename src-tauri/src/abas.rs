@@ -60,18 +60,18 @@ pub fn procure(espaco: &str, p: &Pesos, eq: &HashMap<String, Item>, ctx: &Contex
 }
 
 /// Dicas da build (seção equipamento) que citam algum destes ícones.
-fn dicas(build: &Value, icones: &[&str]) -> Vec<String> {
+fn dicas(build: &Value, icones: &[&str]) -> Vec<Value> {
     build["equipamento"]["grupos"]
         .as_array()
         .into_iter()
         .flatten()
         .flat_map(|g| g["itens"].as_array().into_iter().flatten())
         .filter(|it| it["icones"].as_array().is_some_and(|ic| ic.iter().any(|x| icones.contains(&x.as_str().unwrap_or("")))))
-        .filter_map(|it| it["texto"].as_str().map(String::from))
+        .map(|it| it["texto"].clone()) // PT/EN: a interface escolhe
         .collect()
 }
 
-fn dica(build: &Value, icones: &[&str]) -> Option<String> {
+fn dica(build: &Value, icones: &[&str]) -> Option<Value> {
     dicas(build, icones).into_iter().next()
 }
 
@@ -176,7 +176,7 @@ pub fn recompensas(build: &Value, checks: &HashSet<String>) -> Value {
         for (ai, ato) in build["atos"].as_array().into_iter().flatten().enumerate() {
             for sec in ato["secoes"].as_array().into_iter().flatten().filter(|s| s["id"] == "permanentes") {
                 for it in sec["itens"].as_array().into_iter().flatten() {
-                    let t = it["texto"].as_str().unwrap_or("");
+                    let t = crate::i18n::texto_pt(&it["texto"]);
                     let Some(v) = frases.iter().find_map(|f| valor(t, f, pct)) else { continue };
                     let k = format!("{}/{}/{}", ato["id"].as_str().unwrap_or(""), sec["id"].as_str().unwrap_or(""), it["id"].as_str().unwrap_or(""));
                     let feito = checks.contains(&k);
@@ -184,7 +184,7 @@ pub fn recompensas(build: &Value, checks: &HashSet<String>) -> Value {
                     if feito {
                         obtido += v;
                     }
-                    itens.push(json!({"k": k, "ato": ai + 1, "texto": t, "valor": v, "feito": feito, "areas": it["areas"]}));
+                    itens.push(json!({"k": k, "ato": ai + 1, "texto": it["texto"], "valor": v, "feito": feito, "areas": it["areas"]}));
                 }
             }
         }
@@ -323,7 +323,7 @@ mod testes {
         assert_eq!(m.len(), 3);
         assert_eq!(m[0]["motivo"], "sem item marcado");
         let s2 = v["linhas"].as_array().unwrap().iter().find(|l| l["id"] == "set2").unwrap();
-        assert!(s2["dica"].as_str().unwrap().contains("Talism"));
+        assert!(crate::i18n::texto_pt(&s2["dica"]).contains("Talism"));
         let anel = v["linhas"].as_array().unwrap().iter().find(|l| l["id"] == "anel1").unwrap();
         assert!(!anel["dicas"].as_array().unwrap().is_empty(), "dicas da build para anel");
     }
@@ -378,7 +378,7 @@ mod testes {
         let elmo = linhas.iter().find(|l| l["id"] == "elmo").unwrap();
         assert!(elmo["item"].is_null(), "sem item marcado");
         let charms = linhas.iter().find(|l| l["id"] == "charms").unwrap();
-        assert!(charms["dica"].as_str().unwrap().contains("Charms"));
+        assert!(crate::i18n::texto_pt(&charms["dica"]).contains("Charms"));
         let fogo = v["resistencias"].as_array().unwrap().iter().find(|r| r["chave"] == "res_fogo").unwrap();
         assert_eq!(fogo["valor"], 30.0);
         assert_eq!(fogo["abaixo"], true);

@@ -7,8 +7,8 @@ O que mudou em cada versão: [CHANGELOG.md](CHANGELOG.md). Instaladores: aba **R
 
 ## Instalar
 
-1. Rode `instalador\PoE2 Build_1.6.0_x64-setup.exe` (instala só para o seu usuário, sem pedir administrador).
-   Se preferir, use o `instalador\PoE2 Build_1.6.0_x64_pt-BR.msi`.
+1. Rode `instalador\PoE2 Build_1.6.1_x64-setup.exe` (instala só para o seu usuário, sem pedir administrador).
+   Se preferir, use o `instalador\PoE2 Build_1.6.1_x64_pt-BR.msi`.
 2. Abra o **PoE2 Build** pelo menu Iniciar.
 3. Clique em **⚙** e escolha o `Client.txt` do jogo. O app sugere o caminho se encontrar
    (ex.: `D:\SteamLibrary\steamapps\common\Path of Exile 2\logs\Client.txt`).
@@ -53,7 +53,16 @@ Em **⚙ → Idioma**, com 4 modos (a troca vale na hora, inclusive no overlay e
 
 - Os textos da interface ficam em `ui/i18n/pt-BR.json` e `ui/i18n/en.json` (as mesmas chaves nos dois).
 - Os nomes do jogo vêm de `"nomes"` na build, com os nomes oficiais do poe2db. O que não tem nome em português
-  aparece em inglês e está listado em "faltando". O texto do guia em si continua em português.
+  aparece em inglês e está listado em "faltando".
+- Os textos da build (objetivos, dicas, rotação, "para que serve"…) têm português e inglês: `{ "pt": "...", "en": "..." }`.
+  O modo English usa o "en"; os outros, o "pt". Texto sem "en" aparece em português e é contado em "Dados que faltam".
+- Concordância: em português, o nome do jogo nunca vem logo depois de artigo ("o", "da", "no"…), porque o gênero muda
+  com o idioma. Use dois-pontos, travessão, um substantivo ("o chefe {{King in the Mists}}") ou nenhum artigo.
+  Veja `docs/concordancia-1.6.1.md`.
+- Plural: `{{Nome|plural}}` usa `pt_plural`/`en_plural` de `"nomes"`. Sem plural oficial no poe2db, escreva o singular
+  com a quantidade (`{{Medium Soul Core}} x2`).
+- No modo "misto com tradução", as tabelas de gemas mostram o nome em inglês numa segunda linha, menor.
+- Prints de cada modo: `docs/prints/`.
 - A busca (Ctrl+F) acha pelos dois idiomas em qualquer modo.
 - O idioma do app não muda a leitura do jogo: Client.txt, Ctrl+C dos itens e OCR entendem PT e EN sempre.
 
@@ -188,7 +197,9 @@ Formato resumido:
 {
   "id": "ranger-arco", "nome": "Ranger · Deadeye — Arco", "classe_ascendencia": "Deadeye",
   "resumo": "Texto com **negrito**, [[Lightning Arrow]] (ícone + nome), [[Ruby Charm|Rubi]] (ícone + rótulo) e {{Clearfell}} (nome do jogo).",
-  "nomes": { "Lightning Arrow": { "pt": "Flecha de Raio", "en": "Lightning Arrow" } },   // nome PT/EN de cada nome do jogo
+  "nomes": { "Lightning Arrow": { "pt": "Flecha de Raio", "en": "Lightning Arrow" },   // nome PT/EN de cada nome do jogo
+             "Small Soul Core": { "pt": "...", "en": "...", "pt_plural": "...", "en_plural": "..." } },  // plural: só se for oficial
+  // qualquer texto pode ser "só PT" ou { "pt": "...", "en": "..." } (o modo English usa o "en")
   "icones": { "Lightning Arrow": { "tipo": "gema" }, "Ruby Charm": { "tipo": "charm" } },
   "atos": [
     { "id": "ato1", "nome": "Ato 1",

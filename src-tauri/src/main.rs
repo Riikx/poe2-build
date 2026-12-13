@@ -1429,7 +1429,7 @@ mod testes_build {
                     for it in itens {
                         let id = it["id"].as_str().unwrap();
                         assert!(vistos.insert(id), "id repetido {}/{}/{}", ato["id"], s["id"], id);
-                        assert!(!it["texto"].as_str().unwrap().is_empty());
+                        assert!(!crate::i18n::texto_pt(&it["texto"]).is_empty());
                         // nos atos 2–6 toda área de item também está na lista do ato (detecção)
                         if i > 0 {
                             for a in it["areas"].as_array().into_iter().flatten() {
@@ -1438,7 +1438,7 @@ mod testes_build {
                         }
                     }
                 } else {
-                    assert!(itens.iter().all(|t| t.is_string()));
+                    assert!(itens.iter().all(|t| !crate::i18n::texto_pt(t).is_empty()));
                 }
             }
         }
@@ -1449,7 +1449,7 @@ mod testes_build {
             assert!(min > 0 && min <= 100);
             assert!(atos[n - 1]["secoes"].as_array().unwrap().iter().any(|s| s["id"] == "meta"));
         }
-        let f: Vec<&str> = b["faltando"].as_array().unwrap().iter().map(|x| x.as_str().unwrap()).collect();
+        let f: Vec<&str> = b["faltando"].as_array().unwrap().iter().map(crate::i18n::texto_pt).collect();
         assert_eq!(f.len(), f.iter().collect::<HashSet<_>>().len(), "faltando com duplicado");
         assert!(f.iter().any(|x| x.contains("G1_15")) && f.iter().any(|x| x.contains("Pesos dos itens")));
         let txt = include_str!("../../builds/shadow-adagas.json");
