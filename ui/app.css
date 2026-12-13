@@ -454,3 +454,35 @@ ol.nots li { padding: 3px 0; }
 ol.nots li > * { vertical-align: middle; }
 ol.nots li .ic { margin-right: 6px; }
 ol.nots li.novo { color: var(--ouro2); }
+
+/* ---------- overlay: só o fundo fica transparente (1.7.1) ----------
+   --fa0: "Fundo" (0–1), --tx: "Texto e ícones" (0.6–1). O conteúdo recebe opacity --tx; os fundos
+   internos usam --fi = fa/tx para o resultado na tela ser exatamente "Fundo". A janela é transparente
+   por pixel (WebView2), então o jogo aparece só onde o fundo deixa. */
+html.ov-transp, body.overlay { background: transparent; }
+body.overlay #ov { --fa: var(--fa0, .88); --fi: min(1, calc(var(--fa) / var(--tx, 1))); background: rgba(10, 9, 11, var(--fa)); }
+body.overlay.ov-mouse #ov:hover { --fa: max(var(--fa0, .88), .9); }
+body.overlay #ov > * { opacity: var(--tx, 1); }
+body.overlay .ov-barra { background: rgba(21, 19, 23, var(--fi)); }
+body.overlay #ov-corpo .ov-obj { background: rgba(22, 19, 14, var(--fi)); }
+body.overlay #ov .card { background: var(--cantos), rgba(17, 15, 18, var(--fi)); }
+body.overlay #ov :is(.cartao, .sup, code, button, .seta-ui, .slot, kbd, input, select, .rec-i, .flow .passo) { background-color: rgba(16, 14, 18, var(--fi)); }
+body.overlay #ov :is(.ov-gema .seta-g, #ov-abas button) { background: none; }
+/* fundo abaixo de 60%: contorno escuro fino no texto e sombra curta nos ícones */
+body.overlay.ov-contorno #ov { --mut: #cfc5ad; text-shadow: -1px 0 #000, 1px 0 #000, 0 -1px #000, 0 1px #000, 0 0 3px #000, 0 0 3px #000; }
+body.overlay.ov-contorno #ov :is(button, input, select) { text-shadow: inherit; } /* o Chromium zera a sombra nos botões */
+body.overlay.ov-contorno #ov :is(.ic, img, svg) { filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
+#ov-op { width: 64px; }
+
+/* ---------- atalhos (1.7.1) ---------- */
+table.atalhos td { vertical-align: top; }
+table.atalhos td.tec { white-space: nowrap; }
+table.atalhos .onde { font-size: 12px; white-space: nowrap; }
+table.atalhos .av { color: var(--ambar); font-size: 12px; }
+table.atalhos .er { color: var(--rd); font-size: 12px; }
+#ajuda { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 12px; background: rgba(0, 0, 0, .55); }
+#ajuda .caixa { max-width: 640px; width: 100%; max-height: 88vh; overflow-y: auto; background: #0d0c0f; border: 1px solid var(--mold); padding: 10px 14px; }
+#ajuda h2 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+#ajuda h2 button { margin-left: auto; }
+body.overlay #ajuda { padding: 4px; }
+body.overlay #ajuda .caixa { max-height: calc(100vh - 8px); font-size: 13px; padding: 6px 8px; }

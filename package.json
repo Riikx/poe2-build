@@ -1,7 +1,7 @@
 {
   "name": "poe2-build",
   "private": true,
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Consulta leve de builds de Path of Exile 2",
   "scripts": {
     "tauri": "tauri",

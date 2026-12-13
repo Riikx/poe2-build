@@ -49,9 +49,166 @@ const norm = (a) => String(a || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 let TX = {}, TXPT = {};
 const t = (k, v) => {
   let s = TX[k] ?? TXPT[k] ?? k;
+  if (s.includes('Ctrl+')) s = teclasAtuais(s);
   if (v) s = s.replace(/\{(\w+)\}/g, (m, n) => (v[n] ?? m));
   return s;
 };
+
+// ---------------------------------------------------------------- atalhos (1.7.1)
+// Globais valem em qualquer lugar (o Windows entrega a tecla ao app); "app" só com a janela do app em foco;
+// "jogo" são teclas do próprio jogo que o app observa (painéis) ou o Ctrl+C do item.
+const ATALHO_PADRAO = {
+  atalho_mostrar: 'Ctrl+Shift+B', atalho_modo: 'Ctrl+Shift+O', atalho_equipar: 'Ctrl+Shift+E',
+  atalho_fixar: 'Ctrl+Shift+F', atalho_fechar: 'Ctrl+Shift+X', atalho_ler_tela: 'Ctrl+Shift+S',
+  atalho_busca: 'Ctrl+F', atalho_limpar: 'Escape',
+};
+const ATALHOS = [
+  { k: 'atalho_mostrar', onde: 'global' }, { k: 'atalho_modo', onde: 'global' },
+  { k: 'atalho_equipar', onde: 'global' }, { k: 'atalho_fixar', onde: 'global' },
+  { k: 'atalho_fechar', onde: 'global' }, { k: 'atalho_ler_tela', onde: 'global' },
+  { k: 'atalho_busca', onde: 'app' }, { k: 'atalho_limpar', onde: 'app' },
+  { p: 'inventario', onde: 'jogo' }, { p: 'gemas', onde: 'jogo' }, { p: 'arvore', onde: 'jogo' },
+  { fixo: 'Ctrl+C', onde: 'jogo', d: 'at.copiar' },
+];
+// teclas comuns do PoE 2 (padrão do jogo): um atalho igual a elas atrapalha o jogo
+const TECLAS_JOGO = {
+  Q: 'hab', W: 'hab', E: 'hab', R: 'hab', T: 'hab', 1: 'frasco', 2: 'frasco', 3: 'frasco', 4: 'frasco', 5: 'frasco',
+  SPACE: 'rolar', TAB: 'mapa', I: 'inventario', C: 'personagem', P: 'passivas', G: 'gemas', X: 'arma',
+  ALT: 'itens', ENTER: 'chat', ESCAPE: 'menu', 'CTRL+C': 'copiar', 'CTRL+ALT+C': 'copiar', Z: 'itens', V: 'chat2',
+};
+const teclaAt = (k) => S.est?.config?.[k] || ATALHO_PADRAO[k];
+// "ctrl+shift+b" -> "CTRL+SHIFT+B"; ordem fixa dos modificadores
+function normTecla(s) {
+  const ps = String(s || '').split('+').map((x) => x.trim().toUpperCase()).filter(Boolean);
+  const al = { CONTROL: 'CTRL', ESC: 'ESCAPE', OPTION: 'ALT', CMD: 'SUPER', META: 'SUPER', WIN: 'SUPER' };
+  const n = ps.map((x) => al[x] || x).map((x) => x.replace(/^KEY([A-Z])$/, '$1').replace(/^DIGIT(\d)$/, '$1'));
+  const mods = ['CTRL', 'ALT', 'SHIFT', 'SUPER'].filter((m) => n.includes(m));
+  return [...mods, ...n.filter((x) => !mods.includes(x))].join('+');
+}
+// tecla de um evento -> "Ctrl+Shift+B" (null se só modificador)
+function teclaDoEvento(e) {
+  if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'].includes(e.key)) return null;
+  let c = e.code || '';
+  c = c.replace(/^Key([A-Z])$/, '$1').replace(/^Digit(\d)$/, '$1');
+  if (!c) return null;
+  return [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Super', c].filter(Boolean).join('+');
+}
+// tecla virtual dos painéis -> nome usado nos atalhos
+const vkNome = (vk) => ((vk >= 65 && vk <= 90) || (vk >= 48 && vk <= 57) ? String.fromCharCode(vk)
+  : vk >= 112 && vk <= 123 ? 'F' + (vk - 111) : { 32: 'SPACE', 27: 'ESCAPE', 9: 'TAB', 13: 'ENTER' }[vk] || 'VK' + vk);
+function mostrarTecla(s) {
+  return String(s || '').split('+').map((x) => ({ Escape: 'Esc', Space: t('tecla.espaco'), Backquote: "'" }[x] || x)).join('+');
+}
+// textos com o atalho padrão escrito mostram o atalho atual
+let RE_PADRAO = null;
+function teclasAtuais(s) {
+  const c = S?.est?.config;
+  if (!c) return s;
+  RE_PADRAO ||= new RegExp(Object.values(ATALHO_PADRAO).filter((x) => x.includes('+')).map((x) => x.replace(/\+/g, '\\+')).join('|'), 'g');
+  return s.replace(RE_PADRAO, (m) => {
+    const k = Object.keys(ATALHO_PADRAO).find((x) => ATALHO_PADRAO[x] === m);
+    return k && c[k] ? mostrarTecla(c[k]) : m;
+  });
+}
+const teclaDaLinha = (a) => (a.k ? teclaAt(a.k) : a.p ? vkNome(teclaDe(a.p)) : a.fixo);
+const descAtalho = (a) => (a.k ? t('at.' + a.k.slice(7)) : a.p ? t('at.painel', { painel: nomePainel(a.p) }) : t(a.d));
+// conflitos de uma tecla: com outros atalhos do app e com teclas comuns do jogo
+function conflitosAtalho(a, tecla) {
+  const n = normTecla(tecla);
+  const out = { app: [], jogo: null, semMod: false };
+  for (const o of ATALHOS) {
+    if (o === a || (a.k && o.k === a.k) || (a.p && o.p === a.p)) continue;
+    if (normTecla(teclaDaLinha(o)) === n) out.app.push(o);
+  }
+  // só os globais tiram a tecla do jogo; os do app valem só com a janela do app em foco
+  if (a.onde === 'global' && TECLAS_JOGO[n]) out.jogo = TECLAS_JOGO[n];
+  if (a.onde === 'global' && !/^(CTRL|ALT|SUPER)\+/.test(n) && !/^F\d+$/.test(n)) out.semMod = true;
+  return out;
+}
+function avisosAtalhoHtml(a) {
+  const c = conflitosAtalho(a, teclaDaLinha(a));
+  let h = '';
+  if (c.app.length) h += `<div class="er">⚠ ${t('at.conflito_app', { outro: c.app.map((o) => esc(descAtalho(o))).join(', ') })}</div>`;
+  if (c.jogo) h += `<div class="av">⚠ ${t('at.conflito_jogo', { acao: t('jogo.' + c.jogo) })}</div>`;
+  if (c.semMod) h += `<div class="av">⚠ ${t('at.sem_mod')}</div>`;
+  return h;
+}
+function atalhosHtml(editar) {
+  let h = `<table class="tab-p atalhos"><tr><th>${t('at.tecla')}</th><th>${t('at.onde')}</th><th>${t('at.faz')}</th>${editar ? '<th></th>' : ''}</tr>`;
+  for (const a of ATALHOS) {
+    const grav = (a.k && S.gravAt === a.k) || (a.p && S.gravando === a.p);
+    const tec = grav ? '…' : esc(mostrarTecla(teclaDaLinha(a)));
+    h += `<tr><td class="tec"><kbd>${tec}</kbd></td><td class="onde">${t('at.onde.' + a.onde)}</td><td>${esc(descAtalho(a))}${editar ? avisosAtalhoHtml(a) : ''}`;
+    if (editar && a.k && S.atErro?.k === a.k) h += `<div class="er">${esc(S.atErro.msg)}</div>`;
+    h += '</td>';
+    if (editar) {
+      h += '<td class="tec">';
+      if (a.k) {
+        h += `<button class="mini" data-acao="gravar-atalho" data-k="${a.k}">${t(grav ? 'at.gravando' : 'aa.gravar')}</button>`;
+        if (normTecla(teclaAt(a.k)) !== normTecla(ATALHO_PADRAO[a.k])) h += ` <button class="mini" data-acao="atalho-padrao" data-k="${a.k}">${t('at.padrao')}</button>`;
+      } else if (a.p) {
+        h += `<button class="mini" data-acao="gravar-tecla" data-p="${a.p}">${t(grav ? 'aa.gravando' : 'aa.gravar')}</button>`;
+        if ((S.est.config.paineis?.teclas || {})[a.p] && S.est.config.paineis.teclas[a.p] !== TECLA_PADRAO[a.p]) h += ` <button class="mini" data-acao="tecla-padrao" data-p="${a.p}">${t('at.padrao')}</button>`;
+      } else h += `<span class="mut">${t('at.fixo')}</span>`;
+      h += '</td>';
+    }
+    h += '</tr>';
+  }
+  return h + '</table>';
+}
+function abrirAjuda(abrir = true) {
+  const el = $('#ajuda');
+  if (!abrir) { el.hidden = true; el.innerHTML = ''; return; }
+  let h = `<div class="caixa" role="dialog" aria-label="${t('ajuda.titulo')}"><h2>${t('ajuda.titulo')} <button class="mini" data-acao="ajuda-fechar">✕</button></h2>`;
+  h += atalhosHtml(false);
+  h += `<p class="mut">${t('ajuda.nota')}</p>`;
+  if (S.modo !== 'overlay') h += `<button data-acao="ajuda-editar">${t('ajuda.editar')}</button>`;
+  el.innerHTML = h + '</div>';
+  el.hidden = false;
+}
+async function gravarAtalho(k) {
+  if (S.gravAt === k) return cancelarGravacao();
+  if (S.gravAt) await cancelarGravacao(true);
+  S.gravAt = k; S.atErro = null;
+  if (ATALHOS.find((a) => a.k === k)?.onde === 'global') { S.atPausado = true; await invoke('pausar_atalhos', { pausar: true }); }
+  render();
+}
+async function cancelarGravacao(semRender) {
+  S.gravAt = null;
+  if (S.atPausado) { S.atPausado = false; await invoke('pausar_atalhos', { pausar: false }); }
+  if (!semRender) render();
+}
+async function salvarAtalho(k, tecla) {
+  const a = ATALHOS.find((x) => x.k === k);
+  S.gravAt = null;
+  if (tecla != null) {
+    const c = conflitosAtalho(a, tecla);
+    if (c.app.length) {
+      S.atErro = { k, msg: t('at.recusado_app', { tecla: mostrarTecla(tecla), outro: c.app.map(descAtalho).join(', ') }) };
+      if (S.atPausado) { S.atPausado = false; await invoke('pausar_atalhos', { pausar: false }); }
+      return render();
+    }
+  }
+  const r = await invoke('definir_atalho', { chave: k, tecla });
+  S.atPausado = false;
+  if (r.config) S.est.config = r.config;
+  S.atErro = r.ok ? null : { k, msg: t('at.erro.' + String(r.erro).split(':')[0], { tecla: mostrarTecla(tecla || ATALHO_PADRAO[k]), detalhe: r.detalhe || '' }) };
+  carregarIdioma(); // títulos com teclas
+  render();
+}
+
+// ---------------------------------------------------------------- aparência do overlay (1.7.1)
+const fundoOv = () => (S.est.config.ov_fundo ?? 88);
+const textoOv = () => Math.max(60, S.est.config.ov_texto ?? 100);
+function aplicarAparencia() {
+  const b = document.body, c = S.est?.config || {};
+  b.style.setProperty('--fa0', fundoOv() / 100);
+  b.style.setProperty('--tx', textoOv() / 100);
+  b.classList.toggle('ov-mouse', c.ov_fundo_mouse !== false);
+  b.classList.toggle('ov-contorno', fundoOv() < 60);
+  document.documentElement.classList.toggle('ov-transp', S.modo === 'overlay');
+  if ($('#ov-op')) $('#ov-op').value = fundoOv();
+}
 // texto do idioma ou, se não houver chave, o texto da build
 const tOu = (k, f) => TX[k] ?? TXPT[k] ?? f;
 const modoIdioma = () => S.est?.config?.idioma || 'misto';
@@ -1071,11 +1228,15 @@ R.ajustes = () => {
 
   h += personagensHtml();
   h += `<h2>Overlay</h2><div class="card">`;
-  h += `<div class="campo">${t('aj.opacidade')} <input type="range" id="op-aj" min="20" max="100" step="5" value="${Math.round((c.opacidade || 0.88) * 100)}"> <span id="op-val">${Math.round((c.opacidade || 0.88) * 100)}%</span></div>`;
+  h += `<div class="campo">${t('aj.fundo')} <input type="range" id="ov-fundo" min="0" max="100" step="5" value="${fundoOv()}"> <span id="ov-fundo-v">${fundoOv()}%</span> <span class="mut">${t('aj.fundo.nota')}</span></div>`;
+  h += `<div class="campo">${t('aj.texto')} <input type="range" id="ov-texto" min="60" max="100" step="5" value="${textoOv()}"> <span id="ov-texto-v">${textoOv()}%</span></div>`;
+  h += `<label class="ck">${chk('ov-mouse', c.ov_fundo_mouse !== false)}<span>${t('aj.fundo_mouse')}</span></label>`;
+  h += `<p class="mut">${t('aj.contorno')}</p>`;
   h += `<div class="campo"><button class="pri" data-acao="overlay">${t('aj.abrir_overlay')}</button></div>`;
   h += `<p class="mut">${t('aj.atalhos_overlay', { mostrar: `<code>${esc(c.atalho_mostrar)}</code>`, modo: `<code>${esc(c.atalho_modo)}</code>` })}</p></div>`;
 
   const numc = (k, v, extra = '') => `<input type="number" class="num" data-cfg="${k}" value="${v ?? ''}" ${extra}>`;
+  h += `<h2 id="atalhos">${t('at.titulo')}</h2><div class="card">${atalhosHtml(true)}<p class="mut">${t('at.nota')}</p></div>`;
   h += abasAutoHtml();
   h += `<h2>${t('aj.modo_jogo')}</h2><div class="card">`;
   h += `<label class="ck">${chk('cfg-modo-jogo', c.modo_jogo)}<span>${t('aj.modo_jogo.ligado')}</span></label>`;
@@ -1339,7 +1500,8 @@ function aplicarModo(m) {
   S.modo = m;
   document.body.classList.toggle('overlay', m === 'overlay');
   $('#ov').hidden = m !== 'overlay';
-  $('#ov-op').value = Math.round((S.est.config.opacidade || 0.88) * 100);
+  aplicarAparencia();
+  if (m !== 'overlay') abrirAjuda(false);
   if (m === 'overlay') carregarAba(); else render();
 }
 
@@ -1564,14 +1726,24 @@ document.addEventListener('change', (e) => {
 });
 document.addEventListener('input', (e) => {
   const t = e.target;
-  if (t.id === 'op-aj' || t.id === 'ov-op') {
-    const v = +t.value / 100;
-    S.est.config.opacidade = v;
-    if ($('#op-val')) $('#op-val').textContent = t.value + '%';
-    invoke('definir_opacidade', { valor: v });
+  // na hora (só CSS); a seta e o arquivo de configuração no "change"
+  if (t.id === 'ov-fundo' || t.id === 'ov-op') {
+    S.est.config.ov_fundo = +t.value;
+    if ($('#ov-fundo-v')) $('#ov-fundo-v').textContent = t.value + '%';
+    aplicarAparencia();
+  } else if (t.id === 'ov-texto') {
+    S.est.config.ov_texto = +t.value;
+    $('#ov-texto-v').textContent = t.value + '%';
+    aplicarAparencia();
   }
 });
-document.addEventListener('change', (e) => { if (e.target.id === 'op-aj' || e.target.id === 'ov-op') cfg({ opacidade: +e.target.value / 100 }); });
+document.addEventListener('change', (e) => {
+  const id = e.target.id;
+  if (id === 'ov-fundo' || id === 'ov-op') cfg({ ov_fundo: +e.target.value });
+  else if (id === 'ov-texto') cfg({ ov_texto: +e.target.value });
+  else if (id === 'ov-mouse') { cfg({ ov_fundo_mouse: e.target.checked }); aplicarAparencia(); }
+});
+window.addEventListener('blur', () => { if (S.gravAt) cancelarGravacao(); });
 
 let tBusca = 0;
 $('#busca').addEventListener('input', (e) => {
@@ -1579,6 +1751,14 @@ $('#busca').addEventListener('input', (e) => {
   tBusca = setTimeout(() => { S.busca = e.target.value.trim(); render(); $('#conteudo').scrollTop = 0; }, 150);
 });
 document.addEventListener('keydown', (e) => {
+  if (S.gravAt) {
+    e.preventDefault(); e.stopPropagation();
+    const tec = teclaDoEvento(e);
+    if (!tec) return; // só o modificador: espera a tecla
+    if (tec === 'Escape' && S.gravAt !== 'atalho_limpar') { cancelarGravacao(); return; }
+    salvarAtalho(S.gravAt, tec);
+    return;
+  }
   if (S.gravando) {
     e.preventDefault(); e.stopPropagation();
     const p = S.gravando; S.gravando = null;
@@ -1586,11 +1766,14 @@ document.addEventListener('keydown', (e) => {
     invoke('paineis_ajustar', { patch: { teclas: { [p]: e.keyCode } } }).then((v) => { S.est.config.paineis = v; render(); });
     return;
   }
-  if (e.ctrlKey && e.key.toLowerCase() === 'f' && S.modo !== 'overlay') { e.preventDefault(); $('#busca').focus(); $('#busca').select(); }
-  if (e.key === 'Escape' && S.busca) { S.busca = ''; $('#busca').value = ''; render(); }
+  const tec = normTecla(teclaDoEvento(e));
+  if (!$('#ajuda').hidden && (e.key === 'Escape' || tec === normTecla(teclaAt('atalho_limpar')))) { abrirAjuda(false); return; }
+  if (tec === normTecla(teclaAt('atalho_busca')) && S.modo !== 'overlay') { e.preventDefault(); $('#busca').focus(); $('#busca').select(); }
+  else if (tec === normTecla(teclaAt('atalho_limpar')) && S.busca) { S.busca = ''; $('#busca').value = ''; render(); }
 });
 
 document.addEventListener('click', async (e) => {
+  if (e.target.id === 'ajuda') return abrirAjuda(false); // clique fora da caixa
   const aba = e.target.closest('[data-aba]');
   if (aba) return abrir(aba.dataset.aba);
   const res = e.target.closest('.res');
@@ -1617,6 +1800,12 @@ document.addEventListener('click', async (e) => {
     case 'perdida-peguei': { e.preventDefault(); const p = S.perdidas[+b.dataset.i]; if (p) marcar(p.k, true); break; }
     case 'gema-pega': alternarGemaPega(b.dataset.g); atualizarDados().then(() => { if (S.modo !== 'overlay') render(); }); break;
     case 'gravar-tecla': S.gravando = S.gravando === b.dataset.p ? null : b.dataset.p; render(); break;
+    case 'tecla-padrao': invoke('paineis_ajustar', { patch: { teclas: { [b.dataset.p]: null } } }).then((v) => { S.est.config.paineis = v; render(); }); break;
+    case 'gravar-atalho': gravarAtalho(b.dataset.k); break;
+    case 'atalho-padrao': salvarAtalho(b.dataset.k, null); break;
+    case 'ajuda': abrirAjuda($('#ajuda').hidden); break;
+    case 'ajuda-fechar': abrirAjuda(false); break;
+    case 'ajuda-editar': abrirAjuda(false); abrir('ajustes', 'atalhos'); break;
     case 'calibrar':
       await invoke('calibrar_painel', { painel: b.dataset.p });
       { const p = b.dataset.p; S.calib = { painel: p, etapa: 0, msgLocal: () => t('aa.calib_inicio', { painel: nomePainel(p), tecla: nomeTecla(teclaDe(p)) }) }; }
@@ -1691,7 +1880,7 @@ $('#ov-grip').addEventListener('mousedown', (e) => {
     $('#conteudo').innerHTML = `<div class="card alerta">${esc(t('erro_iniciar'))} ${esc(e.message || e)}</div>`;
     return;
   }
-  if (!DESK) { $('#bt-overlay').hidden = true; $('#bt-aj').hidden = true; }
+  if (!DESK) { $('#bt-overlay').hidden = true; $('#bt-aj').hidden = true; $('#bt-ajuda').hidden = true; }
   else try { S.versao = await T.app.getVersion(); } catch (_) { /* sem versão */ }
   const c = S.est.config;
   S.aba = c.aba || 'agora';

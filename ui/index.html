@@ -17,6 +17,7 @@
     <div id="st-area" class="chip-local" role="status"></div>
     <input id="busca" type="search" placeholder="Buscar (Ctrl+F)" data-t-ph="busca.ph" autocomplete="off" spellcheck="false" aria-label="Buscar na build">
     <button id="bt-overlay" class="so-desk bt-topo" title="Modo overlay (Ctrl+Shift+O)" data-t-title="topo.overlay">▣ Overlay</button>
+    <button id="bt-ajuda" class="so-desk bt-topo bt-ic" data-acao="ajuda" title="Atalhos" data-t-title="ajuda.titulo" aria-label="Atalhos">?</button>
     <button id="bt-aj" class="so-desk bt-topo bt-ic" data-aba="ajustes" title="Ajustes" data-t-title="topo.ajustes" aria-label="Ajustes">⚙</button>
   </header>
   <div id="corpo">
@@ -28,7 +29,8 @@
 <div id="ov" hidden>
   <div class="ov-barra" data-tauri-drag-region>
     <span id="ov-area" data-tauri-drag-region></span>
-    <input id="ov-op" type="range" min="20" max="100" step="5" title="Opacidade" data-t-title="aj.opacidade">
+    <input id="ov-op" type="range" min="0" max="100" step="5" title="Fundo" data-t-title="aj.fundo">
+    <button id="ov-ajuda" data-acao="ajuda" title="Atalhos" data-t-title="ajuda.titulo">?</button>
     <button id="ov-full" title="Janela completa (Ctrl+Shift+O)" data-t-title="ov.completa">⤢</button>
     <button id="ov-x" title="Esconder (Ctrl+Shift+B)" data-t-title="ov.esconder">✕</button>
   </div>
@@ -36,6 +38,8 @@
   <div id="ov-corpo"></div>
   <div id="ov-grip" title="Redimensionar" data-t-title="ov.redimensionar"></div>
 </div>
+
+<div id="ajuda" hidden></div>
 
 <script src="app.js"></script>
 </body>

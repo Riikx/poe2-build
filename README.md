@@ -7,26 +7,50 @@ O que mudou em cada versão: [CHANGELOG.md](CHANGELOG.md). Instaladores: aba **R
 
 ## Instalar
 
-1. Rode `instalador\PoE2 Build_1.6.1_x64-setup.exe` (instala só para o seu usuário, sem pedir administrador).
-   Se preferir, use o `instalador\PoE2 Build_1.6.1_x64_pt-BR.msi`.
+1. Rode `instalador\PoE2 Build_1.7.1_x64-setup.exe` (instala só para o seu usuário, sem pedir administrador).
+   Se preferir, use o `instalador\PoE2 Build_1.7.1_x64_pt-BR.msi`.
 2. Abra o **PoE2 Build** pelo menu Iniciar.
 3. Clique em **⚙** e escolha o `Client.txt` do jogo. O app sugere o caminho se encontrar
    (ex.: `D:\SteamLibrary\steamapps\common\Path of Exile 2\logs\Client.txt`).
 4. No jogo, use o modo de vídeo **Tela cheia em janela** (*Windowed Fullscreen*) para o overlay aparecer por cima.
 
-### Atalhos globais
+### Atalhos
 
-| Atalho | Ação |
-|---|---|
-| `Ctrl+Shift+B` | mostra/esconde o app (o overlay aparece sem tirar o foco do jogo) |
-| `Ctrl+Shift+O` | alterna entre overlay e janela completa |
-| `Ctrl+Shift+E` | marca o último item copiado (Ctrl+C) como **equipado** |
-| `Ctrl+Shift+F` | fixa a seta do item na tela (não some sozinha) |
-| `Ctrl+Shift+X` | fecha a seta |
-| `Ctrl+Shift+S` | lê as missões da tela **uma vez** (print só da janela do jogo + OCR do Windows) |
-| `Ctrl+F` | busca (na janela completa) |
+| Atalho (padrão) | Onde funciona | Ação |
+|---|---|---|
+| `Ctrl+Shift+B` | em qualquer lugar | mostra/esconde o app (o overlay aparece sem tirar o foco do jogo) |
+| `Ctrl+Shift+O` | em qualquer lugar | alterna entre overlay e janela completa |
+| `Ctrl+Shift+E` | em qualquer lugar | marca o último item copiado (Ctrl+C) como **equipado** |
+| `Ctrl+Shift+F` | em qualquer lugar | fixa a seta do item na tela (não some sozinha) |
+| `Ctrl+Shift+X` | em qualquer lugar | fecha a seta |
+| `Ctrl+Shift+S` | em qualquer lugar | lê as missões da tela **uma vez** (print só da janela do jogo + OCR do Windows) |
+| `Ctrl+F` | no app | vai para a busca |
+| `Esc` | no app | limpa a busca / fecha o resumo de atalhos |
+| `I`, `G`, `P` | no jogo | teclas do jogo que abrem Inventário, Gemas e Árvore: o overlay troca de aba |
+| `Ctrl+C` | no jogo | copia o item sob o mouse: aparece a seta de comparação (tecla do próprio jogo) |
 
-Para trocar, edite as chaves `atalho_*` em `%APPDATA%\com.poe2build.app\config.json` com o app fechado.
+**⚙ → Atalhos** lista todos, em português ou inglês conforme o idioma. Para trocar: **apertar a tecla** e
+apertar a combinação nova. Vale na hora, sem reiniciar. O app recusa uma tecla que já seja de outro atalho do app
+ou que outro programa já use, e avisa quando ela é uma tecla comum do jogo (I, G, P, Tab, Espaço, Q–T, 1–5,
+Ctrl+C…) ou não tem Ctrl/Alt. **Voltar ao padrão** desfaz. Só o `Ctrl+C` é fixo (é a tecla do jogo).
+O botão **?** no topo do app e na barra do overlay abre um resumo dos atalhos.
+
+### Fundo do overlay
+
+Em **⚙ → Overlay**:
+- **Fundo** (0% a 100%): só o fundo dos painéis fica transparente. Texto, ícones e setas continuam visíveis.
+- **Texto e ícones** (60% a 100%, padrão 100%).
+- Com o fundo abaixo de 60%, texto e ícones ganham um contorno escuro fino para continuar legíveis sobre o jogo.
+- **Fundo mais forte ao passar o mouse**: com o mouse em cima do overlay, o fundo vai a 90%.
+- A seta de itens segue os mesmos controles. O controle da barra do overlay também é o "Fundo".
+  Tudo vale na hora e fica salvo.
+
+| Fundo | Cena escura | Cena clara |
+|---|---|---|
+| 0%, 40% e 100% | ![](docs/prints/overlay-fundo-escuro.png) | ![](docs/prints/overlay-fundo-claro.png) |
+
+Os prints são cenas de teste geradas por `scripts/prints-fundo.py`, sem arte do jogo. O script aceita dois prints
+do jogo, um escuro e um claro, para refazer as imagens sobre o jogo de verdade.
 
 ## Telas
 
@@ -225,7 +249,8 @@ com Ctrl+C + Ctrl+Shift+E.
 ### Onde ficam os dados
 
 `%APPDATA%\com.poe2build.app\`
-- `config.json`: caminho do Client.txt, opacidade, posição e tamanho das janelas, atalhos.
+- `config.json`: caminho do Client.txt, fundo do overlay (`ov_fundo`, `ov_texto`, `ov_fundo_mouse`), posição e
+  tamanho das janelas, atalhos (`atalho_*`).
 - `progresso.json`: suas caixinhas marcadas (por build).
 - `equipados.json`: texto dos itens que você marcou como equipados.
 - `aprendidos.json`: códigos de área aprendidos do Client.txt e os desconhecidos.
@@ -334,6 +359,10 @@ cd src-tauri && cargo test
 node tests\idioma-e2e.mjs <poe2-build.exe> <pasta-de-dados-de-teste> <pasta-webview2-de-teste> [pasta-dos-prints]
 :: etapas do guia e leitor de .build: escreve área e nível num Client.txt falso dentro da pasta de teste
 node tests\etapas-e2e.mjs <poe2-build.exe> <pasta-de-dados-de-teste> <pasta-webview2-de-teste> <pasta-com-.build> [pasta-dos-prints]
+:: fundo do overlay e atalhos (teclas e mouse só via CDP, nada vai ao sistema); os prints do overlay saem com
+:: fundo transparente e o script de prints os põe sobre uma cena escura e uma clara
+node tests\atalhos-e2e.mjs <poe2-build.exe> <pasta-de-dados-de-teste> <pasta-webview2-de-teste> [pasta-dos-prints]
+python scripts\prints-fundo.py <pasta-dos-prints> docs\prints [print-escuro-do-jogo] [print-claro-do-jogo]
 ```
 
 ## Regras de uso

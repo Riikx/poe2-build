@@ -79,11 +79,53 @@ fn ler_json(p: &Path) -> Option<Value> {
     serde_json::from_str(&fs::read_to_string(p).ok()?).ok()
 }
 
+/// 1.7.1: a "opacidade" da janela inteira virou só a do fundo do overlay.
+fn migrar_config(c: &mut Value) {
+    if let Some(op) = c.get("opacidade").and_then(|v| v.as_f64()) {
+        c["ov_fundo"] = json!((op * 100.0).round().clamp(0.0, 100.0) as u64);
+    }
+    if let Some(o) = c.as_object_mut() {
+        o.remove("opacidade");
+    }
+}
+
+/// Atalhos globais: chave na config, ação.
+const ATALHOS_GLOBAIS: [(&str, &str); 6] = [
+    ("atalho_mostrar", "mostrar"),
+    ("atalho_modo", "modo"),
+    ("atalho_equipar", "equipar"),
+    ("atalho_fixar", "fixar"),
+    ("atalho_fechar", "fechar"),
+    ("atalho_ler_tela", "ler_tela"),
+];
+/// Atalhos de dentro do app (o JS trata; aqui só guardamos).
+const ATALHOS_APP: [&str; 2] = ["atalho_busca", "atalho_limpar"];
+
+/// Confere um atalho global novo: precisa ser válido e não repetir outro global.
+/// Devolve a chave do outro atalho em caso de repetição.
+fn conferir_atalho(cfg: &Value, chave: &str, tecla: &str) -> Result<(), String> {
+    let novo = Shortcut::from_str(tecla).map_err(|_| "invalido".to_string())?;
+    for (k, _) in ATALHOS_GLOBAIS {
+        if k == chave {
+            continue;
+        }
+        if let Some(t) = cfg[k].as_str() {
+            if Shortcut::from_str(t).map(|s| s == novo).unwrap_or(false) {
+                return Err(format!("repetido:{k}"));
+            }
+        }
+    }
+    Ok(())
+}
+
 fn config_padrao() -> Value {
     json!({
         "client_txt": null,
         "idioma": "misto",
-        "opacidade": 0.88,
+        // overlay: opacidade só do fundo (0–100), do texto e ícones (60–100) e fundo a 90% com o mouse em cima
+        "ov_fundo": 88,
+        "ov_texto": 100,
+        "ov_fundo_mouse": true,
         "modo": "completo",
         "geo_completo": null,
         "geo_overlay": null,
@@ -95,6 +137,9 @@ fn config_padrao() -> Value {
         "atalho_fixar": "Ctrl+Shift+F",
         "atalho_fechar": "Ctrl+Shift+X",
         "atalho_ler_tela": "Ctrl+Shift+S",
+        // dentro do app (não são globais)
+        "atalho_busca": "Ctrl+F",
+        "atalho_limpar": "Escape",
         "porta_celular": 8765,
         "itens_ativo": true,
         "limite_pct": 10,
@@ -636,7 +681,7 @@ fn aplicar_modo(app: &AppHandle, modo: &str, salvar_atual: bool) {
         let _ = w.set_always_on_top(true);
         let _ = w.set_min_size(Some(PhysicalSize::new(220u32, 140u32)));
         aplicar_geometria(app, &w, &core.cfg("geo_overlay"), (380, 460));
-        winutil::opacidade(h, core.cfg("opacidade").as_f64().unwrap_or(0.88));
+        winutil::opacidade(h, 1.0); // a transparência agora é só do fundo (CSS)
         winutil::sem_ativacao(h, true);
     } else {
         winutil::opacidade(h, 1.0);
@@ -657,7 +702,6 @@ fn mostrar(app: &AppHandle) {
     memoria_baixa(app, false);
     if *core.modo.lock().unwrap() == "overlay" {
         winutil::mostrar(h, false); // não rouba o foco do jogo
-        winutil::opacidade(h, core.cfg("opacidade").as_f64().unwrap_or(0.88));
         winutil::sem_ativacao(h, true);
     } else {
         let _ = w.unminimize();
@@ -862,6 +906,13 @@ fn definir_idioma(core: C, modo: String) -> Value {
     core.itens_estado()
 }
 
+/// A seta de itens segue os controles "Fundo" e "Texto e ícones" do overlay.
+#[cfg(windows)]
+fn aparencia_seta(core: &Core) {
+    let n = |k: &str, p: u64| core.cfg(k).as_u64().unwrap_or(p).min(100) as u8;
+    clip::aparencia(n("ov_fundo", 88), n("ov_texto", 100));
+}
+
 #[tauri::command]
 fn salvar_config(core: C, patch: Map<String, Value>) {
     for (k, v) in patch {
@@ -872,9 +923,15 @@ fn salvar_config(core: C, patch: Map<String, Value>) {
             #[cfg(windows)]
             clip::ATIVO.store(v.as_bool().unwrap_or(true), std::sync::atomic::Ordering::Relaxed);
         }
-        if !k.starts_with("geo_") && k != "pesos_usuario" {
+        let ov = k.starts_with("ov_");
+        if !k.starts_with("geo_") && k != "pesos_usuario" && !k.starts_with("atalho_") {
             core.set_cfg(&k, v);
         }
+        #[cfg(windows)]
+        if ov {
+            aparencia_seta(&core);
+        }
+        let _ = ov;
     }
     core.salvar_config();
     core.aplicar_etapa(); // o nível manual pode trocar a etapa de um .build
@@ -951,12 +1008,45 @@ fn definir_modo(app: AppHandle, modo: String) {
     mostrar(&app);
 }
 
+/// Troca um atalho (tecla = None volta ao padrão). Globais são registrados de novo na hora;
+/// se o Windows recusar (outro programa usa), volta ao anterior.
 #[tauri::command]
-fn definir_opacidade(app: AppHandle, core: C, valor: f64) {
-    let v = valor.clamp(0.2, 1.0);
-    core.set_cfg("opacidade", json!(v));
-    if *core.modo.lock().unwrap() == "overlay" {
-        winutil::opacidade(hwnd(&janela(&app)), v);
+fn definir_atalho(app: AppHandle, core: C, chave: String, tecla: Option<String>) -> Value {
+    let global = ATALHOS_GLOBAIS.iter().any(|(k, _)| *k == chave);
+    if !global && !ATALHOS_APP.contains(&chave.as_str()) {
+        return json!({"ok": false, "erro": "desconhecido"});
+    }
+    let tecla = tecla.unwrap_or_else(|| config_padrao()[&chave].as_str().unwrap_or("").to_string());
+    let anterior = core.cfg(&chave);
+    if global {
+        let conferido = conferir_atalho(&core.config.lock().unwrap(), &chave, &tecla); // solta a trava antes de registrar
+        if let Err(e) = conferido {
+            registrar_atalhos(&app); // volta a valer o que estava (a gravação pausa os atalhos)
+            return json!({"ok": false, "erro": e});
+        }
+    }
+    core.set_cfg(&chave, json!(tecla));
+    if global {
+        let erros = registrar_atalhos(&app);
+        if let Some(e) = erros.iter().find(|(k, _)| *k == chave) {
+            core.set_cfg(&chave, anterior);
+            registrar_atalhos(&app);
+            return json!({"ok": false, "erro": "ocupado", "detalhe": e.1, "config": core.config.lock().unwrap().clone()});
+        }
+    }
+    core.salvar_config();
+    json!({"ok": true, "config": core.config.lock().unwrap().clone()})
+}
+
+/// Enquanto o usuário aperta a tecla nova, os atalhos globais ficam desligados
+/// (senão o Windows entregaria a tecla ao atalho antigo, e não à janela).
+#[tauri::command]
+fn pausar_atalhos(app: AppHandle, pausar: bool) {
+    if pausar {
+        let _ = app.global_shortcut().unregister_all();
+        app.state::<Arc<Core>>().atalhos.lock().unwrap().clear();
+    } else {
+        registrar_atalhos(&app);
     }
 }
 
@@ -1266,7 +1356,6 @@ fn ler_tela(app: &AppHandle) {
                     let overlay = *core.modo.lock().unwrap() == "overlay";
                     winutil::mostrar(nossa, false);
                     if overlay {
-                        winutil::opacidade(nossa, core.cfg("opacidade").as_f64().unwrap_or(0.88));
                         winutil::sem_ativacao(nossa, true);
                     }
                 }
@@ -1283,31 +1372,24 @@ fn ler_tela(app: &AppHandle) {
 
 // ---------------------------------------------------------------------------
 
-fn registrar_atalhos(app: &AppHandle) {
+/// (Re)registra os atalhos globais. Devolve (chave, mensagem) dos que falharam.
+fn registrar_atalhos(app: &AppHandle) -> Vec<(&'static str, String)> {
     let core = app.state::<Arc<Core>>();
+    let _ = app.global_shortcut().unregister_all();
     let mut lista = Vec::new();
-    for (chave, acao) in [
-        ("atalho_mostrar", "mostrar"),
-        ("atalho_modo", "modo"),
-        ("atalho_equipar", "equipar"),
-        ("atalho_fixar", "fixar"),
-        ("atalho_fechar", "fechar"),
-        ("atalho_ler_tela", "ler_tela"),
-    ] {
+    let mut erros = Vec::new();
+    for (chave, acao) in ATALHOS_GLOBAIS {
         let txt = core.cfg(chave).as_str().unwrap_or("").to_string();
         match Shortcut::from_str(&txt) {
             Ok(sc) => match app.global_shortcut().register(sc) {
                 Ok(_) => lista.push((sc, acao)),
-                Err(e) => core
-                    .avisos
-                    .lock()
-                    .unwrap()
-                    .push(i18n::trf("aviso.atalho_ocupado", &[("tecla", &txt), ("e", &e)])),
+                Err(e) => erros.push((chave, i18n::trf("aviso.atalho_ocupado", &[("tecla", &txt), ("e", &e)]))),
             },
-            Err(_) => core.avisos.lock().unwrap().push(i18n::trf("aviso.atalho_invalido", &[("tecla", &txt)])),
+            Err(_) => erros.push((chave, i18n::trf("aviso.atalho_invalido", &[("tecla", &txt)]))),
         }
     }
     *core.atalhos.lock().unwrap() = lista;
+    erros
 }
 
 fn main() {
@@ -1379,6 +1461,7 @@ fn main() {
                     config[&k] = v;
                 }
             }
+            migrar_config(&mut config);
             i18n::definir(config["idioma"].as_str().unwrap_or("misto"));
             let modo = config["modo"].as_str().unwrap_or("completo").to_string();
             let log = config["client_txt"].as_str().unwrap_or("").to_string();
@@ -1439,16 +1522,19 @@ fn main() {
             }
             aplicar_paineis(&core);
             app.manage(core);
-            registrar_atalhos(&h);
+            {
+                let erros = registrar_atalhos(&h);
+                let core = h.state::<Arc<Core>>();
+                core.avisos.lock().unwrap().extend(erros.into_iter().map(|(_, e)| e));
+                #[cfg(windows)]
+                aparencia_seta(&core);
+            }
             aplicar_modo(&h, &modo, false);
             let w = janela(&h);
             let _ = w.show();
             if modo == "overlay" {
-                // o show() do Tauri regrava os estilos; reaplica opacidade/sem-ativação
-                let hw = hwnd(&w);
-                let core = h.state::<Arc<Core>>();
-                winutil::opacidade(hw, core.cfg("opacidade").as_f64().unwrap_or(0.88));
-                winutil::sem_ativacao(hw, true);
+                // o show() do Tauri regrava os estilos; reaplica a sem-ativação
+                winutil::sem_ativacao(hwnd(&w), true);
             }
             if !log.is_empty() {
                 iniciar_log(&h, &log);
@@ -1476,7 +1562,8 @@ fn main() {
             importar_build,
             importar_arquivos,
             definir_modo,
-            definir_opacidade,
+            definir_atalho,
+            pausar_atalhos,
             esconder,
             abrir_pasta_builds,
             servidor,
@@ -1504,7 +1591,8 @@ fn main() {
 
 #[cfg(test)]
 mod testes_build {
-    use serde_json::Value;
+    use super::{config_padrao, conferir_atalho, migrar_config, ATALHOS_GLOBAIS};
+    use serde_json::{json, Value};
     use std::collections::HashSet;
 
     fn norm(s: &str) -> String {
@@ -1585,5 +1673,46 @@ mod testes_build {
         assert_eq!(est("G3_").as_deref(), Some("pendente"));
         // só G1_15 é suposição: os outros códigos do Ato 1 não aparecem na lista
         assert_eq!(c.as_array().unwrap().iter().filter(|x| x["tipo"] == "codigo").count(), 1);
+    }
+
+    #[test]
+    fn opacidade_antiga_vira_fundo_do_overlay() {
+        let mut c = config_padrao();
+        c["opacidade"] = json!(0.4);
+        migrar_config(&mut c);
+        assert_eq!(c["ov_fundo"], json!(40));
+        assert!(c.get("opacidade").is_none());
+        let mut n = config_padrao();
+        migrar_config(&mut n);
+        assert_eq!((n["ov_fundo"].clone(), n["ov_texto"].clone(), n["ov_fundo_mouse"].clone()), (json!(88), json!(100), json!(true)));
+    }
+
+    #[test]
+    fn atalho_global_repetido_ou_invalido_e_recusado() {
+        let c = config_padrao();
+        // todos os padrões são válidos e diferentes entre si
+        for (k, _) in ATALHOS_GLOBAIS {
+            assert_eq!(conferir_atalho(&c, k, c[k].as_str().unwrap()), Ok(()), "{k}");
+        }
+        assert_eq!(conferir_atalho(&c, "atalho_modo", "ctrl+shift+b"), Err("repetido:atalho_mostrar".into()));
+        assert_eq!(conferir_atalho(&c, "atalho_modo", "Ctrl+Shift+NãoExiste"), Err("invalido".into()));
+        assert_eq!(conferir_atalho(&c, "atalho_modo", "Ctrl+Alt+F9"), Ok(()));
+        // o próprio atalho não conta como repetição
+        assert_eq!(conferir_atalho(&c, "atalho_mostrar", "Ctrl+Shift+B"), Ok(()));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn seta_so_o_fundo_fica_transparente() {
+        // pixel de fundo (COLORREF 0x0E1014 = R 14, G 10, B 0E; no DIB vem B G R A) e pixel de texto
+        let mut px = vec![0x0E, 0x10, 0x14, 0, 0xE6, 0xC7, 0x7A, 0];
+        crate::clip::alfa_pixels(&mut px, 0, 100);
+        assert_eq!(&px[..4], &[0, 0, 0, 0]); // fundo 0%: some
+        assert_eq!(&px[4..], &[0xE6, 0xC7, 0x7A, 255]); // texto 100%: intacto
+        let mut px = vec![0x0E, 0x10, 0x14, 0, 0xE6, 0xC7, 0x7A, 0];
+        crate::clip::alfa_pixels(&mut px, 40, 60);
+        assert_eq!(px[3], 102); // 40% de 255
+        assert_eq!(px[7], 153); // texto nunca abaixo de 60%
+        assert_eq!(px[4], (0xE6u32 * 153 / 255) as u8); // pré-multiplicado
     }
 }

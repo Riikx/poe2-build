@@ -2,6 +2,88 @@
 
 O que mudou em cada versão do PoE2 Build. A mais nova fica em cima.
 
+## 1.7.1 — 13/12/2026
+
+Fundo transparente só no overlay e tela de atalhos.
+
+### Fundo do overlay
+- A "Opacidade" deixava a janela inteira transparente, com texto e ícones. Agora há dois controles em
+  **⚙ → Overlay**:
+  - **Fundo** (0% a 100%): só o fundo dos painéis fica transparente (`rgba` no fundo). Texto, ícones e setas
+    continuam 100% visíveis.
+  - **Texto e ícones** (60% a 100%, padrão 100%).
+- Com o fundo abaixo de 60%, o texto (inclusive o dos botões e abas) ganha um contorno escuro fino e os ícones
+  uma sombra curta, para continuar legíveis sobre o jogo. Com o fundo em 60% ou mais, nada disso aparece.
+- **Fundo mais forte ao passar o mouse** (ligado por padrão): com o mouse em cima do overlay, o fundo vai a 90%.
+- A **seta de itens** segue os mesmos controles. Ela agora é desenhada com alfa por pixel
+  (`UpdateLayeredWindow`): o fundo some e o texto, o símbolo e a borda ficam.
+- O controle da barra do overlay passou a ser o "Fundo". Tudo vale na hora, sem reiniciar, e fica salvo
+  (`ov_fundo`, `ov_texto`, `ov_fundo_mouse`). A "opacidade" antiga vira o Fundo (0,88 → 88%).
+- Para a janela deixar o jogo aparecer por trás, o WebView2 precisa compor a página pela placa de vídeo.
+  Antes isso estava desligado (`--disable-gpu`). Agora a composição roda dentro do processo do navegador
+  (`--in-process-gpu`, sem processo extra) e sem rasterizar pela GPU (`--disable-gpu-rasterization`). Foi a opção
+  mais leve das testadas (ver Consumo).
+
+### Atalhos
+- **⚙ → Atalhos**: lista de todos os atalhos, com tecla, onde funciona (no jogo / no app / em qualquer lugar)
+  e o que faz, em português ou inglês conforme o idioma.
+- Cada um é editável com **apertar a tecla**. Os globais são registrados de novo na hora; enquanto você aperta
+  a tecla nova, os antigos ficam pausados. O app recusa uma tecla que já seja de outro atalho do app ou que
+  outro programa use, e volta ao atalho anterior. Avisa quando a tecla é comum no jogo (I, G, P, Tab, Espaço,
+  Q–T, 1–5, Ctrl+C, Ctrl+Alt+C…) ou quando um atalho global não tem Ctrl/Alt. **Voltar ao padrão** em cada
+  um. A busca (`Ctrl+F`) e o limpar (`Esc`) também são editáveis. As teclas dos painéis (I, G, P) usam a
+  mesma gravação das abas automáticas. Só o `Ctrl+C` é fixo (é a tecla do jogo).
+- Botão **?** no topo do app e na barra do overlay: resumo dos atalhos (Esc ou ✕ fecha).
+- Os textos que citam um atalho (dicas dos botões, busca, itens) mostram a tecla atual.
+
+### Lista final de atalhos (padrão)
+| Tecla | Onde | O que faz |
+|---|---|---|
+| Ctrl+Shift+B | em qualquer lugar | mostra/esconde o app |
+| **Ctrl+Shift+O** | em qualquer lugar | **alterna overlay / janela completa** |
+| Ctrl+Shift+E | em qualquer lugar | marca o último item copiado como equipado |
+| Ctrl+Shift+F | em qualquer lugar | fixa a seta de itens |
+| Ctrl+Shift+X | em qualquer lugar | fecha a seta de itens |
+| Ctrl+Shift+S | em qualquer lugar | lê a tela do jogo (um print sob comando) |
+| Ctrl+F | no app | vai para a busca |
+| Esc | no app | limpa a busca / fecha o resumo |
+| I / G / P | no jogo | abrem Inventário / Gemas / Árvore: o overlay troca de aba |
+| Ctrl+C | no jogo | copia o item: aparece a seta de comparação |
+
+### Testes
+- `cargo test`: 72 (novos: migração da opacidade, atalho repetido/inválido, alfa por pixel da seta).
+- `tests/atalhos-e2e.mjs`: 43 verificações, incluindo fundo 0/40/100, contorno, mouse em cima, controles
+  salvos, gravação, conflito, voltar ao padrão, busca no atalho novo, resumo no topo e no overlay, PT e EN.
+  `idioma-e2e` (77) e `etapas-e2e` (47) continuam passando.
+- Prints em `docs/prints/`: `overlay-fundo-escuro.png` e `overlay-fundo-claro.png` (Fundo 0%, 40% e 100%),
+  `ajustes-atalhos.png` e `atalhos-resumo.png`. Os prints do jogo que havia neste PC estão só na nuvem do
+  OneDrive (o OneDrive não estava aberto). Por isso as cenas escura e clara são geradas por
+  `scripts/prints-fundo.py`, sem arte do jogo; o script aceita prints do jogo para refazê-las.
+
+### Consumo
+Release, 30 s parado, medido 2 vezes cada, alternando as versões, com pastas de teste:
+
+| Tela | 1.7.0 | 1.7.1 |
+|---|---|---|
+| Overlay | 63–65 MB (7 processos) | 73–75 MB (6 processos) |
+| Janela completa, Agora | 75–77 MB | 91–95 MB |
+| CPU parado | 0–0,03 s em 30 s | 0–0,11 s em 30 s |
+
+A memória subiu: cerca de **+10 MB no overlay** e **+15 a 18 MB na janela completa**. É o custo de o WebView2 compor
+a página pela placa de vídeo, que é o que deixa a janela realmente transparente por pixel; com a composição
+desligada (como antes), o fundo não fica transparente. Opções testadas no overlay (exe de teste):
+
+| Opção | Overlay | Transparente? |
+|---|---|---|
+| GPU desligada (1.7.0) | 64–67 MB | não |
+| Só `--disable-gpu` | — | não |
+| Composição na GPU, processo separado | 80–83 MB | sim |
+| `--disable-gpu-rasterization` | 81–83 MB | sim |
+| **`--in-process-gpu --disable-gpu-rasterization` (escolhida)** | 75–76 MB | sim |
+| a escolhida + `--enable-low-end-device-mode` | 77–78 MB | sim |
+
+A CPU parada continua praticamente zero.
+
 ## 1.7.0 — 13/12/2026
 
 Etapas completas do guia (lidas da página da Mobalytics) e leitor de arquivos `.build`.
