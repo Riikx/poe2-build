@@ -2,6 +2,45 @@
 
 O que mudou em cada versão do PoE2 Build. A mais nova fica em cima.
 
+## 1.7.2 — 13/12/2026
+
+Opção "Fundo transparente".
+
+### Fundo transparente
+- **⚙ → Overlay → Fundo transparente**, ligada por padrão. Ligada: o jogo aparece por trás do overlay e o WebView2
+  monta a página com a placa de vídeo (como na 1.7.1). Desligada: volta ao modo da 1.7.0, com fundo sólido e sem a
+  placa de vídeo montando a página (`--disable-gpu --disable-gpu-compositing`), e a memória volta ao nível da 1.7.0.
+- As flags do WebView2 só mudam ao abrir o app. Por isso, ao trocar a opção, aparece "Reinicie o app para aplicar"
+  com o botão **Reiniciar agora**, que salva tudo e abre o app de novo.
+- Com a opção desligada, o controle "Fundo" (em ⚙ e na barra do overlay) fica desabilitado, com a explicação
+  "ligue Fundo transparente para usar". O overlay e a seta de itens ficam com fundo sólido, sem contorno.
+- A janela passou a ser criada pelo código (e não só pelo `tauri.conf.json`), para escolher as flags e a
+  transparência na abertura.
+
+### Consumo (release, overlay, 30 s parado e 30 s trocando de aba a cada 2 s; 2 rodadas alternadas)
+| Modo | Memória parado | Memória trocando aba | CPU parado | CPU trocando aba | GPU do app parado | GPU do app trocando aba |
+|---|---|---|---|---|---|---|
+| Fundo transparente **ligado** | 77–78 MB | 85 MB | 0,03–0,05 s / 30 s | 0,34–0,42 s / 30 s | 0,00% | média 0,05%, pico 0,24–0,31% |
+| Fundo transparente **desligado** (1.7.0) | 62 MB | 68 MB | 0,00–0,09 s / 30 s | 0,30–0,42 s / 30 s | 0,00% | média 0,01%, pico 0,06% |
+
+- GPU medida pelos contadores do Windows (`GPU Engine\Utilization Percentage`), somando o app e os processos do
+  WebView2, no motor mais ocupado de cada amostra, como o Gerenciador de Tarefas. **A GPU do app parado fica em 0%
+  nos dois modos**, bem abaixo de 1–2%.
+- O Gerenciador põe a GPU gasta para compor a tela no `dwm.exe` (o compositor do Windows), não no app. Medi o dwm
+  também, com uma medição sem o app antes e depois de cada modo. Ele variou muito por causa de outras coisas na
+  tela (7% a 22% sem o app):
+  - com a medição sem o app em ~21%, os três (1.7.0, 1.7.2 desligado e 1.7.2 ligado) ficaram dentro de 1 ponto dela;
+  - numa sessão anterior, com ~7% sem o app, o modo desligado (como a 1.7.0) deu 16–19% duas vezes seguidas, e o
+    modo ligado ficou em 7,5%.
+  Não consegui separar com certeza o efeito do app do resto da tela nesse caso.
+
+### Testes
+- `cargo test`: 73 (novo: flags do WebView2 por modo, sem acumular flags).
+- `tests/transparente-e2e.mjs` (novo, 14 verificações): abre com a opção desligada (flags da 1.7.0, "Fundo"
+  desabilitado, overlay sólido), liga, aparece "Reiniciar agora", reinicia de verdade e confere o fundo transparente
+  e as flags da placa de vídeo. `atalhos-e2e` (43), `idioma-e2e` (77) e `etapas-e2e` (47) continuam passando.
+  Todos com pastas de teste.
+
 ## 1.7.1 — 13/12/2026
 
 Fundo transparente só no overlay e tela de atalhos.

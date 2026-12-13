@@ -50,6 +50,7 @@ pub struct Core {
     falas_visita: Mutex<std::collections::HashSet<String>>, // NPCs que já marcaram algo nesta visita à área
     personagens: Mutex<Vec<logwatch::Personagem>>, // vistos nas linhas de nível do log
     log_info: Mutex<Value>,                         // caminho, modificação, última linha, parado
+    transparente: bool, // "Fundo transparente" valendo nesta execução (trocar pede reiniciar)
 }
 
 /// Estado da comparação de itens (Ctrl+C).
@@ -89,6 +90,32 @@ fn migrar_config(c: &mut Value) {
     }
 }
 
+/// Flags do WebView2 sem a placa de vídeo (1.7.0) e com composição na GPU (fundo transparente).
+const GPU_DESLIGADA: &str = "--disable-gpu --disable-gpu-compositing";
+const GPU_COMPOSICAO: &str = "--in-process-gpu --disable-gpu-rasterization";
+
+/// Argumentos do WebView2 para o modo escolhido, a partir dos do tauri.conf.json.
+fn args_navegador(base: &str, transparente: bool) -> String {
+    let sem: String = base.replace(GPU_COMPOSICAO, "").replace(GPU_DESLIGADA, "").split_whitespace().collect::<Vec<_>>().join(" ");
+    format!("{sem} {}", if transparente { GPU_COMPOSICAO } else { GPU_DESLIGADA })
+}
+
+/// A janela é criada aqui (e não pelo tauri.conf.json) porque as flags do WebView2 e a transparência
+/// dependem de "Fundo transparente".
+fn criar_janela(app: &tauri::App, transparente: bool) -> tauri::Result<()> {
+    let mut conf = app.config().app.windows.iter().find(|w| w.label == "main").cloned().expect("janela main no tauri.conf.json");
+    conf.create = true;
+    let base = conf.additional_browser_args.clone().unwrap_or_default();
+    let mut b = tauri::WebviewWindowBuilder::from_config(app.handle(), &conf)?
+        .additional_browser_args(&args_navegador(&base, transparente))
+        .transparent(transparente);
+    if !transparente {
+        b = b.background_color(tauri::window::Color(0x0b, 0x0a, 0x08, 255));
+    }
+    b.build()?;
+    Ok(())
+}
+
 /// Atalhos globais: chave na config, ação.
 const ATALHOS_GLOBAIS: [(&str, &str); 6] = [
     ("atalho_mostrar", "mostrar"),
@@ -126,6 +153,9 @@ fn config_padrao() -> Value {
         "ov_fundo": 88,
         "ov_texto": 100,
         "ov_fundo_mouse": true,
+        // fundo transparente de verdade: o WebView2 compõe a página na placa de vídeo (mais memória);
+        // desligado = modo da 1.7.0 (fundo sólido, sem GPU). Vale ao reiniciar.
+        "ov_transparente": true,
         "modo": "completo",
         "geo_completo": null,
         "geo_overlay": null,
@@ -286,6 +316,7 @@ impl Core {
             "codigos": self.codigos_estado(),
             "personagens": self.personagens_estado(),
             "log_info": self.log_info.lock().unwrap().clone(),
+            "transparente_ativo": self.transparente,
         })
     }
 
@@ -910,7 +941,8 @@ fn definir_idioma(core: C, modo: String) -> Value {
 #[cfg(windows)]
 fn aparencia_seta(core: &Core) {
     let n = |k: &str, p: u64| core.cfg(k).as_u64().unwrap_or(p).min(100) as u8;
-    clip::aparencia(n("ov_fundo", 88), n("ov_texto", 100));
+    // sem "Fundo transparente", a seta fica sólida como o overlay
+    clip::aparencia(if core.transparente { n("ov_fundo", 88) } else { 100 }, n("ov_texto", 100));
 }
 
 #[tauri::command]
@@ -1036,6 +1068,14 @@ fn definir_atalho(app: AppHandle, core: C, chave: String, tecla: Option<String>)
     }
     core.salvar_config();
     json!({"ok": true, "config": core.config.lock().unwrap().clone()})
+}
+
+/// "Reiniciar agora" (para aplicar "Fundo transparente"): salva tudo e abre o app de novo.
+#[tauri::command]
+fn reiniciar(app: AppHandle) {
+    guardar_geometria(&app);
+    app.state::<Arc<Core>>().salvar_config();
+    app.restart();
 }
 
 /// Enquanto o usuário aperta a tecla nova, os atalhos globais ficam desligados
@@ -1465,6 +1505,8 @@ fn main() {
             i18n::definir(config["idioma"].as_str().unwrap_or("misto"));
             let modo = config["modo"].as_str().unwrap_or("completo").to_string();
             let log = config["client_txt"].as_str().unwrap_or("").to_string();
+            let transparente = config["ov_transparente"].as_bool().unwrap_or(true);
+            criar_janela(app, transparente)?;
             let core = Arc::new(Core {
                 dados,
                 recursos,
@@ -1482,6 +1524,7 @@ fn main() {
                 falas_visita: Mutex::new(Default::default()),
                 personagens: Mutex::new(Vec::new()),
                 log_info: Mutex::new(Value::Null),
+                transparente,
             });
             *core.aprendidos.lock().unwrap() = codigos::normalizar(ler_json(&core.dados.join("aprendidos.json")).unwrap_or(Value::Null));
             core.carregar_equipados();
@@ -1564,6 +1607,7 @@ fn main() {
             definir_modo,
             definir_atalho,
             pausar_atalhos,
+            reiniciar,
             esconder,
             abrir_pasta_builds,
             servidor,
@@ -1591,7 +1635,7 @@ fn main() {
 
 #[cfg(test)]
 mod testes_build {
-    use super::{config_padrao, conferir_atalho, migrar_config, ATALHOS_GLOBAIS};
+    use super::{args_navegador, config_padrao, conferir_atalho, migrar_config, ATALHOS_GLOBAIS};
     use serde_json::{json, Value};
     use std::collections::HashSet;
 
@@ -1685,6 +1729,21 @@ mod testes_build {
         let mut n = config_padrao();
         migrar_config(&mut n);
         assert_eq!((n["ov_fundo"].clone(), n["ov_texto"].clone(), n["ov_fundo_mouse"].clone()), (json!(88), json!(100), json!(true)));
+    }
+
+    #[test]
+    fn flags_do_webview_pelo_fundo_transparente() {
+        let conf: Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let base = conf["app"]["windows"][0]["additionalBrowserArgs"].as_str().unwrap();
+        let com = args_navegador(base, true);
+        let sem = args_navegador(base, false);
+        assert!(com.contains("--in-process-gpu --disable-gpu-rasterization") && !com.contains("--disable-gpu-compositing"));
+        assert!(sem.contains("--disable-gpu --disable-gpu-compositing") && !sem.contains("--in-process-gpu"));
+        for a in [&com, &sem] {
+            assert!(a.contains("--renderer-process-limit=1") && a.contains("--js-flags=--lite-mode"));
+        }
+        assert_eq!(args_navegador(&sem, true), com); // trocar de um para o outro não acumula flags
+        assert_eq!(conf["app"]["windows"][0]["create"], json!(false));
     }
 
     #[test]

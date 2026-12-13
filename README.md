@@ -7,8 +7,8 @@ O que mudou em cada versão: [CHANGELOG.md](CHANGELOG.md). Instaladores: aba **R
 
 ## Instalar
 
-1. Rode `instalador\PoE2 Build_1.7.1_x64-setup.exe` (instala só para o seu usuário, sem pedir administrador).
-   Se preferir, use o `instalador\PoE2 Build_1.7.1_x64_pt-BR.msi`.
+1. Rode `instalador\PoE2 Build_1.7.2_x64-setup.exe` (instala só para o seu usuário, sem pedir administrador).
+   Se preferir, use o `instalador\PoE2 Build_1.7.2_x64_pt-BR.msi`.
 2. Abra o **PoE2 Build** pelo menu Iniciar.
 3. Clique em **⚙** e escolha o `Client.txt` do jogo. O app sugere o caminho se encontrar
    (ex.: `D:\SteamLibrary\steamapps\common\Path of Exile 2\logs\Client.txt`).
@@ -38,6 +38,10 @@ O botão **?** no topo do app e na barra do overlay abre um resumo dos atalhos.
 ### Fundo do overlay
 
 Em **⚙ → Overlay**:
+- **Fundo transparente** (ligado por padrão): o jogo aparece por trás do overlay. Para isso o WebView2 monta a
+  página com a placa de vídeo, o que usa cerca de 10 MB a mais no overlay. Desligado, o app volta ao modo da
+  1.7.0: fundo sólido e a página montada sem a placa de vídeo. A troca vale ao reiniciar (o app mostra
+  **Reiniciar agora**). Com ela desligada, o controle "Fundo" fica desabilitado.
 - **Fundo** (0% a 100%): só o fundo dos painéis fica transparente. Texto, ícones e setas continuam visíveis.
 - **Texto e ícones** (60% a 100%, padrão 100%).
 - Com o fundo abaixo de 60%, texto e ícones ganham um contorno escuro fino para continuar legíveis sobre o jogo.
@@ -249,7 +253,8 @@ com Ctrl+C + Ctrl+Shift+E.
 ### Onde ficam os dados
 
 `%APPDATA%\com.poe2build.app\`
-- `config.json`: caminho do Client.txt, fundo do overlay (`ov_fundo`, `ov_texto`, `ov_fundo_mouse`), posição e
+- `config.json`: caminho do Client.txt, fundo do overlay (`ov_transparente`, `ov_fundo`, `ov_texto`,
+  `ov_fundo_mouse`), posição e
   tamanho das janelas, atalhos (`atalho_*`).
 - `progresso.json`: suas caixinhas marcadas (por build).
 - `equipados.json`: texto dos itens que você marcou como equipados.
@@ -362,6 +367,8 @@ node tests\etapas-e2e.mjs <poe2-build.exe> <pasta-de-dados-de-teste> <pasta-webv
 :: fundo do overlay e atalhos (teclas e mouse só via CDP, nada vai ao sistema); os prints do overlay saem com
 :: fundo transparente e o script de prints os põe sobre uma cena escura e uma clara
 node tests\atalhos-e2e.mjs <poe2-build.exe> <pasta-de-dados-de-teste> <pasta-webview2-de-teste> [pasta-dos-prints]
+:: opção "Fundo transparente": desligada, liga, "Reiniciar agora" e confere as flags do WebView2
+node tests\transparente-e2e.mjs <poe2-build.exe> <pasta-de-dados-de-teste> <pasta-webview2-de-teste>
 python scripts\prints-fundo.py <pasta-dos-prints> docs\prints [print-escuro-do-jogo] [print-claro-do-jogo]
 ```
 

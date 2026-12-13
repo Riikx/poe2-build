@@ -199,15 +199,20 @@ async function salvarAtalho(k, tecla) {
 
 // ---------------------------------------------------------------- aparência do overlay (1.7.1)
 const fundoOv = () => (S.est.config.ov_fundo ?? 88);
+// "Fundo transparente" valendo nesta execução (a troca só vale ao reiniciar)
+const transpAtivo = () => S.est?.transparente_ativo !== false;
+const transpPedido = () => S.est?.config?.ov_transparente !== false;
 const textoOv = () => Math.max(60, S.est.config.ov_texto ?? 100);
 function aplicarAparencia() {
   const b = document.body, c = S.est?.config || {};
-  b.style.setProperty('--fa0', fundoOv() / 100);
+  const tr = transpAtivo();
+  b.style.setProperty('--fa0', tr ? fundoOv() / 100 : 1);
   b.style.setProperty('--tx', textoOv() / 100);
-  b.classList.toggle('ov-mouse', c.ov_fundo_mouse !== false);
-  b.classList.toggle('ov-contorno', fundoOv() < 60);
-  document.documentElement.classList.toggle('ov-transp', S.modo === 'overlay');
-  if ($('#ov-op')) $('#ov-op').value = fundoOv();
+  b.classList.toggle('ov-mouse', tr && c.ov_fundo_mouse !== false);
+  b.classList.toggle('ov-contorno', tr && fundoOv() < 60);
+  document.documentElement.classList.toggle('ov-transp', tr && S.modo === 'overlay');
+  const op = $('#ov-op');
+  if (op) { op.value = tr ? fundoOv() : 100; op.disabled = !tr; op.title = t(tr ? 'aj.fundo' : 'aj.fundo.desligado'); }
 }
 // texto do idioma ou, se não houver chave, o texto da build
 const tOu = (k, f) => TX[k] ?? TXPT[k] ?? f;
@@ -1228,7 +1233,10 @@ R.ajustes = () => {
 
   h += personagensHtml();
   h += `<h2>Overlay</h2><div class="card">`;
-  h += `<div class="campo">${t('aj.fundo')} <input type="range" id="ov-fundo" min="0" max="100" step="5" value="${fundoOv()}"> <span id="ov-fundo-v">${fundoOv()}%</span> <span class="mut">${t('aj.fundo.nota')}</span></div>`;
+  h += `<label class="ck">${chk('ov-transp', transpPedido())}<span><b>${t('aj.transparente')}</b> <span class="mut">— ${t('aj.transparente.nota')}</span></span></label>`;
+  if (transpPedido() !== transpAtivo()) h += `<div class="aviso-cal" id="aviso-reiniciar">${t('aj.reinicie')} <button class="pri mini" data-acao="reiniciar">${t('aj.reiniciar_agora')}</button></div>`;
+  const tr = transpAtivo();
+  h += `<div class="campo">${t('aj.fundo')} <input type="range" id="ov-fundo" min="0" max="100" step="5" value="${tr ? fundoOv() : 100}"${tr ? '' : ' disabled'}> <span id="ov-fundo-v">${tr ? fundoOv() : 100}%</span> <span class="mut">${t(tr ? 'aj.fundo.nota' : 'aj.fundo.desligado')}</span></div>`;
   h += `<div class="campo">${t('aj.texto')} <input type="range" id="ov-texto" min="60" max="100" step="5" value="${textoOv()}"> <span id="ov-texto-v">${textoOv()}%</span></div>`;
   h += `<label class="ck">${chk('ov-mouse', c.ov_fundo_mouse !== false)}<span>${t('aj.fundo_mouse')}</span></label>`;
   h += `<p class="mut">${t('aj.contorno')}</p>`;
@@ -1742,6 +1750,7 @@ document.addEventListener('change', (e) => {
   if (id === 'ov-fundo' || id === 'ov-op') cfg({ ov_fundo: +e.target.value });
   else if (id === 'ov-texto') cfg({ ov_texto: +e.target.value });
   else if (id === 'ov-mouse') { cfg({ ov_fundo_mouse: e.target.checked }); aplicarAparencia(); }
+  else if (id === 'ov-transp') { cfg({ ov_transparente: e.target.checked }); render(); }
 });
 window.addEventListener('blur', () => { if (S.gravAt) cancelarGravacao(); });
 
@@ -1804,6 +1813,7 @@ document.addEventListener('click', async (e) => {
     case 'gravar-atalho': gravarAtalho(b.dataset.k); break;
     case 'atalho-padrao': salvarAtalho(b.dataset.k, null); break;
     case 'ajuda': abrirAjuda($('#ajuda').hidden); break;
+    case 'reiniciar': invoke('reiniciar'); break;
     case 'ajuda-fechar': abrirAjuda(false); break;
     case 'ajuda-editar': abrirAjuda(false); abrir('ajustes', 'atalhos'); break;
     case 'calibrar':
